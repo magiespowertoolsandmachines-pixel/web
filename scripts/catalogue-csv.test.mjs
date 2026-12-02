@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {parseCsv,validateRows,encodeCsv,csvCell} from '../src/lib/catalogue-csv.mjs';
+test('quoted CSV with line breaks',()=>{const r=parseCsv('sku,name,slug,description,price,stock\r\nA,Storage box,storage-box,"line one, line two\nline three",120.50,3');assert.equal(r[0].description,'line one, line two\nline three');assert.equal(validateRows(r,'draft')[0].published,false)});
+test('duplicate SKUs rejected',()=>assert.throws(()=>validateRows(parseCsv('sku,stock\nA,1\nA,2'),'stock'),/Duplicate SKU/));
+test('missing price, negative stock and invalid slug rejected',()=>{assert.throws(()=>validateRows(parseCsv('sku,price\nA,'),'price'));assert.throws(()=>validateRows(parseCsv('sku,stock\nA,-1'),'stock'));assert.throws(()=>validateRows(parseCsv('sku,name,slug,price,stock\nA,A,../x,1,0'),'draft'))});
+test('quoted escape and formula protection',()=>{assert.equal(parseCsv('sku,name\nA,"a ""b"""')[0].name,'a "b"');assert.ok(csvCell('=1+1').startsWith('"\'='));assert.equal(encodeCsv([],['sku','stock']),'"sku","stock"')});
