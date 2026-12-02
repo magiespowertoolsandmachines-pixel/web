@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {parseBody,energyUse,internalPath,duePages} from '../src/lib/editorial.mjs';
+test('heading ids unique and raw HTML stays text',()=>{const b=parseBody('## Introduction\nText\n\n## Introduction\n<script>alert(1)</script>');assert.equal(b[0].id,'section-1');assert.equal(b[2].id,'section-2');assert.equal(b[3].text,'<script>alert(1)</script>')});
+test('electricity estimate bounds and calculation',()=>{assert.deepEqual(energyUse(60,4,30,25),{kwh:7.2,cost:180});assert.equal(energyUse(60,25,30,25),null);assert.equal(energyUse(NaN,4,30,25),null)});
+test('internal paths reject external and slash escapes',()=>{assert.ok(internalPath('/resources'));assert.equal(internalPath('//example.com'),false);assert.equal(internalPath('/\\example.com'),false)});
+test('due items exclude published and future',()=>{assert.equal(duePages([{published:false,scheduled_for:'2026-01-01T00:00:00Z'},{published:true,scheduled_for:'2026-01-01T00:00:00Z'},{published:false,scheduled_for:'2030-01-01T00:00:00Z'}],Date.parse('2027-01-01')).length,1)});

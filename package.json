@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "seo:static": "node scripts/prerender.mjs",
     "seo:test": "node --test scripts/prerender.test.mjs",
-    "catalogue:test": "node --test scripts/catalogue-csv.test.mjs scripts/catalogue-fields.test.mjs"
+    "catalogue:test": "node --test scripts/catalogue-csv.test.mjs scripts/catalogue-fields.test.mjs",
+    "editorial:test": "node --test scripts/editorial.test.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "1.2.3",

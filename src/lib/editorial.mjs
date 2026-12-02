@@ -1,0 +1,4 @@
+export function parseBody(body){const blocks=[];let paragraph=[];const flush=()=>{if(paragraph.length){blocks.push({kind:'paragraph',text:paragraph.join('\n')});paragraph=[]}};let index=0;for(const line of String(body??'').split(/\r?\n/)){const heading=line.match(/^(#{2,3})\s+(.+)$/);if(heading){flush();blocks.push({kind:'heading',level:heading[1].length,text:heading[2],id:'section-'+(++index)})}else if(!line.trim())flush();else paragraph.push(line)}flush();return blocks}
+export function energyUse(watts,hours,days,rate){const nums=[watts,hours,days,rate];if(nums.some(n=>!Number.isFinite(n)||n<0)||hours>24||days>366||watts>1000000||rate>1000000)return null;const kwh=watts*hours*days/1000;return {kwh,cost:kwh*rate}}
+export function internalPath(path){return typeof path==='string'&&/^\/[a-zA-Z0-9/_-]*$/.test(path)&&!path.startsWith('//')}
+export function duePages(rows,now){return rows.filter(r=>!r.published&&r.scheduled_for&&Date.parse(r.scheduled_for)<=now)}
