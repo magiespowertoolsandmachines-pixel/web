@@ -1,5 +1,6 @@
 import {cache} from 'react';import {notFound} from 'next/navigation';import type {Metadata} from 'next';import {loadPage,bodyBlocks} from '../../lib/content.mjs';
-export const dynamic='force-dynamic';
+export const revalidate=60;
+export async function generateStaticParams(){return []}
 const getPage=cache(loadPage);
 type Props={params:Promise<{slug:string}>};
 export async function generateMetadata({params}:Props):Promise<Metadata>{const {slug}=await params;const page=await getPage(slug);if(!page)return {title:'Page unavailable',robots:{index:false,follow:false}};return {title:page.meta_title||page.title,description:page.meta_description||undefined,robots:{index:false,follow:false}}}

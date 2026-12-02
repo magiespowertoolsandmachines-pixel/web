@@ -22,6 +22,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm test
       - run: npm run build
+      - run: node scripts/budget.mjs
       - name: Verify preview routes
         run: |
           npm run start -- --port 3100 > /tmp/magies-next.log 2>&1 &
