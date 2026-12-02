@@ -1,5 +1,5 @@
-export type Page={slug:string;title:string;body:string;published:boolean;meta_title?:string;meta_description?:string};
-export function allowedSlug(slug:unknown):boolean;
-export function approvedPage(row:unknown,slug:string):Page|null;
-export function bodyBlocks(body:unknown):{kind:'heading'|'text';level?:number;text:string;id?:string}[];
-export function loadPage(slug:string):Promise<Page|null>;
+export type Page={slug:string;title:string;body:string;published:boolean;meta_title?:string;meta_description?:string;content_type?:string;parent_slug?:string;summary?:string;author_name?:string;published_at?:string|null;modified_at?:string;faqs?:unknown;noindex?:boolean;canonical_url?:string;cover_image?:string};
+export function allowedSlug(slug:unknown):boolean;export function allowedSegments(parts:unknown):boolean;export function approvedPage(row:unknown,slug:string):Page|null;export function routeFor(row:Page):string|null;
+export function bodyBlocks(body:unknown):{kind:'heading'|'text';level?:number;text:string;id?:string}[];export function loadPage(slug:string):Promise<Page|null>;export function loadRoute(parts:string[]):Promise<Page|null>;export function loadDirectory(root:string):Promise<Page[]>;export function isDirectory(root:string):boolean;export function safeFaqs(value:unknown):{question:string;answer:string}[];
+
+export function canonicalMetadata(page:Page,site?:string):string|undefined;export function coverageReport(rows:Page[]):{slug:string;path:string|null;published:boolean;state:string}[];export function relatedPages(source:string,links:{source_slug:string;target_slug:string;anchor_text?:string}[],pages:Page[]):{page:Page;anchor:string}[];

@@ -1,0 +1,1 @@
+import {EnergyCalculator} from '../../components/EnergyCalculator';export const metadata={title:'Electricity consumption calculator',robots:{index:false,follow:false}};export default function Calculator(){return <section className="space-y-4"><h1 className="text-3xl font-bold">Electricity consumption calculator</h1><EnergyCalculator/></section>}

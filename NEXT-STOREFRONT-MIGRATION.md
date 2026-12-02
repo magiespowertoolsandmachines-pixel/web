@@ -6,3 +6,11 @@ Migration gates: verify content routes against actual published records, accessi
 
 ## Hosting and speed decision
 No Cloudflare or external proxy/CDN dependency. Next.js uses native compression, static home rendering, and on-demand incremental static regeneration for approved information routes (60-second revalidation interval, not a guaranteed maximum staleness). Public CMS content only; account and admin data are never cached here. Urgent content withdrawal requires cache invalidation or a fresh deployment. Hosting must support the Node.js Next.js server and its cache; do not replace the Vite deployment until parity and browser checks pass. Performance budgets are initial engineering guardrails, not measured Lighthouse scores. Phase 10 remains deferred.
+
+## Migration progress
+Nested information and educational CMS routes, blog and glossary directory templates, shared article headings/FAQ/byline rendering, canonical path checking, and locally bundled Urbanist weights added. Existing source template and admin are unchanged. This is a partial migration, not a replacement for the whole public site. Existing live application remains the fallback until route/function parity and deployment are verified. No Google integration, Cloudflare, or new phases.
+
+## Additional migration work
+Existing customer account UI and template UI components ported to Next.js; account data is fetched only in browser under existing RLS, never ISR cached. Public environment configuration and real email redirect verification are required. Added published homepage sections, server-rendered resource search, and noncommercial demo list/detail routes limited to the original 12 benign samples. Approved image paths use Next Image with AVIF/WebP and fixed aspect ratio; no arbitrary image hosts. No real product data or transactions added. All preview pages remain blocked from indexing. Full commercial catalogue parity, live data and authenticated end-to-end tests, production hosting configuration and measured performance remain launch blockers. No Cloudflare or Phase 10.
+
+The existing household electricity calculator has also been migrated with validation tests. See MIGRATION-RELEASE-GATES.md for remaining release blockers.

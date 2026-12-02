@@ -1,7 +1,7 @@
 name: Verify Next storefront foundation
 on:
   push:
-    branches: [next-storefront-foundation]
+    branches: [main, next-storefront-foundation, next-migration-content]
   pull_request:
     paths:
       - 'next-storefront/**'
@@ -23,11 +23,26 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node scripts/budget.mjs
+      - run: node scripts/legacy-route-report.mjs
       - name: Verify preview routes
         run: |
           npm run start -- --port 3100 > /tmp/magies-next.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:3100/ > /tmp/magies-home.html && break; sleep 1; done
           grep -q 'Magies Power Tools' /tmp/magies-home.html
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/unavailable/)" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/blog/unpublished-example/)" = 404
+          curl -fsS http://localhost:3100/account/ | grep -q 'My account'
+          curl -fsS http://localhost:3100/demo-catalogue/ | grep -q 'Demonstration catalogue'
+          curl -fsS 'http://localhost:3100/search/?q=test' | grep -q 'Search published resources'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/demo-catalogue/nonexistent/)" = 404
+          curl -fsS http://localhost:3100/electricity-consumption-calculator/ | grep -q 'Electricity consumption calculator'
+          curl -fsS http://localhost:3100/sitemap.xml | grep -q '<urlset'
+          ! curl -fsS http://localhost:3100/sitemap.xml | grep -q '<loc>'
+          curl -fsS 'http://localhost:3100/reference-library/?q=test' | grep -q 'Reference library'
+          curl -fsS 'http://localhost:3100/demo-catalogue/?q=sample&page=2' | grep -q 'Demonstration catalogue'
+          curl -fsS http://localhost:3100/demo-catalogue/categories/ | grep -q 'Sample categories'
+          curl -fsS http://localhost:3100/demo-catalogue/categories/organization/storage/ | grep -q 'Sample collection'
+          curl -fsS http://localhost:3100/demo-catalogue/brands/ | grep -q 'Fictional brand collections'
+          curl -fsS http://localhost:3100/demo-catalogue/document/ | grep -q 'NOT A COMMERCIAL OFFER'
           curl -fsS http://localhost:3100/robots.txt | grep -q 'Disallow: /'
           curl -fsSI http://localhost:3100/ | grep -qi 'x-robots-tag: noindex, nofollow'
