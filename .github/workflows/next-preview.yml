@@ -23,6 +23,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node scripts/budget.mjs
+      - run: node scripts/legacy-route-report.mjs
       - name: Verify preview routes
         run: |
           npm run start -- --port 3100 > /tmp/magies-next.log 2>&1 &
@@ -37,5 +38,7 @@ jobs:
           curl -fsS http://localhost:3100/electricity-consumption-calculator/ | grep -q 'Electricity consumption calculator'
           curl -fsS http://localhost:3100/sitemap.xml | grep -q '<urlset'
           ! curl -fsS http://localhost:3100/sitemap.xml | grep -q '<loc>'
+          curl -fsS 'http://localhost:3100/reference-library/?q=test' | grep -q 'Reference library'
+          curl -fsS 'http://localhost:3100/demo-catalogue/?q=sample&page=2' | grep -q 'Demonstration catalogue'
           curl -fsS http://localhost:3100/robots.txt | grep -q 'Disallow: /'
           curl -fsSI http://localhost:3100/ | grep -qi 'x-robots-tag: noindex, nofollow'

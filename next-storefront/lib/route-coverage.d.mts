@@ -1,0 +1,1 @@
+export const informationRoots:readonly string[];export const deferredRoots:readonly string[];export function classifyRoute(path:unknown):string;export function routeInventory():{path:string;state:string}[];
