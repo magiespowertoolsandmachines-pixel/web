@@ -30,5 +30,9 @@ jobs:
           grep -q 'Magies Power Tools' /tmp/magies-home.html
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/unavailable/)" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/blog/unpublished-example/)" = 404
+          curl -fsS http://localhost:3100/account/ | grep -q 'My account'
+          curl -fsS http://localhost:3100/demo-catalogue/ | grep -q 'Demonstration catalogue'
+          curl -fsS 'http://localhost:3100/search/?q=test' | grep -q 'Search published resources'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/demo-catalogue/nonexistent/)" = 404
           curl -fsS http://localhost:3100/robots.txt | grep -q 'Disallow: /'
           curl -fsSI http://localhost:3100/ | grep -qi 'x-robots-tag: noindex, nofollow'

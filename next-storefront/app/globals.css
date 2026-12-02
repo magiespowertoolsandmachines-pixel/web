@@ -1,3 +1,6 @@
 @import "tailwindcss";
 @theme {--color-magies-teal:#0098A0;--color-magies-red:#D82820;--color-magies-ink:#12353a;--font-sans:Urbanist,ui-sans-serif,system-ui,sans-serif;}
 :root {color-scheme:light;scroll-behavior:smooth;} @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto;}} body{background:#f5f8f8;color:#12353a;} a:focus-visible,button:focus-visible{outline:3px solid #D82820;outline-offset:4px;} @media(prefers-color-scheme:dark){:root{color-scheme:dark;}body{background:#101d20;color:#eef5f5;}}
+
+@theme inline {--color-primary:#006b70;--color-primaryemphasis:#00575b;--color-secondary:#D82820;--color-card:var(--surface);--color-card-foreground:var(--ink);--color-ld:var(--ink);--color-muted-foreground:var(--muted-ink);--color-ring:#0098A0;--color-error:#D82820;--color-border:var(--stroke);--color-background:var(--surface);}
+:root {--surface:#fff;--ink:#12353a;--muted-ink:#475569;--stroke:#cbd5e1;} @media(prefers-color-scheme:dark){:root{--surface:#17252b;--ink:#eef5f5;--muted-ink:#cbd5e1;--stroke:#475569;--color-primary:#0098A0;}}

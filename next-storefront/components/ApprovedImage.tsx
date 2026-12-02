@@ -1,0 +1,2 @@
+import Image from 'next/image';import {approvedImage} from '../lib/public-preview.mjs';
+export function ApprovedImage({src,alt}:{src?:string|null;alt:string}){const image=approvedImage(src);if(!image)return null;return <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-100"><Image src={image} alt={alt} fill sizes="(max-width: 640px) 92vw, 640px" className="object-contain"/></div>}
