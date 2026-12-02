@@ -1,0 +1,10 @@
+export function validSlug(s:unknown):boolean;
+export function normalPath(p:string):string;
+export function pagePath(row:{slug:string;content_type?:string;parent_slug?:string}):string|null;
+export function categoryPath(row:{slug:string;legacy_path?:string|null}):string|null;
+export function canonicalFor(record:{path:string;seo?:{canonical_url?:string}},origin:string):string;
+export function safePath(p:unknown):boolean;
+export function redirectPlan(rows:{enabled:boolean;source_path:string;destination_path:string}[],known?:string[]):{redirects:{from:string;to:string}[];errors:string[]};
+export function jsonLd(record:{path:string;title:string;body?:string;kind:string;seo?:Record<string,unknown>},origin:string):Record<string,unknown>|null;
+export function serializeLd(value:unknown):string;
+export function validateLd(ld:unknown):string[];
