@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {energyUse} from '../lib/energy.mjs';test('energy estimate validates input and preserves units',()=>{assert.deepEqual(energyUse(60,4,30,25),{kwh:7.2,cost:180});assert.equal(energyUse(60,25,30,25),null);assert.equal(energyUse(NaN,4,30,25),null)})

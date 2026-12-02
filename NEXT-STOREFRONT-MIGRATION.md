@@ -12,3 +12,5 @@ Nested information and educational CMS routes, blog and glossary directory templ
 
 ## Additional migration work
 Existing customer account UI and template UI components ported to Next.js; account data is fetched only in browser under existing RLS, never ISR cached. Public environment configuration and real email redirect verification are required. Added published homepage sections, server-rendered resource search, and noncommercial demo list/detail routes limited to the original 12 benign samples. Approved image paths use Next Image with AVIF/WebP and fixed aspect ratio; no arbitrary image hosts. No real product data or transactions added. All preview pages remain blocked from indexing. Full commercial catalogue parity, live data and authenticated end-to-end tests, production hosting configuration and measured performance remain launch blockers. No Cloudflare or Phase 10.
+
+The existing household electricity calculator has also been migrated with validation tests. See MIGRATION-RELEASE-GATES.md for remaining release blockers.

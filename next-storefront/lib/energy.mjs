@@ -1,0 +1,1 @@
+export function energyUse(watts,hours,days,rate){const nums=[watts,hours,days,rate];if(nums.some(n=>!Number.isFinite(n)||n<0)||hours>24||days>366||watts>1000000||rate>1000000)return null;const kwh=watts*hours*days/1000;return {kwh,cost:kwh*rate}}
