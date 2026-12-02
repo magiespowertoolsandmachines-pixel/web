@@ -28,3 +28,6 @@ Canonical metadata, staged empty sitemap, loading/error states, and a CMS export
 
 ## Route and functionality audit
 Added explicit legacy route classification, sample-only search, sorting and pagination, and a searchable approved-reference metadata library. The route report distinguishes implemented routes, publication-dependent CMS paths, and deferred commercial paths. It does not mark the commercial catalogue, quotation flow, hazardous equipment discovery, product details or promotional collections as migrated. Original Vite fallback unchanged. Do not cut over until the remaining route and functionality decisions are resolved. No new phases, Cloudflare or Google integrations.
+
+## Sample module templates
+Sample product metadata/breadcrumbs, category hierarchy and fictional brand collections, and a fixed printable quotation document are implemented in the Next.js demo namespace. These reuse the existing 12 sample identities and do not implement live purchasing, real commercial brand pages or quote submission. No database writes. Existing staff document management remains in TailwindAdmin. Production commercial parity is still not achieved.
