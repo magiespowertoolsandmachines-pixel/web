@@ -1,0 +1,45 @@
+
+create table public.staff_members (user_id uuid primary key references auth.users(id) on delete cascade, role text not null check(role in ('admin','staff')), created_at timestamptz not null default now());
+alter table public.staff_members enable row level security;
+revoke all on public.staff_members from anon, authenticated;
+grant select on public.staff_members to authenticated;
+create policy staff_read_own on public.staff_members for select to authenticated using (user_id=(select auth.uid()));
+create table public.categories (id uuid primary key default gen_random_uuid(), name text not null unique, slug text not null unique, description text not null default '', created_at timestamptz not null default now());
+create table public.brands (id uuid primary key default gen_random_uuid(), name text not null unique, created_at timestamptz not null default now());
+create table public.products (id uuid primary key default gen_random_uuid(), name text not null, slug text not null unique, sku text not null unique, category_id uuid references public.categories(id), brand_id uuid references public.brands(id), description text not null default '', price numeric(14,2) not null check(price>=0), stock integer not null default 0 check(stock>=0), reorder_level integer not null default 5 check(reorder_level>=0), image_url text not null default '', published boolean not null default false, created_at timestamptz not null default now());
+create table public.customers (id uuid primary key default gen_random_uuid(), name text not null, email text, phone text, created_at timestamptz not null default now());
+create table public.orders (id uuid primary key default gen_random_uuid(), customer_id uuid references public.customers(id), reference text not null unique, status text not null default 'pending' check(status in ('pending','confirmed','shipped','completed','cancelled')), total numeric(14,2) not null default 0 check(total>=0), created_at timestamptz not null default now());
+create table public.order_items (id uuid primary key default gen_random_uuid(), order_id uuid not null references public.orders(id) on delete cascade, product_id uuid references public.products(id), quantity integer not null check(quantity>0), unit_price numeric(14,2) not null check(unit_price>=0));
+create table public.payments (id uuid primary key default gen_random_uuid(), order_id uuid not null references public.orders(id), reference text unique not null, method text not null check(method in ('mpesa','card','bank','cash')), status text not null default 'pending' check(status in ('pending','paid','failed','refunded')), amount numeric(14,2) not null check(amount>=0), created_at timestamptz not null default now());
+create table public.suppliers (id uuid primary key default gen_random_uuid(), name text not null, email text, phone text, created_at timestamptz not null default now());
+create table public.inquiries (id uuid primary key default gen_random_uuid(), user_id uuid not null default auth.uid() references auth.users(id), subject text not null check(length(subject) between 1 and 150), message text not null check(length(message) between 1 and 4000), status text not null default 'new' check(status in ('new','reviewed','closed')), created_at timestamptz not null default now());
+create table public.documents (id uuid primary key default gen_random_uuid(), reference text not null unique, kind text not null check(kind in ('invoice','quotation')), customer_id uuid references public.customers(id), total numeric(14,2) not null default 0 check(total>=0), status text not null default 'draft' check(status in ('draft','issued','void')), created_at timestamptz not null default now());
+create table public.pages (id uuid primary key default gen_random_uuid(), title text not null, slug text not null unique, body text not null default '', published boolean not null default false, created_at timestamptz not null default now());
+do $body$ declare t text; begin
+ foreach t in array array['categories','brands','products','customers','orders','order_items','payments','suppliers','inquiries','documents','pages'] loop
+ execute format('alter table public.%I enable row level security',t);
+ execute format('revoke all on public.%I from anon, authenticated',t);
+ execute format('grant select, insert, update, delete on public.%I to authenticated',t);
+ execute format('create policy staff_manage on public.%I for all to authenticated using (exists(select 1 from public.staff_members s where s.user_id=(select auth.uid()))) with check (exists(select 1 from public.staff_members s where s.user_id=(select auth.uid())))',t);
+ end loop;
+end $body$;
+grant select on public.categories,public.brands,public.products,public.pages to anon;
+create policy public_categories on public.categories for select to anon,authenticated using (true);
+create policy public_brands on public.brands for select to anon,authenticated using (true);
+create policy published_products on public.products for select to anon,authenticated using (published);
+create policy published_pages on public.pages for select to anon,authenticated using (published);
+create policy own_inquiries on public.inquiries for select to authenticated using(user_id=(select auth.uid()));
+create policy submit_inquiry on public.inquiries for insert to authenticated with check(user_id=(select auth.uid()) and status='new');
+create index products_category_idx on public.products(category_id);
+create index products_brand_idx on public.products(brand_id);
+create index orders_customer_idx on public.orders(customer_id);
+create index order_items_order_idx on public.order_items(order_id);
+create index order_items_product_idx on public.order_items(product_id);
+create index payments_order_idx on public.payments(order_id);
+create index inquiries_user_idx on public.inquiries(user_id);
+create index documents_customer_idx on public.documents(customer_id);
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('product-images','product-images',true,5242880,array['image/jpeg','image/png','image/webp']);
+create policy magies_image_read on storage.objects for select to authenticated using(bucket_id='product-images' and exists(select 1 from public.staff_members s where s.user_id=(select auth.uid())));
+create policy magies_image_insert on storage.objects for insert to authenticated with check(bucket_id='product-images' and exists(select 1 from public.staff_members s where s.user_id=(select auth.uid())));
+create policy magies_image_update on storage.objects for update to authenticated using(bucket_id='product-images' and exists(select 1 from public.staff_members s where s.user_id=(select auth.uid()))) with check(bucket_id='product-images' and exists(select 1 from public.staff_members s where s.user_id=(select auth.uid())));
+create policy magies_image_delete on storage.objects for delete to authenticated using(bucket_id='product-images' and exists(select 1 from public.staff_members s where s.user_id=(select auth.uid())));
