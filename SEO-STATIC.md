@@ -1,0 +1,4 @@
+# Static SEO output
+The Vite app is still the interactive storefront. After npm run build, npm run seo:static fetches only data available with a Supabase publishable key and writes initial HTML snapshots for published, nonempty content, and sitemap files. Set SITE_ORIGIN, VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY before running. Rebuild when content changes. The unit tests use synthetic fixtures; no records are inserted into production.
+
+The static output provides escaped content, canonical, title, description, and breadcrumb JSON-LD, but is not full Next.js SSR. Staging blocks indexing globally (including the static output), and the runtime still enforces noindex; sitemap files are generated for inspection only until a deliberate release. Actual status codes, redirect serving, host cache invalidation and canonical consistency require deployment testing. No sitemap has been submitted.
