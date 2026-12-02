@@ -1,0 +1,3 @@
+import {readFile} from 'node:fs/promises';import {coverageReport} from '../lib/content.mjs';
+const file=process.argv[2];if(!file){console.error('Usage: node scripts/route-audit.mjs approved-page-export.json');process.exit(2)}
+const data=JSON.parse(await readFile(file,'utf8'));if(!Array.isArray(data))throw Error('Expected CMS export array');const report=coverageReport(data);console.table(report);const counts=Object.groupBy(report,r=>r.state);console.log(Object.fromEntries(Object.entries(counts).map(([k,v])=>[k,v.length])));if(report.some(r=>r.published&&r.state!=='supported'))process.exitCode=1;

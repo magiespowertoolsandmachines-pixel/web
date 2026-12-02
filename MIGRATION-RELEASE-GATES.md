@@ -23,3 +23,5 @@ Existing main Vite application remains the active fallback; do not replace it ju
 | Indexing | Preview remains blocked; do not submit sitemaps |
 
 No Cloudflare, no Phase 10, no new phases. Complete authorized testing, verify hosting, confirm all route coverage and factual content, obtain a rollback plan and verify actual deployment before calling migration complete.
+
+Canonical metadata, staged empty sitemap, loading/error states, and a CMS export route-coverage audit are now included. The audit does not claim full commercial route parity. A verified production domain, genuine published content and real authenticated testing are still required.
