@@ -1,0 +1,6 @@
+# SEO & topical authority implementation status
+Staging is intentionally noindex and robots disallow all. The React/Vite admin and storefront are preserved, not migrated to Next.js. Do not claim SEO readiness until server-rendering/static generation, redirects with actual HTTP codes, sitemap generation and crawl testing are complete.
+
+Implemented in database/UI: essential page drafts, CMS content types, nested directory listings, editable SEO title/description/canonical/social image/noindex, product description/specifications/gallery/FAQ and identifiers, brand pages and brand/category routes, topical map, author profiles, internal link registry, revisions, redirect registry, on-page metadata audit, product variation records. Redirect registry does not yet execute HTTP redirects; indexing toggle is stored but staging override is active. No fake reviews, prices, business details or articles.
+
+Outstanding: live product import and verified content, publication workflow/scheduling and restoration, full Google integrations, real traffic/ranking data, SEO-safe SSR/static build, XML sitemap, actual structured data, technical crawler, checkout/account/payment integration, review moderation, feed, shipping, coupons, comparison tools, calculators, real performance measurements and hosting. All 22 checklist sections remain tracked until tested.
