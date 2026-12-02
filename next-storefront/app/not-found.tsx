@@ -1,0 +1,1 @@
+import Link from 'next/link';export default function NotFound(){return <section className="rounded-2xl border border-slate-200 p-8"><h1 className="text-3xl font-bold">Page unavailable</h1><p className="my-4">This page is not published in the migration preview.</p><Link className="underline font-bold" href="/">Return home</Link></section>}
