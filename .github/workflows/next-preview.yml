@@ -1,0 +1,33 @@
+name: Verify Next storefront foundation
+on:
+  push:
+    branches: [next-storefront-foundation]
+  pull_request:
+    paths:
+      - 'next-storefront/**'
+      - '.github/workflows/next-preview.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: next-storefront
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/budget.mjs
+      - name: Verify preview routes
+        run: |
+          npm run start -- --port 3100 > /tmp/magies-next.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:3100/ > /tmp/magies-home.html && break; sleep 1; done
+          grep -q 'Magies Power Tools' /tmp/magies-home.html
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/unavailable/)" = 404
+          curl -fsS http://localhost:3100/robots.txt | grep -q 'Disallow: /'
+          curl -fsSI http://localhost:3100/ | grep -qi 'x-robots-tag: noindex, nofollow'

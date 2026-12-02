@@ -1,0 +1,3 @@
+import {readdir,stat} from 'node:fs/promises';import {join} from 'node:path';
+async function files(dir){const entries=await readdir(dir,{withFileTypes:true});return (await Promise.all(entries.map(e=>e.isDirectory()?files(join(dir,e.name)):[join(dir,e.name)]))).flat()}
+const assets=(await files('.next/static')).filter(p=>/\.(js|css)$/.test(p));const sizes=await Promise.all(assets.map(async p=>({path:p,size:(await stat(p)).size})));const total=sizes.reduce((n,x)=>n+x.size,0);console.log('Total emitted browser JS/CSS bytes (uncompressed):',total);const largest=sizes.sort((a,b)=>b.size-a.size).slice(0,5);console.table(largest);if(total>2_000_000)throw new Error('Preview asset budget exceeded (2 MB across all emitted JS/CSS, not per-route transfer).');
