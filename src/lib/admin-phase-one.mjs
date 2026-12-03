@@ -1,0 +1,4 @@
+// Read-only field lists for existing staff records. Do not expose entire database rows.
+const fields=Object.freeze({products:[['name','Name'],['sku','SKU'],['model_number','Model number'],['stock','Recorded stock'],['reorder_level','Reorder level'],['price','Recorded price'],['published','Published'],['created_at','Created']],customers:[['name','Name'],['email','Email'],['phone','Telephone'],['created_at','Created']],orders:[['reference','Reference'],['status','Status'],['total','Recorded total'],['created_at','Created']]});
+export function recordDetailFields(page){return Object.hasOwn(fields,page)?fields[page].map(pair=>[...pair]):[]}
+export function stockState(stock,reorder){if(stock==null||stock===''||!Number.isFinite(Number(stock))||Number(stock)<0)return 'unknown';const n=Number(stock);if(n===0)return 'empty';return reorder!=null&&reorder!==''&&Number.isFinite(Number(reorder))&&n<=Number(reorder)?'low':'recorded'}
