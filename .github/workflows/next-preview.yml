@@ -31,6 +31,7 @@ jobs:
           grep -q 'Magies Power Tools' /tmp/magies-home.html
           grep -q 'EDON wet' /tmp/magies-home.html
           grep -q 'product-card-photo' /tmp/magies-home.html
+          curl -fsS http://localhost:3100/product/edon-wet-dry-vacuum-30l/ | grep -q 'View full-size photo'
           grep -q 'object-fit:cover' app/globals.css
           ! grep -q 'Workshop Storage Box' /tmp/magies-home.html
           curl -fsS http://localhost:3100/product/edon-wet-dry-vacuum-30l/ | grep -q 'EDON 30L'
