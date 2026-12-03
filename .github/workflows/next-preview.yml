@@ -1,7 +1,7 @@
 name: Verify Next storefront foundation
 on:
   push:
-    branches: [main, next-storefront-foundation, next-migration-content, magies-storefront-design, magies-reference-layout, magies-card-brand-colors, magies-account-design]
+    branches: [main, next-storefront-foundation, next-migration-content, magies-storefront-design, magies-reference-layout, magies-card-brand-colors, magies-account-design, magies-auth-email-codes]
   pull_request:
     paths:
       - 'next-storefront/**'
