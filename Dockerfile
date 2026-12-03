@@ -1,0 +1,23 @@
+FROM node:22-bookworm-slim AS build
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+ARG NEXT_PUBLIC_SUPABASE_URL=https://uqnwusplfgrziuhmvjwi.supabase.co
+ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+COPY package.json ./
+RUN npm install --no-audit --no-fund
+COPY . .
+RUN VITE_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL" VITE_SUPABASE_PUBLISHABLE_KEY="$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" npm exec vite -- build --config vite.admin.config.ts
+WORKDIR /app/next-storefront
+RUN npm install --no-audit --no-fund
+RUN mkdir -p public/admin-static && cp -a /app/dist-admin/. public/admin-static/
+RUN MAGIES_CONTAINER_BUILD=1 NEXT_PUBLIC_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL" NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" npm run build
+
+FROM node:22-bookworm-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=80
+COPY --from=build --chown=node:node /app/next-storefront/.next/standalone ./
+COPY --from=build --chown=node:node /app/next-storefront/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/next-storefront/public ./public
+USER node
+EXPOSE 80
+CMD ["node","server.js"]
