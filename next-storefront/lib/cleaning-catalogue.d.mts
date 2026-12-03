@@ -1,0 +1,1 @@
+export type CleaningRecord={capacity:number;price:number;slug:string;name:string;image:string|null};export const cleaningRecords:readonly CleaningRecord[];export function cleaningRecord(slug:string):CleaningRecord|null;export function priceLabel(amount:number):string;

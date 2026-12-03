@@ -1,7 +1,7 @@
 name: Verify Next storefront foundation
 on:
   push:
-    branches: [main, next-storefront-foundation, next-migration-content, magies-storefront-design, magies-reference-layout, magies-card-brand-colors, magies-account-design, magies-auth-email-codes, magies-original-information]
+    branches: [main, next-storefront-foundation, next-migration-content, magies-storefront-design, magies-reference-layout, magies-card-brand-colors, magies-account-design, magies-auth-email-codes, magies-original-information, magies-retire-sample-catalogue]
   pull_request:
     paths:
       - 'next-storefront/**'
@@ -29,40 +29,23 @@ jobs:
           npm run start -- --port 3100 > /tmp/magies-next.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:3100/ > /tmp/magies-home.html && break; sleep 1; done
           grep -q 'Magies Power Tools' /tmp/magies-home.html
-          grep -q 'Featured sample records' /tmp/magies-home.html
-          grep -q 'Browse sample categories' /tmp/magies-home.html
-          grep -q 'Search sample catalogue' /tmp/magies-home.html
-          grep -q 'Discover more' /tmp/magies-home.html
+          grep -q 'EDON wet' /tmp/magies-home.html
+          ! grep -q 'Workshop Storage Box' /tmp/magies-home.html
+          curl -fsS http://localhost:3100/product/edon-wet-dry-vacuum-30l/ | grep -q 'EDON 30L'
           grep -q 'Magies information' /tmp/magies-home.html
           curl -fsS http://localhost:3100/about/ | grep -q 'About Us'
           curl -fsS http://localhost:3100/contact/ | grep -q 'Contact Us'
           curl -fsS http://localhost:3100/privacy-policy/ | grep -q 'approved privacy notice has not yet been published'
-          grep -q 'Workshop Storage Box' /tmp/magies-home.html
-          grep -q 'sample-card-whatsapp' /tmp/magies-home.html
-          grep -q 'sample-card-disclaimer' /tmp/magies-home.html
           ! grep -q 'wa.me/' /tmp/magies-home.html
-          curl -fsS http://localhost:3100/demo-catalogue/demo-storage-box/ > /tmp/magies-detail.html
-          grep -q 'Related sample records' /tmp/magies-detail.html
-          grep -q 'WhatsApp message preview' /tmp/magies-detail.html
-          grep -q 'Additional information' /tmp/magies-detail.html
-          grep -q 'www.magiespowertoolsandmachines.co.ke' /tmp/magies-detail.html
-          ! grep -q 'wa.me/' /tmp/magies-detail.html
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/unavailable/)" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/blog/unpublished-example/)" = 404
           curl -fsS http://localhost:3100/account/ > /tmp/magies-account.html
           grep -q 'My account' /tmp/magies-account.html
           grep -q 'Loading account' /tmp/magies-account.html
-          curl -fsS http://localhost:3100/demo-catalogue/ | grep -q 'Demonstration catalogue'
           curl -fsS 'http://localhost:3100/search/?q=test' | grep -q 'Search published resources'
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/demo-catalogue/nonexistent/)" = 404
           curl -fsS http://localhost:3100/electricity-consumption-calculator/ | grep -q 'Electricity consumption calculator'
           curl -fsS http://localhost:3100/sitemap.xml | grep -q '<urlset'
           ! curl -fsS http://localhost:3100/sitemap.xml | grep -q '<loc>'
           curl -fsS 'http://localhost:3100/reference-library/?q=test' | grep -q 'Reference library'
-          curl -fsS 'http://localhost:3100/demo-catalogue/?q=sample&page=2' | grep -q 'Demonstration catalogue'
-          curl -fsS http://localhost:3100/demo-catalogue/categories/ | grep -q 'Sample categories'
-          curl -fsS http://localhost:3100/demo-catalogue/categories/organization/storage/ | grep -q 'Sample collection'
-          curl -fsS http://localhost:3100/demo-catalogue/brands/ | grep -q 'Fictional brand collections'
-          curl -fsS http://localhost:3100/demo-catalogue/document/ | grep -q 'NOT A COMMERCIAL OFFER'
           curl -fsS http://localhost:3100/robots.txt | grep -q 'Disallow: /'
           curl -fsSI http://localhost:3100/ | grep -qi 'x-robots-tag: noindex, nofollow'
