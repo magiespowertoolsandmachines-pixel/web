@@ -7,13 +7,13 @@ import {Input} from 'src/components/ui/input';
 const money=(n:number)=>new Intl.NumberFormat('en-KE',{style:'currency',currency:'KES',minimumFractionDigits:2}).format(n);
 type Row=Record<string,unknown>;
 type Option={id:string;name:string;parent_id?:string|null};
-export function ProductExtraFields({row,categoryMode}:{row:Row;categoryMode:boolean}){
+export function ProductExtraFields({row,categoryMode,includePhoto=true}:{row:Row;categoryMode:boolean;includePhoto?:boolean}){
  const [cats,setCats]=useState<Option[]>([]),[brands,setBrands]=useState<Option[]>([]),[error,setError]=useState(''),[ready,setReady]=useState(false);
  useEffect(()=>{if(!db)return;Promise.all([db.from('categories').select('id,name,parent_id').order('name'),db.from('brands').select('id,name').order('name')]).then(([c,b])=>{if(c.error||b.error){setError(c.error?.message||b.error?.message||'Unable to load categories');return}setCats(c.data??[]);setBrands(b.data??[]);setReady(true)})},[]);
  const select=(name:string,options:Option[]) => <select name={name} className="bg-card border rounded-lg p-2" defaultValue={String(row[name]??'')} disabled={!ready}><option value="">None</option>{options.map(o=><option value={o.id} key={o.id}>{o.name}</option>)}</select>;
  // Exclude self and descendants to avoid category cycles.
  const blocked=new Set([String(row.id??'')]);for(let i=0;i<cats.length;i++)for(const c of cats)if(c.parent_id&&blocked.has(c.parent_id))blocked.add(c.id);
- return <div className="grid gap-3">{error&&<p role="alert" className="text-error">{error}</p>}{!ready?<p>Loading category options…</p>:categoryMode?<label className="grid gap-2">Parent category{select('parent_id',cats.filter(c=>!blocked.has(c.id)))}</label>:<><label className="grid gap-2">Category{select('category_id',cats)}</label><label className="grid gap-2">Brand{select('brand_id',brands)}</label><label className="grid gap-2">Upload product photo (max 5 MB)<Input type="file" name="product_image" accept="image/jpeg,image/png,image/webp"/></label></>}</div>
+ return <div className="grid gap-3">{error&&<p role="alert" className="text-error">{error}</p>}{!ready?<p>Loading category options…</p>:categoryMode?<label className="grid gap-2">Parent category{select('parent_id',cats.filter(c=>!blocked.has(c.id)))}</label>:<><label className="grid gap-2">Category{select('category_id',cats)}</label><label className="grid gap-2">Brand{select('brand_id',brands)}</label>{includePhoto&&<label className="grid gap-2">Upload product photo (max 5 MB)<Input type="file" name="product_image" accept="image/jpeg,image/png,image/webp"/></label>}</>}</div>
 }
 export function RevenueChart(){
  const [months,setMonths]=useState<{month:string;total:number;payment_count:number}[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(true);
