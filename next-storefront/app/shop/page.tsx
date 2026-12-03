@@ -1,0 +1,1 @@
+import {CleaningCards} from '../../components/CleaningCatalogue';export default function Shop(){return <section className="reference-section"><h1 className="text-3xl font-extrabold mb-5">Cleaning equipment</h1><CleaningCards/></section>}
