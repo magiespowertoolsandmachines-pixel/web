@@ -1,0 +1,12 @@
+import {useEffect,useRef,useState,type FormEvent} from 'react';
+import {db} from 'src/lib/supabase';
+import {Input} from 'src/components/ui/input';
+import {Button} from 'src/components/ui/button';
+import {CardTitle} from 'src/components/ui/card';
+export function AdminForgotPassword(){
+ const [email,setEmail]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[remaining,setRemaining]=useState(0),[deadline,setDeadline]=useState(0);
+ const lock=useRef(false);
+ useEffect(()=>{if(!deadline)return;const tick=()=>setRemaining(Math.max(0,Math.ceil((deadline-Date.now())/1000)));tick();const timer=window.setInterval(tick,1000);return()=>window.clearInterval(timer)},[deadline]);
+ async function requestReset(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!db||lock.current||remaining)return;lock.current=true;setBusy(true);setNotice('');try{const result=await db.auth.resetPasswordForEmail(email.trim(),{redirectTo:window.location.origin+'/account/'});if(result.error){setNotice('If your account is eligible, a reset email may be sent. Check your inbox or try again later.')}else{setNotice('If this email is registered, check your inbox and spam folder for the password reset link.')} }catch{setNotice('Unable to reach the account service. Please try again later.')}finally{setDeadline(Date.now()+60000);setRemaining(60);setBusy(false);lock.current=false}}
+ return <section className="magies-staff-recovery"><CardTitle>Forgot Password</CardTitle><p className="text-center text-sm text-muted-foreground">Enter the email address associated with your account to request a password reset link.</p><form onSubmit={requestReset} className="grid gap-4"><label className="grid gap-2 text-sm font-semibold" htmlFor="staff-recovery-email">Email Address<Input id="staff-recovery-email" name="email" type="email" autoComplete="email" placeholder="Enter your email address" value={email} onChange={e=>setEmail(e.target.value)} required disabled={busy}/></label><Button type="submit" disabled={!db||busy||remaining>0}>{busy?'Requesting reset…':remaining>0?'Try again in '+remaining+'s':'Forgot Password'}</Button></form>{notice&&<p className="magies-staff-recovery-notice" role="status">{notice}</p>}<a href="/admin/" className="magies-staff-back-login">Back to Login</a><p className="text-xs text-muted-foreground text-center">The email link opens the secure account password reset page. After updating your password, return to staff login.</p></section>
+}
