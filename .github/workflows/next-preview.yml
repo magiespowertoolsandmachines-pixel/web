@@ -1,7 +1,7 @@
 name: Verify Next storefront foundation
 on:
   push:
-    branches: [main, next-storefront-foundation, next-migration-content, magies-storefront-design, magies-reference-layout, magies-card-brand-colors, magies-account-design, magies-auth-email-codes]
+    branches: [main, next-storefront-foundation, next-migration-content, magies-storefront-design, magies-reference-layout, magies-card-brand-colors, magies-account-design, magies-auth-email-codes, magies-original-information]
   pull_request:
     paths:
       - 'next-storefront/**'
@@ -33,6 +33,10 @@ jobs:
           grep -q 'Browse sample categories' /tmp/magies-home.html
           grep -q 'Search sample catalogue' /tmp/magies-home.html
           grep -q 'Discover more' /tmp/magies-home.html
+          grep -q 'Magies information' /tmp/magies-home.html
+          curl -fsS http://localhost:3100/about/ | grep -q 'About Us'
+          curl -fsS http://localhost:3100/contact/ | grep -q 'Contact Us'
+          curl -fsS http://localhost:3100/privacy-policy/ | grep -q 'approved privacy notice has not yet been published'
           grep -q 'Workshop Storage Box' /tmp/magies-home.html
           grep -q 'sample-card-whatsapp' /tmp/magies-home.html
           grep -q 'sample-card-disclaimer' /tmp/magies-home.html
