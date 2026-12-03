@@ -1,7 +1,7 @@
 name: Verify Next storefront foundation
 on:
   push:
-    branches: [main, next-storefront-foundation, next-migration-content, magies-storefront-design]
+    branches: [main, next-storefront-foundation, next-migration-content, magies-storefront-design, magies-reference-layout]
   pull_request:
     paths:
       - 'next-storefront/**'
@@ -32,6 +32,9 @@ jobs:
           grep -q 'Featured sample records' /tmp/magies-home.html
           grep -q 'Browse sample categories' /tmp/magies-home.html
           grep -q 'Search sample catalogue' /tmp/magies-home.html
+          grep -q 'Discover more' /tmp/magies-home.html
+          grep -q 'Workshop Storage Box' /tmp/magies-home.html
+          curl -fsS http://localhost:3100/demo-catalogue/demo-storage-box/ | grep -q 'Related sample records'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/unavailable/)" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/blog/unpublished-example/)" = 404
           curl -fsS http://localhost:3100/account/ | grep -q 'My account'
