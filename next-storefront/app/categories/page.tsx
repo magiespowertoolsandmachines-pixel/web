@@ -1,0 +1,1 @@
+import {CategoryDirectory} from '../../components/CategoryDirectory';export default function Categories(){return <section className="reference-section space-y-4"><h1 className="text-3xl font-extrabold">Categories</h1><p>Explore our available category information.</p><CategoryDirectory/></section>}

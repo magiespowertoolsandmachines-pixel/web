@@ -1,7 +1,7 @@
 name: Verify Next storefront foundation
 on:
   push:
-    branches: [main, next-storefront-foundation, next-migration-content, magies-storefront-design, magies-reference-layout, magies-card-brand-colors, magies-account-design, magies-auth-email-codes, magies-original-information, magies-retire-sample-catalogue]
+    branches: [main, next-storefront-foundation, next-migration-content, magies-storefront-design, magies-reference-layout, magies-card-brand-colors, magies-account-design, magies-auth-email-codes, magies-original-information, magies-retire-sample-catalogue, magies-company-pages]
   pull_request:
     paths:
       - 'next-storefront/**'
@@ -33,9 +33,12 @@ jobs:
           ! grep -q 'Workshop Storage Box' /tmp/magies-home.html
           curl -fsS http://localhost:3100/product/edon-wet-dry-vacuum-30l/ | grep -q 'EDON 30L'
           grep -q 'Magies information' /tmp/magies-home.html
+          grep -q 'Weighing Scales' /tmp/magies-home.html
+          curl -fsS http://localhost:3100/product-category/weighing-scales/ | grep -q 'Weighing Scales'
+          curl -fsS http://localhost:3100/categories/ | grep -q 'Salon Items'
           curl -fsS http://localhost:3100/about/ | grep -q 'About Us'
           curl -fsS http://localhost:3100/contact/ | grep -q 'Contact Us'
-          curl -fsS http://localhost:3100/privacy-policy/ | grep -q 'approved privacy notice has not yet been published'
+          curl -fsS http://localhost:3100/privacy-policy/ | grep -q 'Data Protection Act'
           ! grep -q 'wa.me/' /tmp/magies-home.html
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/unavailable/)" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/blog/unpublished-example/)" = 404
