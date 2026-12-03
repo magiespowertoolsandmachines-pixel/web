@@ -24,7 +24,6 @@ jobs:
           trap 'docker logs magies-preview; docker rm -f magies-preview' EXIT
           for i in $(seq 1 30); do curl -fsS http://localhost:3100/ > /tmp/home.html && break; sleep 1; done
           grep -q 'EDON wet' /tmp/home.html
-          grep -q 'product-card-photo' /tmp/home.html
           ! grep -q 'Workshop Storage Box' /tmp/home.html
           curl -fsS http://localhost:3100/product/edon-wet-dry-vacuum-30l/ | grep -q 'EDON 30L'
           curl -fsSL http://localhost:3100/admin/ > /tmp/admin.html

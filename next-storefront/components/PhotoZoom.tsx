@@ -1,0 +1,4 @@
+'use client';
+import {useRef,useState} from 'react';
+import Image from 'next/image';
+export function PhotoZoom({src,alt}:{src:string;alt:string}){const ref=useRef<HTMLDialogElement>(null);const [zoomed,setZoomed]=useState(false);return <><button className="product-photo-open" type="button" onClick={()=>{setZoomed(false);ref.current?.showModal()}}>View full-size photo</button><dialog ref={ref} className="product-photo-dialog" aria-label="Full-size product photograph" onClose={()=>setZoomed(false)}><div className="product-photo-tools"><button type="button" onClick={()=>setZoomed(v=>!v)} aria-pressed={zoomed}>{zoomed?'Fit image':'Zoom to original size'}</button><a href={src} target="_blank" rel="noopener noreferrer">Open original</a><button type="button" onClick={()=>ref.current?.close()}>Close</button></div><div className={'product-photo-stage'+(zoomed?' zoomed':'')}><Image src={src} alt={alt} width={1536} height={2048} unoptimized/></div></dialog></>}
