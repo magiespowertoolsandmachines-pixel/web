@@ -34,7 +34,12 @@ jobs:
           grep -q 'Search sample catalogue' /tmp/magies-home.html
           grep -q 'Discover more' /tmp/magies-home.html
           grep -q 'Workshop Storage Box' /tmp/magies-home.html
-          curl -fsS http://localhost:3100/demo-catalogue/demo-storage-box/ | grep -q 'Related sample records'
+          curl -fsS http://localhost:3100/demo-catalogue/demo-storage-box/ > /tmp/magies-detail.html
+          grep -q 'Related sample records' /tmp/magies-detail.html
+          grep -q 'WhatsApp message preview' /tmp/magies-detail.html
+          grep -q 'Additional information' /tmp/magies-detail.html
+          grep -q 'www.magiespowertoolsandmachines.co.ke' /tmp/magies-detail.html
+          ! grep -q 'wa.me/' /tmp/magies-detail.html
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/unavailable/)" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/blog/unpublished-example/)" = 404
           curl -fsS http://localhost:3100/account/ | grep -q 'My account'
