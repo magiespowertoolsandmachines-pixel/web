@@ -2,7 +2,7 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 ARG NEXT_PUBLIC_SUPABASE_URL=https://uqnwusplfgrziuhmvjwi.supabase.co
-ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci2G8oCzQRBnXuy_oRBYNw_Q01SQAsn
 COPY package.json ./
 RUN npm install --no-audit --no-fund
 COPY . .
