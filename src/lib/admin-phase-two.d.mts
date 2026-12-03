@@ -1,0 +1,1 @@
+export function roleLabel(role:string):string;export function displayDate(value:unknown,withTime?:boolean):string;export function activityRows(revisions:{id:string;created_at:string}[],orders:{id:string;created_at:string;previous_status?:string|null;new_status?:string|null}[]):{id:string;type:string;detail:string;created_at:string}[];
