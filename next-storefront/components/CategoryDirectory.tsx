@@ -1,0 +1,1 @@
+import Link from 'next/link';import {publicCategories} from '../lib/public-categories.mjs';export function CategoryDirectory(){return <div className="reference-category-tiles">{publicCategories.map((c,i)=><Link key={c.slug} href={'/product-category/'+c.slug+'/'}><span aria-hidden="true">{['↔','◉','▦','◇','▤','✧'][i]}</span><strong>{c.name}</strong></Link>)}</div>}
