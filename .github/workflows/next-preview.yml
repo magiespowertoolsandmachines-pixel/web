@@ -1,7 +1,7 @@
 name: Verify Next storefront foundation
 on:
   push:
-    branches: [main, next-storefront-foundation, next-migration-content, magies-storefront-design, magies-reference-layout, magies-card-brand-colors]
+    branches: [main, next-storefront-foundation, next-migration-content, magies-storefront-design, magies-reference-layout, magies-card-brand-colors, magies-account-design]
   pull_request:
     paths:
       - 'next-storefront/**'
@@ -45,7 +45,9 @@ jobs:
           ! grep -q 'wa.me/' /tmp/magies-detail.html
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/unavailable/)" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/blog/unpublished-example/)" = 404
-          curl -fsS http://localhost:3100/account/ | grep -q 'My account'
+          curl -fsS http://localhost:3100/account/ > /tmp/magies-account.html
+          grep -q 'My account' /tmp/magies-account.html
+          grep -q 'Loading account' /tmp/magies-account.html
           curl -fsS http://localhost:3100/demo-catalogue/ | grep -q 'Demonstration catalogue'
           curl -fsS 'http://localhost:3100/search/?q=test' | grep -q 'Search published resources'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/demo-catalogue/nonexistent/)" = 404
