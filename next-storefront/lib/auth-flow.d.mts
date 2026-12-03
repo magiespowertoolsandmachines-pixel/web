@@ -1,0 +1,1 @@
+export function accountRedirect(origin:string):string;export function secondsUntil(deadline:number,now?:number):number;export function validEmailCode(value:unknown):boolean;export function passwordIssue(password:string,confirmation:string):string;
