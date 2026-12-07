@@ -232,3 +232,11 @@
 .sf-top{position:absolute;right:max(16px,calc((100% - 1280px)/2));top:-58px;width:42px;height:42px;border-radius:50%;background:#0098A0;color:#fff;display:grid;place-items:center;font-weight:800;box-shadow:0 6px 16px #0004}.sf-top:hover{background:#D82820}
 @media(max-width:1100px){.sf-grid{grid-template-columns:1fr 1fr 1fr}.sf-brand{grid-column:1/-1}}
 @media(max-width:640px){.sf{background:linear-gradient(var(--sf-page) 0 40px,var(--sf-bg) 40px)}.sf-notch::before,.sf-notch::after{top:40px;width:24px;height:24px;background:radial-gradient(circle at var(--x) 100%,transparent 23px,var(--sf-page) 24px)}.sf-notch::before{left:-24px}.sf-notch::after{right:-24px}.sf-grid{grid-template-columns:1fr 1fr;gap:28px 18px}.sf-col:last-child{grid-column:1/-1}.sf-notch{border-radius:0 0 40px 40px}.sf-base::before{width:92%}.sf-join{flex-direction:column;gap:8px;padding:12px;border-radius:18px}.sf-join-btn{width:100%}.sf-base p{transform:translateY(-10px);font-size:13px}.sf-top{top:auto;bottom:70px}}
+/* Menu fit: nav takes the free space, phone shrinks away before items collide */
+.store-nav-row>.store-mega{flex:1 1 auto;min-width:0}
+.store-nav-row>.store-nav-call{flex:none;margin-left:auto}
+.mega-panel{max-width:calc(100vw - 32px)}
+@media(max-width:1320px){.store-nav-row>.store-nav-call{display:none}}
+@media(max-width:1180px){.mega-top{padding:15px 8px;font-size:13.5px}.store-mega>ul{gap:0}}
+@media(max-width:1060px){.mega-top{padding:15px 6px;font-size:13px}.mega-caret{display:none}}
+@media(max-width:900px){.store-mega{overflow-x:auto;scrollbar-width:none}.store-mega::-webkit-scrollbar{display:none}}
