@@ -1,0 +1,111 @@
+/* Staff workspace skin modelled on the Sellzy dashboard layout, in Magies brand colours only:
+   teal #0098A0, deep teal #006b70, ink #12353a, red #D82820, white and their tints. */
+.magies-sz{--sz-teal:#0098A0;--sz-teal-dark:#006b70;--sz-ink:#12353a;--sz-red:#D82820;--sz-bg:#e7f5f5;--sz-line:#e3ecec;background:var(--sz-bg)}
+.dark .magies-sz{--sz-bg:#0f2226;--sz-line:#28434a}
+
+/* Sidebar */
+.magies-sz-sidebar{background:var(--sz-ink);color:#d8eeee;border:0;scrollbar-width:thin;scrollbar-color:#2f5b62 transparent}
+.magies-sz-brand{display:flex;align-items:center;justify-content:space-between;padding:22px 22px 18px;position:sticky;top:0;background:var(--sz-ink);z-index:1}
+.magies-sz-brand button{color:#fff;font-size:28px;line-height:1}
+.magies-sz-mark{font-size:24px;font-weight:800;color:#fff}.magies-sz-mark span{color:var(--sz-red)}
+.magies-sz-nav{padding:4px 14px 28px;display:grid;gap:18px}
+.magies-sz-group-label{padding:0 12px 8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6fd6db}
+.magies-sz-item{width:100%;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;font-size:14.5px;font-weight:600;color:#e4f2f2;text-align:left;transition:background .15s,color .15s;margin-bottom:2px}
+.magies-sz-item svg{flex:none;opacity:.9}
+.magies-sz-item:hover{background:#ffffff14;color:#fff}
+.magies-sz-item[aria-current=page]{background:var(--sz-teal);color:#fff;box-shadow:0 6px 14px #0098a040}
+.magies-sz-item[aria-current=page]::after{content:"";margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--sz-red)}
+.lg\:w-20 .magies-sz-item{justify-content:center}
+.magies-sz-empty{padding:12px;color:#9fc7c9;font-size:13px}
+
+/* Header */
+.magies-sz-header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;height:72px;padding:0 24px;background:var(--card);border-bottom:1px solid var(--sz-line)}
+.magies-sz-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:var(--sz-ink);transition:background .15s}
+.magies-sz-icon:hover{background:#0098a01a;color:var(--sz-teal)}
+.dark .magies-sz-icon{color:#e4f2f2}
+.magies-sz-search{display:flex;align-items:center;gap:10px;height:44px;width:min(360px,45vw);padding:0 16px;border-radius:999px;background:#f2f7f7;border:1px solid var(--sz-line);color:#5d7477}
+.dark .magies-sz-search{background:#16303a}
+.magies-sz-search input{background:transparent;outline:0;flex:1;min-width:0;font-size:14px;color:inherit}
+.magies-sz-search:focus-within{border-color:var(--sz-teal);box-shadow:0 0 0 3px #0098a026}
+.magies-sz-user{position:relative}
+.magies-sz-user summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:4px 8px 4px 4px;border-radius:999px}
+.magies-sz-user summary::-webkit-details-marker{display:none}
+.magies-sz-user summary:hover{background:#0098a012}
+.magies-sz-user strong{font-size:14px;line-height:1.1;text-transform:capitalize}.magies-sz-user small{font-size:12px;color:#6b8285}
+.magies-sz-avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--sz-teal);color:#fff;font-weight:800;font-size:14px;border:2px solid #fff;box-shadow:0 0 0 2px var(--sz-teal)}
+.magies-sz-user-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:var(--card);border:1px solid var(--sz-line);border-radius:14px;box-shadow:0 14px 34px #12353a26;padding:8px;display:grid;gap:2px;z-index:40}
+.magies-sz-user-menu p{padding:8px 10px;font-size:12.5px;color:#6b8285;border-bottom:1px solid var(--sz-line);margin-bottom:4px;overflow-wrap:anywhere}
+.magies-sz-user-menu button{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font-size:14px;font-weight:600;text-align:left}
+.magies-sz-user-menu button:hover{background:#0098a014;color:var(--sz-teal)}
+.magies-sz-user-menu button:last-child:hover{background:#d828201a;color:var(--sz-red)}
+
+/* Page panel */
+.magies-sz-main{padding:24px;max-width:1640px;margin:0 auto}
+.magies-sz-panel{background:var(--card);border-radius:22px;padding:24px;min-height:calc(100vh - 120px);box-shadow:0 1px 2px #12353a0d}
+.magies-sz .magies-admin-banner{display:flex;align-items:center;justify-content:space-between;background:none;border:0;padding:0 0 18px;margin:0;box-shadow:none;min-height:0}
+.magies-sz .magies-admin-banner h1{font-size:24px;font-weight:800;color:var(--sz-ink)}
+.dark .magies-sz .magies-admin-banner h1{color:#fff}
+.magies-sz .magies-admin-banner p{font-size:13px;color:#6b8285;margin-top:2px}
+.magies-sz .magies-admin-banner svg{display:none}
+
+/* Cards inside the panel are flat, softly bordered */
+.magies-sz-panel [data-slot=card],.magies-sz-panel .magies-records-card{border:1px solid var(--sz-line);border-radius:18px;box-shadow:none}
+.magies-sz .magies-records-card{padding:0;overflow:hidden;gap:0}
+.magies-sz .magies-records-heading{padding:18px 20px 6px}
+.magies-sz .magies-records-heading [data-slot=card-title],.magies-sz .magies-records-heading h3{font-size:20px;font-weight:800}
+.magies-sz .magies-record-toolbar{padding:10px 20px 16px}
+.magies-sz .magies-record-toolbar input,.magies-sz .magies-record-sort select{border-radius:999px;height:42px;background:#f2f7f7;border:1px solid var(--sz-line)}
+.dark .magies-sz .magies-record-toolbar input,.dark .magies-sz .magies-record-sort select{background:#16303a}
+.magies-sz .magies-record-sort select{padding:0 34px 0 16px}
+
+/* Buttons: pill shaped, teal; secondary actions outline */
+.magies-sz-panel button[data-slot=button],.magies-sz-panel .magies-record-toolbar button,.magies-sz-panel .magies-record-pagination button{border-radius:999px;font-weight:700}
+.magies-sz-panel .bg-primary{background:var(--sz-teal)}
+.magies-sz-panel .bg-primary:hover{background:var(--sz-teal-dark)}
+
+/* Tables */
+.magies-sz .magies-record-table table{font-size:14px}
+.magies-sz .magies-record-table thead{background:#f3f7f7}
+.dark .magies-sz .magies-record-table thead{background:#16303a}
+.magies-sz .magies-record-table th{padding:14px 20px;font-weight:700;color:var(--sz-ink);border-bottom:1px solid var(--sz-line)}
+.dark .magies-sz .magies-record-table th{color:#e4f2f2}
+.magies-sz .magies-record-table td{padding:14px 20px;border-bottom:1px solid var(--sz-line);vertical-align:middle}
+.magies-sz .magies-record-table tbody tr:hover{background:#0098a00a}
+.magies-sz .magies-record-pagination{padding:16px 20px}
+.magies-sz-action{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#4e6669;transition:background .15s,color .15s}
+.magies-sz-action:hover{background:#0098a01a;color:var(--sz-teal)}
+.dark .magies-sz-action{color:#cfe3e3}
+
+/* Status pills */
+.magies-sz [data-slot=badge]{border-radius:999px;padding:3px 11px;font-weight:700;font-size:12px;border:0}
+
+/* Dashboard metric cards: pastel tints of the brand colours, like the reference */
+.magies-sz .magies-dashboard-small{border:0!important;border-radius:16px!important;padding:20px 22px!important}
+.magies-sz .magies-dashboard-small:nth-of-type(3n+1){background:#d9f1f2}
+.magies-sz .magies-dashboard-small:nth-of-type(3n+2){background:#fbe1df}
+.magies-sz .magies-dashboard-small:nth-of-type(3n){background:#dde5e6}
+.dark .magies-sz .magies-dashboard-small:nth-of-type(3n+1){background:#13424a}
+.dark .magies-sz .magies-dashboard-small:nth-of-type(3n+2){background:#4a2422}
+.dark .magies-sz .magies-dashboard-small:nth-of-type(3n){background:#22363b}
+.magies-sz .magies-dashboard-small strong{font-size:28px;font-weight:800;color:var(--sz-ink)}
+.dark .magies-sz .magies-dashboard-small strong{color:#fff}
+.magies-sz .magies-dashboard-small .magies-phase-icon{background:#fff;color:var(--sz-teal);border-radius:50%;width:38px;height:38px;display:grid;place-items:center}
+.magies-sz .magies-dashboard-welcome{background:linear-gradient(120deg,var(--sz-ink),#0b5157 60%,var(--sz-teal));color:#fff;border:0;border-radius:18px}
+.magies-sz .magies-dashboard-welcome h2,.magies-sz .magies-dashboard-welcome strong{color:#fff}
+.magies-sz .magies-dashboard-welcome small,.magies-sz .magies-dashboard-welcome p{color:#d4eeee}
+.magies-sz .magies-chart-track>div{background:var(--sz-teal);border-radius:8px 8px 0 0}
+.magies-sz .magies-chart-column:nth-child(even) .magies-chart-track>div{background:var(--sz-red)}
+
+/* Order summary cards: icon in white circle on tinted tiles */
+.magies-sz .magies-order-metric{border-radius:16px;border:0;padding:18px}
+.magies-sz .magies-order-metric:nth-child(3n+1){background:#d9f1f2}.magies-sz .magies-order-metric:nth-child(3n+2){background:#fbe1df}.magies-sz .magies-order-metric:nth-child(3n){background:#dde5e6}
+.magies-sz .magies-order-metric>svg{background:#fff;border-radius:50%;padding:12px;width:48px;height:48px;color:var(--sz-teal)}
+
+@media(max-width:640px){.magies-sz-main{padding:12px}.magies-sz-panel{padding:16px;border-radius:16px}.magies-sz-header{padding:0 12px;gap:8px}.magies-sz-search{width:auto;flex:1}}
+/* Win over older workspace styles */
+.magies-sz .magies-sz-sidebar .magies-sz-item[aria-current=page]{background:var(--sz-teal)!important;color:#fff!important}
+.magies-sz .magies-sz-sidebar .magies-sz-item:not([aria-current=page]){background:transparent;color:#e4f2f2}
+.magies-sz .magies-sz-sidebar .magies-sz-item:not([aria-current=page]):hover{background:#ffffff14}
+.magies-sz .magies-records-card>.flex.flex-wrap,.magies-sz .magies-records-card>p[role=alert],.magies-sz .magies-records-card>form{margin:0 20px 14px}
+.magies-sz .magies-records-card>.flex.flex-wrap input[aria-label]{max-width:260px;border-radius:999px;height:40px;background:#f2f7f7}
+.magies-sz .magies-records-card>.flex.flex-wrap label{font-size:14px;font-weight:600}

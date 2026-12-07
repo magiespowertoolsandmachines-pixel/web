@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 @import './app.css';
+@import './sellzy.css';
 
 @import './layouts/container.css' layer(utilities);
 @import './layouts/sidebar.css' layer(utilities);
