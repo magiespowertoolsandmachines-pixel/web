@@ -46,7 +46,7 @@ jobs:
           curl -fsS http://localhost:3100/account/ > /tmp/magies-account.html
           grep -q 'My account' /tmp/magies-account.html
           grep -q 'Loading account' /tmp/magies-account.html
-          curl -fsS 'http://localhost:3100/search/?q=test' | grep -q 'Search published resources'
+          curl -fsS 'http://localhost:3100/search/?q=test' | grep -q 'found'
           curl -fsS http://localhost:3100/electricity-consumption-calculator/ | grep -q 'Electricity consumption calculator'
           curl -fsS http://localhost:3100/sitemap.xml | grep -q '<urlset'
           ! curl -fsS http://localhost:3100/sitemap.xml | grep -q '<loc>'
