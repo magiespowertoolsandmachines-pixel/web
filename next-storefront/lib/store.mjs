@@ -1,0 +1,83 @@
+// Live storefront catalogue, read from Supabase with the public publishable key only.
+// Row-level security limits anonymous reads to published products and public categories.
+import {approvedImage} from './public-preview.mjs';
+import {projectUrl,projectPublishableKey} from './browser-config.mjs';
+import {cleaningRecords} from './cleaning-catalogue.mjs';
+
+// Owner-confirmed contact details and service promises (December 2026).
+export const storeContact=Object.freeze({
+  phone:'+254 728 901605',phoneHref:'tel:+254728901605',
+  whatsapp:'+254 719 497008',whatsappNumber:'254719497008',
+  address:'River Road, Nairobi, Kenya',hours:'Open daily'
+});
+export const storePromises=Object.freeze([
+  {title:'Countrywide delivery',text:'We deliver to every county in Kenya',icon:'truck'},
+  {title:'Pay with M-Pesa',text:'Fast, simple mobile payment',icon:'phone'},
+  {title:'Warranty on products',text:'Genuine machines, backed by warranty',icon:'shield'},
+  {title:'WhatsApp support',text:'Chat with us before you buy',icon:'chat'}
+]);
+export function whatsappLink(message='Hello Magies, I would like to make an enquiry.'){return 'https://wa.me/'+storeContact.whatsappNumber+'?text='+encodeURIComponent(message)}
+export function productWhatsappLink(product){return whatsappLink('Hello Magies, I would like to order: '+product.name+' ('+priceLabel(product.salePrice??product.price)+').')}
+export function priceLabel(amount){return 'KSh '+Number(amount).toLocaleString('en-KE',{maximumFractionDigits:0})}
+
+const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export function storeEnv(env=process.env){
+  const url=env.SUPABASE_URL||projectUrl,key=env.SUPABASE_PUBLISHABLE_KEY||projectPublishableKey;
+  if(url!==projectUrl||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key))return null;
+  return {url,key};
+}
+async function read(table,params,env,request){
+  const cfg=storeEnv(env);if(!cfg)throw Error('Store data service not configured');
+  const target=new URL('/rest/v1/'+table,cfg.url);
+  for(const [k,v] of Object.entries(params))target.searchParams.set(k,v);
+  const response=await request(target,{headers:{apikey:cfg.key,Accept:'application/json'},next:{revalidate:60}});
+  if(!response.ok)throw Error('Store data unavailable');
+  const rows=await response.json();if(!Array.isArray(rows))throw Error('Invalid store response');return rows;
+}
+function lines(text){return String(text??'').split(/\r?\n|•/).map(x=>x.replace(/^[-*\s]+/,'').trim()).filter(Boolean)}
+export function toProduct(row){
+  if(!row||row.published!==true||row.is_demo===true||!slugPattern.test(String(row.slug))||typeof row.name!=='string')return null;
+  const price=Number(row.price);if(!Number.isFinite(price)||price<0)return null;
+  const sale=row.sale_price==null?null:Number(row.sale_price);
+  const salePrice=Number.isFinite(sale)&&sale>0&&sale<price?sale:null;
+  const images=[row.image_url,...(Array.isArray(row.gallery)?row.gallery:[])].map(approvedImage).filter(Boolean);
+  const category=row.category&&slugPattern.test(String(row.category.slug))?{name:String(row.category.name),slug:String(row.category.slug)}:null;
+  return {slug:row.slug,name:row.name.trim(),price,salePrice,percent:salePrice?Math.round((1-salePrice/price)*100):null,
+    stock:Number(row.stock)||0,image:images[0]||null,images,imageAlt:String(row.image_alt||row.name),
+    shortDescription:String(row.short_description||''),description:String(row.description||''),
+    features:lines(row.features).slice(0,6),brand:row.brand?.name?String(row.brand.name):'',category,
+    featured:row.featured===true,bestSeller:row.verified_best_seller===true,createdAt:String(row.created_at||''),
+    warranty:String(row.warranty_text||''),delivery:String(row.delivery_text||'')};
+}
+// Used only if Supabase cannot be reached, so the storefront never renders empty.
+export function fallbackProducts(){return cleaningRecords.map(r=>({slug:r.slug,name:r.name,price:r.price,salePrice:null,percent:null,stock:0,image:null,images:[],imageAlt:r.name,shortDescription:r.capacity+' litre wet and dry vacuum cleaner',description:'',features:['Wet and dry cleaning',r.capacity+' litre tank','EDON brand'],brand:'EDON',category:{name:'Vacuum Cleaners',slug:'vacuum-cleaners'},featured:false,bestSeller:false,createdAt:'',warranty:'',delivery:''}))}
+const productColumns='slug,name,price,sale_price,stock,image_url,image_alt,gallery,short_description,description,features,featured,verified_best_seller,created_at,published,is_demo,warranty_text,delivery_text,category:categories(name,slug),brand:brands(name)';
+export async function loadProducts(env=process.env,request=fetch){
+  try{const rows=await read('products',{select:productColumns,published:'eq.true',is_demo:'eq.false',order:'created_at.desc',limit:'200'},env,request);return rows.map(toProduct).filter(Boolean)}
+  catch{return fallbackProducts()}
+}
+export async function loadProduct(slug,env=process.env,request=fetch){
+  if(!slugPattern.test(String(slug)))return null;
+  return (await loadProducts(env,request)).find(p=>p.slug===slug)||null;
+}
+export function toCategory(row){return row&&slugPattern.test(String(row.slug))&&typeof row.name==='string'?{id:String(row.id),name:row.name,slug:row.slug,parentId:row.parent_id?String(row.parent_id):null,description:String(row.description||''),nav:row.show_in_navigation!==false}:null}
+export async function loadCategories(env=process.env,request=fetch){
+  try{const rows=await read('categories',{select:'id,name,slug,parent_id,description,show_in_navigation',order:'name.asc',limit:'300'},env,request);return rows.map(toCategory).filter(Boolean)}
+  catch{const {publicCategories}=await import('./public-categories.mjs');return publicCategories.map((c,i)=>({id:String(i),name:c.name,slug:c.slug,parentId:null,description:c.description,nav:true}))}
+}
+// Top-level navigation categories with their children, hiding internal buckets.
+export function categoryTree(categories){
+  const hidden=new Set(['uncategorized','generic','total']);
+  const visible=categories.filter(c=>c.nav&&!hidden.has(c.slug));
+  return visible.filter(c=>!c.parentId).map(c=>({...c,children:visible.filter(x=>x.parentId===c.id)}));
+}
+export function productsInCategory(products,categories,slug){
+  const root=categories.find(c=>c.slug===slug);if(!root)return [];
+  const ids=new Set([root.slug,...categories.filter(c=>c.parentId===root.id).map(c=>c.slug)]);
+  return products.filter(p=>p.category&&ids.has(p.category.slug));
+}
+// Featured / best sellers fall back to the newest products until staff flag some.
+export function homeTabs(products){
+  const featured=products.filter(p=>p.featured),best=products.filter(p=>p.bestSeller);
+  return [{label:'Featured',rows:featured.length?featured:products},{label:'Best sellers',rows:best.length?best:products},{label:'New arrivals',rows:products}];
+}

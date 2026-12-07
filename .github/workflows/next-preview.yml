@@ -29,18 +29,18 @@ jobs:
           npm run start -- --port 3100 > /tmp/magies-next.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:3100/ > /tmp/magies-home.html && break; sleep 1; done
           grep -q 'Magies Power Tools' /tmp/magies-home.html
-          grep -q 'EDON wet' /tmp/magies-home.html
+          grep -q 'Popular products' /tmp/magies-home.html
           grep -q 'object-fit:cover' app/globals.css
           ! grep -q 'Workshop Storage Box' /tmp/magies-home.html
           curl -fsS http://localhost:3100/product/edon-wet-dry-vacuum-30l/ | grep -q 'EDON 30L'
-          grep -q 'Magies information' /tmp/magies-home.html
+          grep -q 'Not sure which tool you need' /tmp/magies-home.html
           grep -q 'Weighing Scales' /tmp/magies-home.html
           curl -fsS http://localhost:3100/product-category/weighing-scales/ | grep -q 'Weighing Scales'
           curl -fsS http://localhost:3100/categories/ | grep -q 'Salon Items'
           curl -fsS http://localhost:3100/about/ | grep -q 'About Us'
           curl -fsS http://localhost:3100/contact/ | grep -q 'Contact Us'
           curl -fsS http://localhost:3100/privacy-policy/ | grep -q 'Data Protection Act'
-          ! grep -q 'wa.me/' /tmp/magies-home.html
+          grep -q 'wa.me/254719497008' /tmp/magies-home.html
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/unavailable/)" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/blog/unpublished-example/)" = 404
           curl -fsS http://localhost:3100/account/ > /tmp/magies-account.html
