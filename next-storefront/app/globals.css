@@ -186,7 +186,20 @@
 .shop-pagination span[aria-disabled]{opacity:.35;border-color:var(--stroke)}
 .shop-pagination .gap{border:0;min-width:20px;padding:0}
 .page-sub{font-weight:600;opacity:.6;font-size:.7em}
-/* Hero image fills the white box, red frame */
-.hero-art{overflow:hidden;border:4px solid #D82820;box-shadow:0 10px 28px #0006}
-.hero-art .hero-art-photo{object-fit:cover;object-position:center}
-.hero-badge{z-index:2}
+/* Hero: full-bleed split banner — photo bleeds off the right edge and fades into the teal copy side */
+.hero-slide{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.hero-art{position:absolute;inset:0 0 0 auto;width:56%;margin:0;min-height:0;border:0;border-radius:0;background:#0b5157;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%)}
+.hero-art .hero-art-photo{object-fit:cover;object-position:center;transition:transform 6s ease}
+.hero-slide:hover .hero-art-photo{transform:scale(1.04)}
+.hero-art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0b515755,transparent 40%);pointer-events:none}
+.hero-copy{grid-column:1}
+.hero-badge{top:22px;right:70px;z-index:3;width:84px;height:84px;box-shadow:0 0 0 5px #ffffff40,0 8px 20px #0005;transform:rotate(-8deg)}
+@media(max-width:640px){
+  .hero-slide{grid-template-columns:1fr}
+  .hero-art{position:relative;inset:auto;width:auto;height:230px;order:-1;
+    -webkit-mask-image:linear-gradient(180deg,#000 65%,transparent);mask-image:linear-gradient(180deg,#000 65%,transparent)}
+  .hero-copy{margin-top:-30px}
+  .hero-badge{right:14px;top:14px;width:68px;height:68px}
+}
+@media(prefers-reduced-motion:reduce){.hero-art .hero-art-photo{transition:none}.hero-slide:hover .hero-art-photo{transform:none}}
