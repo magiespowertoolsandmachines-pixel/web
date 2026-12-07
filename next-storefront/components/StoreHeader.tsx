@@ -1,8 +1,8 @@
-import Link from 'next/link';import {informationLinks} from '../lib/info-navigation.mjs';import {categoryTree,loadCategories,storeContact,whatsappLink} from '../lib/store.mjs';import {StoreIcon,categoryIcon} from './StoreIcon';
-const coreLinks=[['Home','/'],['Shop','/shop/'],['Categories','/categories/']];
+import Link from 'next/link';import {categoryTree,loadCategories,storeContact,whatsappLink} from '../lib/store.mjs';import {StoreIcon,categoryIcon} from './StoreIcon';
+const navLinks=[['Home','/'],['Shop','/shop/'],['Hot Deals','/hot-deals/'],['New Arrivals','/new-arrivals/'],["Today's Deals",'/todays-deals/'],['Shop by Brand','/brands/']];
 export async function StoreHeader(){
-  const [info,categories]=await Promise.all([informationLinks(),loadCategories()]);const tree=categoryTree(categories);
-  const links=[...coreLinks,...info.filter(([,url])=>!coreLinks.some(([,u])=>u===url))];
+  const categories=await loadCategories();const tree=categoryTree(categories);
+  const links=navLinks;
   return <header className="store-header">
     <div className="store-top"><div className="store-wrap store-top-row"><span><StoreIcon name="truck" size={15}/> Countrywide delivery · Pay with M-Pesa</span><div><Link href="/contact/">Contact us</Link><Link href="/returns-warranty/">Returns &amp; warranty</Link></div></div></div>
     <div className="store-wrap store-main">

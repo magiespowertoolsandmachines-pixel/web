@@ -1,0 +1,3 @@
+import type {Metadata} from 'next';import {ListingPage} from '../../components/ListingPage';import {loadProducts,newArrivals} from '../../lib/store.mjs';
+export const revalidate=60;export const metadata:Metadata={title:{absolute:'New Arrivals – Latest Tools & Machines in Kenya | Magies'},description:'The newest power tools, pumps and machines added at Magies Power Tools & Machines, River Road Nairobi.'};
+export default async function NewArrivals(){const products=newArrivals(await loadProducts());return <ListingPage title="New Arrivals" crumb="New Arrivals" intro="New Arrivals shows the 60 most recently added tools, pumps and machines at Magies." products={products}/>}

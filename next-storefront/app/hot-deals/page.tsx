@@ -1,0 +1,3 @@
+import type {Metadata} from 'next';import {ListingPage} from '../../components/ListingPage';import {hotDeals,loadProducts} from '../../lib/store.mjs';
+export const revalidate=60;export const metadata:Metadata={title:{absolute:'Hot Deals on Power Tools & Machines in Kenya | Magies'},description:'The biggest discounts at Magies Power Tools & Machines – 20% off and more on tools, pumps and machines. Countrywide delivery and M-Pesa.'};
+export default async function HotDeals(){const products=hotDeals(await loadProducts());return <ListingPage title="Hot Deals" crumb="Hot Deals" intro="Hot Deals are the biggest discounts at Magies right now – every product here is at least 20% off its regular price, sorted from the largest saving." products={products}/>}

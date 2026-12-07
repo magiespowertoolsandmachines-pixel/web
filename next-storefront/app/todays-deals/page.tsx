@@ -1,0 +1,3 @@
+import type {Metadata} from 'next';import {ListingPage} from '../../components/ListingPage';import {loadProducts,todaysDeals} from '../../lib/store.mjs';
+export const revalidate=60;export const metadata:Metadata={title:{absolute:"Today's Deals on Tools & Machines in Kenya | Magies"},description:"All discounted tools, pumps and machines at Magies today. Countrywide delivery, M-Pesa payment and warranty."};
+export default async function TodaysDeals(){const products=todaysDeals(await loadProducts());return <ListingPage title="Today's Deals" crumb="Today's Deals" intro="Today's Deals lists every product currently selling below its regular price at Magies, sorted by the amount you save." products={products}/>}

@@ -1,4 +1,4 @@
-export type StoreProduct={slug:string;name:string;price:number;salePrice:number|null;percent:number|null;stock:number;image:string|null;images:string[];imageAlt:string;shortDescription:string;description:string;features:string[];brand:string;category:{name:string;slug:string}|null;featured:boolean;bestSeller:boolean;createdAt:string;warranty:string;delivery:string;metaTitle:string;metaDescription:string;specs:[string,string][];applications:string[];faqs:{question:string;answer:string}[]};
+export type StoreProduct={slug:string;name:string;price:number;salePrice:number|null;percent:number|null;stock:number;image:string|null;images:string[];imageAlt:string;shortDescription:string;description:string;features:string[];brand:string;brandSlug:string;category:{name:string;slug:string}|null;featured:boolean;bestSeller:boolean;createdAt:string;warranty:string;delivery:string;metaTitle:string;metaDescription:string;specs:[string,string][];applications:string[];faqs:{question:string;answer:string}[]};
 export type StoreCategory={id:string;name:string;slug:string;parentId:string|null;description:string;nav:boolean};
 export type CategoryNode=StoreCategory&{children:StoreCategory[]};
 type Env=Record<string,string|undefined>;
@@ -17,3 +17,8 @@ export function loadCategories(env?:Env,request?:typeof fetch):Promise<StoreCate
 export function categoryTree(categories:StoreCategory[]):CategoryNode[];
 export function productsInCategory(products:StoreProduct[],categories:StoreCategory[],slug:string):StoreProduct[];
 export function homeTabs(products:StoreProduct[]):{label:string;rows:StoreProduct[]}[];
+export function brandSlug(name:string):string;
+export function hotDeals(products:StoreProduct[]):StoreProduct[];
+export function todaysDeals(products:StoreProduct[]):StoreProduct[];
+export function newArrivals(products:StoreProduct[],limit?:number):StoreProduct[];
+export function brandList(products:StoreProduct[]):{name:string;slug:string;count:number;image:string|null}[];
