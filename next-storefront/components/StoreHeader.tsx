@@ -1,8 +1,12 @@
 import Link from 'next/link';import {categoryTree,loadCategories,storeContact,whatsappLink} from '../lib/store.mjs';import {StoreIcon,categoryIcon} from './StoreIcon';
-const navLinks=[['Home','/'],['Shop','/shop/'],['Hot Deals','/hot-deals/'],['New Arrivals','/new-arrivals/'],["Today's Deals",'/todays-deals/'],['Shop by Brand','/brands/']];
+// Main menu: highest-demand product categories first (Baymard: top level = product categories),
+// each with its subcategories as plain server-rendered links so Google can crawl them.
+const mainCategories=[['drills','Drills'],['electric-saws','Electric Saws'],['grinders','Grinders'],['hand-tools','Hand Tools'],['water-pumps','Water Pumps'],['weighing-scales','Weighing Scales']];
+const moreCategories=['welding-machines','air-compressor','pressure-washers','vacuum-cleaners','tool-sets','solar-systems','generators','farm-machinery','construction-equipment','spray-guns','air-tools','brush-cutters','measuring-tools','safety-wear','electronics','salon-items','butchery-equipment','egg-incubator'];
+const dealLinks=[['Hot Deals','/hot-deals/','20% off and more'],["Today's Deals",'/todays-deals/','Every discounted product'],['New Arrivals','/new-arrivals/','Latest stock'],['Shop by Brand','/brands/','Aico, Hisaki, Ingco, Total and more']];
 export async function StoreHeader(){
   const categories=await loadCategories();const tree=categoryTree(categories);
-  const links=navLinks;
+  const bySlug=new Map(tree.map(c=>[c.slug,c]));const more=moreCategories.map(x=>bySlug.get(x)).filter(Boolean) as typeof tree;
   return <header className="store-header">
     <div className="store-top"><div className="store-wrap store-top-row"><span><StoreIcon name="truck" size={15}/> Countrywide delivery · Pay with M-Pesa</span><div><Link href="/contact/">Contact us</Link><Link href="/returns-warranty/">Returns &amp; warranty</Link></div></div></div>
     <div className="store-wrap store-main">
@@ -15,7 +19,7 @@ export async function StoreHeader(){
     </div>
     <div className="store-nav"><div className="store-wrap store-nav-row">
       <details className="store-categories"><summary><StoreIcon name="menu" size={18}/> All categories <span aria-hidden="true">⌄</span></summary><div className="store-menu">{tree.map(c=><div key={c.slug} className="store-menu-item"><Link href={'/product-category/'+c.slug+'/'}><StoreIcon name={categoryIcon(c.slug)} size={18}/>{c.name}{c.children.length?<span aria-hidden="true" className="ml-auto">›</span>:null}</Link>{c.children.length>0&&<div className="store-submenu">{c.children.map(k=><Link key={k.slug} href={'/product-category/'+k.slug+'/'}>{k.name}</Link>)}</div>}</div>)}<Link href="/categories/" className="store-menu-all">View all categories →</Link></div></details>
-      <nav className="store-links" aria-label="Main navigation">{links.map(([label,url])=><Link key={url} href={url}>{label}</Link>)}</nav>
+      <nav className="store-links store-mega" aria-label="Main navigation"><ul>{mainCategories.map(([slug,label])=>{const c=bySlug.get(slug);return <li key={slug} className="mega-item"><Link href={'/product-category/'+slug+'/'} className="mega-top">{label}{c?.children.length?<span aria-hidden="true" className="mega-caret">▾</span>:null}</Link>{c&&c.children.length>0&&<div className="mega-panel"><div className="mega-panel-head"><Link href={'/product-category/'+slug+'/'}>All {label} →</Link></div><ul>{c.children.map(k=><li key={k.slug}><Link href={'/product-category/'+k.slug+'/'}>{k.name}</Link></li>)}</ul></div>}</li>})}<li className="mega-item"><Link href="/categories/" className="mega-top">More<span aria-hidden="true" className="mega-caret">▾</span></Link><div className="mega-panel mega-wide"><div className="mega-panel-head"><Link href="/categories/">All categories →</Link></div><ul>{more.map(k=><li key={k.slug}><Link href={'/product-category/'+k.slug+'/'}>{k.name}</Link></li>)}</ul></div></li><li className="mega-item"><Link href="/todays-deals/" className="mega-top mega-deals">Deals<span aria-hidden="true" className="mega-caret">▾</span></Link><div className="mega-panel mega-right"><ul className="mega-deal-list">{dealLinks.map(([l,u,d])=><li key={u}><Link href={u}><strong>{l}</strong><small>{d}</small></Link></li>)}</ul></div></li></ul></nav>
       <a href={storeContact.phoneHref} className="store-nav-call"><StoreIcon name="call" size={16}/>{storeContact.phone}</a>
     </div></div>
   </header>;
