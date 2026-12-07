@@ -1,15 +1,24 @@
 import Link from 'next/link';import {categoryTree,loadCategories,storeContact,whatsappLink} from '../lib/store.mjs';import {StoreIcon} from './StoreIcon';
-export async function StoreFooter(){const tree=categoryTree(await loadCategories()).slice(0,8);return <footer className="store-footer">
-  <div className="store-wrap store-footer-grid">
-    <div><strong className="text-2xl">MAGIES<span className="text-magies-red">.</span></strong><p className="mt-3 text-sm opacity-80">Genuine power tools, machines and equipment — delivered countrywide across Kenya. Pay with M-Pesa.</p><a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="footer-wa"><StoreIcon name="chat" size={18}/>Chat on WhatsApp</a></div>
-    <div><h2>Shop</h2><ul>{tree.map(c=><li key={c.slug}><Link href={'/product-category/'+c.slug+'/'}>{c.name}</Link></li>)}<li><Link href="/categories/">All categories</Link></li></ul></div>
-    <div><h2>Customer care</h2><ul>{[['Contact us','/contact/'],['Delivery & payment','/delivery-payments/'],['Returns & refunds','/returns-refunds/'],['Warranty policy','/warranty-policy/'],['FAQs','/faqs/'],['My account','/account/'],['Privacy policy','/privacy-policy/'],['Terms & conditions','/terms-and-conditions/']].map(([l,u])=><li key={u}><Link href={u}>{l}</Link></li>)}</ul></div>
-    <div><h2>Contact us</h2><ul className="footer-contact">
-      <li><StoreIcon name="call" size={16}/><a href={storeContact.phoneHref}>{storeContact.phone}</a></li>
-      <li><StoreIcon name="chat" size={16}/><a href={whatsappLink()} target="_blank" rel="noopener noreferrer">{storeContact.whatsapp} (WhatsApp)</a></li>
-      <li><StoreIcon name="pin" size={16}/><Link href="/store-locations/">{storeContact.address}</Link></li>
-      <li><StoreIcon name="clock" size={16}/><span>{storeContact.hours}</span></li>
-    </ul><p className="mt-4 text-sm opacity-80"><Link href="/about/">About Magies</Link> · <Link href="/blog/">Blog</Link> · <Link href="/knowledge-centre/">Knowledge centre</Link></p></div>
+const care=[['Contact us','/contact/'],['Delivery & payment','/delivery-payments/'],['Returns & refunds','/returns-refunds/'],['Warranty policy','/warranty-policy/'],['FAQs','/faqs/'],['My account','/account/']];
+const quick=[['Hot Deals','/hot-deals/'],["Today's Deals",'/todays-deals/'],['New Arrivals','/new-arrivals/'],['Shop by Brand','/brands/'],['About Magies','/about/'],['Knowledge centre','/knowledge-centre/']];
+const Chev=()=><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6"/></svg>;
+function Col({title,links}:{title:string;links:[string,string][]}){return <div className="sf-col"><h2>{title}</h2><ul>{links.map(([l,u])=><li key={u}><Link href={u}><Chev/>{l}</Link></li>)}</ul></div>}
+export async function StoreFooter(){const all=categoryTree(await loadCategories());const top=['drills','electric-saws','grinders','water-pumps','welding-machines','weighing-scales'];const tree=top.map(x=>all.find(c=>c.slug===x)).filter(Boolean) as typeof all;return <footer className="store-footer sf">
+  <div className="sf-notch"><h2>Get the best deals first</h2><p>Join our WhatsApp deals list for new stock, price drops and weekly offers.</p>
+    <a className="sf-join" href={whatsappLink('Hello Magies, please add me to your WhatsApp deals list.')} target="_blank" rel="noopener noreferrer"><span className="sf-join-text"><StoreIcon name="chat" size={18}/>Send us “DEALS” on WhatsApp</span><span className="sf-join-btn">Join now</span></a></div>
+  <div className="store-wrap sf-grid">
+    <div className="sf-brand"><Link href="/" className="sf-logo" aria-label="Magies Power Tools & Machines home">MAGIES<span>.</span><small>POWER TOOLS &amp; MACHINES</small></Link><p>Genuine power tools, water pumps, welding machines and equipment from River Road, Nairobi — delivered to every county in Kenya.</p>
+      <div className="sf-social"><a href={whatsappLink()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><StoreIcon name="chat" size={18}/></a><a href={storeContact.phoneHref} aria-label="Call us"><StoreIcon name="call" size={18}/></a><Link href="/store-locations/" aria-label="Find our shop"><StoreIcon name="pin" size={18}/></Link></div>
+      <p className="sf-pay-label">We accept:</p><div className="sf-pay"><span className="sf-mpesa">M-PESA</span><span>Countrywide delivery</span><span>Warranty</span></div></div>
+    <Col title="Shop" links={[...tree.map(c=>[c.name,'/product-category/'+c.slug+'/'] as [string,string]),['All categories','/categories/']]}/>
+    <Col title="Customer care" links={care as [string,string][]}/>
+    <Col title="Quick links" links={quick as [string,string][]}/>
+    <div className="sf-col"><h2>Contact information</h2><ul className="sf-contact">
+      <li><span><StoreIcon name="pin" size={17}/></span><Link href="/store-locations/">{storeContact.address}</Link></li>
+      <li><span><StoreIcon name="call" size={17}/></span><a href={storeContact.phoneHref}>Call us: {storeContact.phone}</a></li>
+      <li><span><StoreIcon name="chat" size={17}/></span><a href={whatsappLink()} target="_blank" rel="noopener noreferrer">WhatsApp: {storeContact.whatsapp}</a></li>
+      <li><span><StoreIcon name="clock" size={17}/></span>{storeContact.hours}</li>
+    </ul></div>
   </div>
-  <div className="store-wrap store-footer-base"><span>© {new Date().getFullYear()} Magies Power Tools &amp; Machines. All rights reserved.</span><span>River Road, Nairobi</span></div>
+  <div className="sf-base"><p>© {new Date().getFullYear()} Magies Power Tools &amp; Machines · <Link href="/privacy-policy/">Privacy</Link> · <Link href="/terms-and-conditions/">Terms</Link></p><a href="#" className="sf-top" aria-label="Back to top">↑</a></div>
 </footer>}
