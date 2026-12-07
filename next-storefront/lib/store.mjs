@@ -18,7 +18,7 @@ export const storePromises=Object.freeze([
 ]);
 export function whatsappLink(message='Hello Magies, I would like to make an enquiry.'){return 'https://wa.me/'+storeContact.whatsappNumber+'?text='+encodeURIComponent(message)}
 export function productWhatsappLink(product){return whatsappLink('Hello Magies, I would like to order: '+product.name+' ('+priceLabel(product.salePrice??product.price)+').')}
-export function priceLabel(amount){return 'KSh '+Number(amount).toLocaleString('en-KE',{maximumFractionDigits:0})}
+export function priceLabel(amount){return Number(amount)>0?'KSh '+Number(amount).toLocaleString('en-KE',{maximumFractionDigits:0}):'Call for price'}
 
 const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export function storeEnv(env=process.env){
@@ -47,11 +47,15 @@ export function toProduct(row){
     shortDescription:String(row.short_description||''),description:String(row.description||''),
     features:lines(row.features).slice(0,6),brand:row.brand?.name?String(row.brand.name):'',category,
     featured:row.featured===true,bestSeller:row.verified_best_seller===true,createdAt:String(row.created_at||''),
-    warranty:String(row.warranty_text||''),delivery:String(row.delivery_text||'')};
+    warranty:String(row.warranty_text||''),delivery:String(row.delivery_text||''),
+    metaTitle:String(row.meta_title||''),metaDescription:String(row.meta_description||''),
+    specs:row.specifications&&typeof row.specifications==='object'&&!Array.isArray(row.specifications)?Object.entries(row.specifications).filter(([k,v])=>typeof v==='string'&&k&&v).slice(0,30):[],
+    applications:lines(row.applications).slice(0,12),
+    faqs:Array.isArray(row.faqs)?row.faqs.filter(f=>f&&typeof f.question==='string'&&typeof f.answer==='string'&&f.question.trim()&&f.answer.trim()).slice(0,20):[]};
 }
 // Used only if Supabase cannot be reached, so the storefront never renders empty.
-export function fallbackProducts(){return cleaningRecords.map(r=>({slug:r.slug,name:r.name,price:r.price,salePrice:null,percent:null,stock:0,image:null,images:[],imageAlt:r.name,shortDescription:r.capacity+' litre wet and dry vacuum cleaner',description:'',features:['Wet and dry cleaning',r.capacity+' litre tank','EDON brand'],brand:'EDON',category:{name:'Vacuum Cleaners',slug:'vacuum-cleaners'},featured:false,bestSeller:false,createdAt:'',warranty:'',delivery:''}))}
-const productColumns='slug,name,price,sale_price,stock,image_url,image_alt,gallery,short_description,description,features,featured,verified_best_seller,created_at,published,is_demo,warranty_text,delivery_text,category:categories(name,slug),brand:brands(name)';
+export function fallbackProducts(){return cleaningRecords.map(r=>({slug:r.slug,name:r.name,price:r.price,salePrice:null,percent:null,stock:0,image:null,images:[],imageAlt:r.name,shortDescription:r.capacity+' litre wet and dry vacuum cleaner',description:'',features:['Wet and dry cleaning',r.capacity+' litre tank','EDON brand'],brand:'EDON',category:{name:'Vacuum Cleaners',slug:'vacuum-cleaners'},featured:false,bestSeller:false,createdAt:'',warranty:'',delivery:'',metaTitle:'',metaDescription:'',specs:[],applications:[],faqs:[]}))}
+const productColumns='slug,name,price,sale_price,stock,image_url,image_alt,gallery,short_description,description,features,featured,verified_best_seller,created_at,published,is_demo,warranty_text,delivery_text,meta_title,meta_description,specifications,applications,faqs,category:categories(name,slug),brand:brands(name)';
 export async function loadProducts(env=process.env,request=fetch){
   try{const rows=await read('products',{select:productColumns,published:'eq.true',is_demo:'eq.false',order:'created_at.desc',limit:'200'},env,request);return rows.map(toProduct).filter(Boolean)}
   catch{return fallbackProducts()}
