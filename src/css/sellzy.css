@@ -208,3 +208,18 @@
 .magies-sz .magies-record-toolbar .relative>svg{top:17px;left:18px}
 .magies-sz-panel .magies-record-toolbar input.pl-10{padding-left:46px!important}
 .magies-sz .magies-sz-tabs button{background:none!important;border-radius:0!important;box-shadow:none!important}
+
+/* Grouped sidebar: parents with expandable sub-menus */
+.magies-sz-nav{gap:14px}
+.magies-sz-group{display:grid;gap:2px}
+.magies-sz-parent>.magies-sz-item{margin-bottom:0}
+.magies-sz-chev{margin-left:auto;opacity:.7;transition:transform .2s}
+.magies-sz-parent.open>.magies-sz-item .magies-sz-chev{transform:rotate(90deg)}
+.magies-sz-parent.has-active>.magies-sz-item{color:#fff;background:#ffffff0f}
+.magies-sz-sub{display:grid;gap:1px;margin:4px 0 6px 25px;padding-left:14px;border-left:1px solid #ffffff26}
+.magies-sz-subitem{position:relative;text-align:left;padding:8px 12px;border-radius:8px;font-size:13.5px;font-weight:600;color:#b9d8d9;transition:background .15s,color .15s}
+.magies-sz-subitem::before{content:"";position:absolute;left:-18px;top:50%;width:7px;height:7px;border-radius:50%;background:#0b3b41;border:1px solid #ffffff40;transform:translateY(-50%)}
+.magies-sz-subitem:hover{color:#fff;background:#ffffff12}
+.magies-sz-subitem[aria-current=page]{color:#fff;background:#0098a033}
+.magies-sz-subitem[aria-current=page]::before{background:#D82820;border-color:#D82820}
+.magies-sz-group-label{padding:6px 12px 6px}
