@@ -154,3 +154,10 @@
 .pdp-uses{list-style:disc;padding-left:22px;display:grid;gap:4px}
 .pdp-faqs{display:grid;gap:8px}.pdp-faqs details{border:1px solid var(--stroke);border-radius:10px;padding:12px 16px}.pdp-faqs summary{cursor:pointer}.pdp-faqs p{margin-top:6px}
 @media(prefers-color-scheme:dark){.pdp-specs th{background:#1a2b30}}
+/* Product cards: photo fills the card top; brand-blue border turns red on hover */
+.shop-card{border:2px solid #0098A0}
+.shop-card:hover{border-color:#D82820;box-shadow:0 8px 22px #d828201f}
+.shop-card-media{overflow:hidden;background:#f3f6f6}
+.shop-card-photo{object-fit:cover;object-position:center;transition:transform .25s ease}
+.shop-card:hover .shop-card-photo{transform:scale(1.04)}
+@media(prefers-reduced-motion:reduce){.shop-card-photo{transition:none}.shop-card:hover .shop-card-photo{transform:none}}
