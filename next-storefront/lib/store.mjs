@@ -55,14 +55,17 @@ export function toProduct(row){
 }
 // Used only if Supabase cannot be reached, so the storefront never renders empty.
 export function fallbackProducts(){return cleaningRecords.map(r=>({slug:r.slug,name:r.name,price:r.price,salePrice:null,percent:null,stock:0,image:null,images:[],imageAlt:r.name,shortDescription:r.capacity+' litre wet and dry vacuum cleaner',description:'',features:['Wet and dry cleaning',r.capacity+' litre tank','EDON brand'],brand:'EDON',category:{name:'Vacuum Cleaners',slug:'vacuum-cleaners'},featured:false,bestSeller:false,createdAt:'',warranty:'',delivery:'',metaTitle:'',metaDescription:'',specs:[],applications:[],faqs:[]}))}
-const productColumns='slug,name,price,sale_price,stock,image_url,image_alt,gallery,short_description,description,features,featured,verified_best_seller,created_at,published,is_demo,warranty_text,delivery_text,meta_title,meta_description,specifications,applications,faqs,category:categories(name,slug),brand:brands(name)';
+const listColumns='slug,name,price,sale_price,stock,image_url,image_alt,gallery,short_description,features,featured,verified_best_seller,created_at,published,is_demo,category:categories(name,slug),brand:brands(name)';
+const productColumns=listColumns+',description,warranty_text,delivery_text,meta_title,meta_description,specifications,applications,faqs';
+// Catalogue listings use light columns; a single product page loads its full record.
 export async function loadProducts(env=process.env,request=fetch){
-  try{const rows=await read('products',{select:productColumns,published:'eq.true',is_demo:'eq.false',order:'created_at.desc',limit:'200'},env,request);return rows.map(toProduct).filter(Boolean)}
+  try{const rows=await read('products',{select:listColumns,published:'eq.true',is_demo:'eq.false',order:'created_at.desc',limit:'1000'},env,request);return rows.map(toProduct).filter(Boolean)}
   catch{return fallbackProducts()}
 }
 export async function loadProduct(slug,env=process.env,request=fetch){
   if(!slugPattern.test(String(slug)))return null;
-  return (await loadProducts(env,request)).find(p=>p.slug===slug)||null;
+  try{const rows=await read('products',{select:productColumns,slug:'eq.'+slug,published:'eq.true',is_demo:'eq.false',limit:'1'},env,request);return rows.map(toProduct).filter(Boolean)[0]||null}
+  catch{return fallbackProducts().find(p=>p.slug===slug)||null}
 }
 export function toCategory(row){return row&&slugPattern.test(String(row.slug))&&typeof row.name==='string'?{id:String(row.id),name:row.name,slug:row.slug,parentId:row.parent_id?String(row.parent_id):null,description:String(row.description||''),nav:row.show_in_navigation!==false}:null}
 export async function loadCategories(env=process.env,request=fetch){
