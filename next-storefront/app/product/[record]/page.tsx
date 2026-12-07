@@ -1,5 +1,5 @@
 import Link from 'next/link';import Image from 'next/image';import {notFound} from 'next/navigation';import type {Metadata} from 'next';
-import {PhotoZoom} from '../../../components/PhotoZoom';import {PriceLine,ProductGrid} from '../../../components/ProductCard';import {StoreIcon} from '../../../components/StoreIcon';
+import {PriceLine,ProductGrid} from '../../../components/ProductCard';import {StoreIcon} from '../../../components/StoreIcon';
 import {cleaningRecords} from '../../../lib/cleaning-catalogue.mjs';import {bodyBlocks} from '../../../lib/content.mjs';
 import {loadProduct,loadProducts,productWhatsappLink,storeContact,storePromises} from '../../../lib/store.mjs';
 type Props={params:Promise<{record:string}>};
@@ -19,7 +19,7 @@ return <div className="page-block">
   <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/shop/">Shop</Link> / {p.category&&<><Link href={'/product-category/'+p.category.slug+'/'}>{p.category.name}</Link> / </>}{p.name}</nav>
   <article className="pdp">
     <div className="grid gap-3 content-start">
-      <div className="pdp-media">{p.percent?<span className="shop-badge">−{p.percent}%</span>:null}{p.image?<><Image src={p.image} alt={p.imageAlt} fill priority sizes="(max-width: 800px) 92vw, 600px" className="object-contain p-4"/><PhotoZoom src={p.image} alt={p.imageAlt}/></>:<div className="shop-card-noimage"><StoreIcon name="box" size={64}/><span>Photo coming soon</span></div>}</div>
+      <div className="pdp-media">{p.percent?<span className="shop-badge">−{p.percent}%</span>:null}{p.image?<><Image src={p.image} alt={p.imageAlt} fill priority sizes="(max-width: 800px) 92vw, 600px" className="object-contain p-4"/></>:<div className="shop-card-noimage"><StoreIcon name="box" size={64}/><span>Photo coming soon</span></div>}</div>
       {p.images.length>1&&<div className="pdp-thumbs">{p.images.slice(1,6).map((src,i)=><a key={src} href={src} target="_blank" rel="noopener noreferrer" className="pdp-thumb"><Image src={src} alt={p.imageAlt+' photo '+(i+2)} fill sizes="120px" className="object-contain p-1"/></a>)}</div>}
     </div>
     <div className="pdp-summary">

@@ -1,4 +1,4 @@
-import type {Metadata} from 'next';import {ListingPage} from '../../components/ListingPage';import {pageFrom,pagedMeta} from '../../components/Pagination';import {hotDeals,loadProducts} from '../../lib/store.mjs';
-type Props={searchParams:Promise<{page?:string|string[]}>};
-export async function generateMetadata({searchParams}:Props):Promise<Metadata>{return pagedMeta('/hot-deals/',pageFrom((await searchParams).page),'Hot Deals on Power Tools & Machines in Kenya','The biggest discounts at Magies Power Tools & Machines – 20% off and more on tools, pumps and machines. Countrywide delivery and M-Pesa.')}
-export default async function HotDeals({searchParams}:Props){const page=pageFrom((await searchParams).page);const products=hotDeals(await loadProducts());return <ListingPage title={'Hot Deals'} crumb={'Hot Deals'} intro={'Hot Deals are the biggest discounts at Magies right now – every product here is at least 20% off its regular price, sorted from the largest saving.'} products={products} base="/hot-deals/" page={page}/>}
+import {DealPage,dealMeta} from '../../components/Listings';
+export const revalidate=60;
+export const metadata=dealMeta('hot-deals',1);
+export default function P(){return <DealPage k="hot-deals" page={1}/>}

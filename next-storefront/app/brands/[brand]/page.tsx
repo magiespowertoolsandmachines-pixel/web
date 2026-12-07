@@ -1,5 +1,5 @@
-import type {Metadata} from 'next';import {notFound} from 'next/navigation';import {ListingPage} from '../../../components/ListingPage';import {pageFrom,pagedMeta} from '../../../components/Pagination';import {brandList,loadProducts} from '../../../lib/store.mjs';
-export const dynamicParams=true;export function generateStaticParams(){return []}
-type Props={params:Promise<{brand:string}>;searchParams:Promise<{page?:string|string[]}>};
-export async function generateMetadata({params,searchParams}:Props):Promise<Metadata>{const {brand}=await params;const b=brandList(await loadProducts()).find(x=>x.slug===brand);if(!b)return {title:'Brand'};return pagedMeta('/brands/'+b.slug+'/',pageFrom((await searchParams).page),`${b.name} Tools & Machines – Prices in Kenya`,`Shop ${b.count} ${b.name} products at Magies Power Tools & Machines, River Road Nairobi. Countrywide delivery, M-Pesa and warranty.`)}
-export default async function Brand({params,searchParams}:Props){const {brand}=await params;const page=pageFrom((await searchParams).page);const all=await loadProducts();const b=brandList(all).find(x=>x.slug===brand);if(!b)notFound();return <ListingPage title={`${b.name} products`} crumb={b.name} intro={`Magies stocks ${b.count} ${b.name} product${b.count===1?'':'s'}. Prices are in Kenya shillings, with countrywide delivery and M-Pesa payment.`} products={all.filter(p=>p.brandSlug===b.slug)} base={'/brands/'+b.slug+'/'} page={page}/>}
+import {BrandPage,brandMeta} from '../../../components/Listings';
+export const revalidate=60;export const dynamicParams=true;export function generateStaticParams(){return []}
+type Props={params:Promise<{brand:string}>};
+export async function generateMetadata({params}:Props){return brandMeta((await params).brand,1)}
+export default async function P({params}:Props){return <BrandPage brand={(await params).brand} page={1}/>}

@@ -1,4 +1,4 @@
-import type {Metadata} from 'next';import {ListingPage} from '../../components/ListingPage';import {pageFrom,pagedMeta} from '../../components/Pagination';import {loadProducts,newArrivals} from '../../lib/store.mjs';
-type Props={searchParams:Promise<{page?:string|string[]}>};
-export async function generateMetadata({searchParams}:Props):Promise<Metadata>{return pagedMeta('/new-arrivals/',pageFrom((await searchParams).page),'New Arrivals – Latest Tools & Machines in Kenya','The newest power tools, pumps and machines added at Magies Power Tools & Machines, River Road Nairobi.')}
-export default async function NewArrivals({searchParams}:Props){const page=pageFrom((await searchParams).page);const products=newArrivals(await loadProducts(),240);return <ListingPage title={'New Arrivals'} crumb={'New Arrivals'} intro={'New Arrivals shows the most recently added tools, pumps and machines at Magies, newest first.'} products={products} base="/new-arrivals/" page={page}/>}
+import {DealPage,dealMeta} from '../../components/Listings';
+export const revalidate=60;
+export const metadata=dealMeta('new-arrivals',1);
+export default function P(){return <DealPage k="new-arrivals" page={1}/>}
