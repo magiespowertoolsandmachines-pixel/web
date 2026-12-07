@@ -20,7 +20,7 @@ export function HeroSlider({products}:{products:StoreProduct[]}){
         <p className="hero-price">{p.salePrice!=null&&<del>{priceLabel(p.price)}</del>}<strong>{priceLabel(p.salePrice??p.price)}</strong></p>
         <div className="hero-actions"><a className="hero-cta" href={productWhatsappLink(p)} target="_blank" rel="noopener noreferrer">Grab the offer →</a><Link className="hero-link" href={'/product/'+p.slug+'/'}>View details</Link></div>
       </div>
-      <div className="hero-art">{p.percent?<span className="hero-badge"><strong>{p.percent}%</strong>off</span>:null}{p.image?<Image src={p.image} alt={p.imageAlt} fill priority sizes="(max-width: 800px) 60vw, 520px" className="object-contain"/>:<StoreIcon name="vacuum" size={180}/>}</div>
+      <div className="hero-art">{p.percent?<span className="hero-badge"><strong>{p.percent}%</strong>off</span>:null}{p.image?<Image src={p.image} alt={p.imageAlt} fill priority sizes="(max-width: 800px) 90vw, 560px" className="hero-art-photo"/>:<StoreIcon name="vacuum" size={180}/>}</div>
     </div>
     {slides.length>1&&<><button className="hero-arrow prev" aria-label="Previous offer" onClick={()=>setActive((active-1+slides.length)%slides.length)}>‹</button><button className="hero-arrow next" aria-label="Next offer" onClick={()=>setActive((active+1)%slides.length)}>›</button><div className="hero-dots">{slides.map((s,i)=><button key={s.slug} aria-label={'Offer '+(i+1)} aria-current={i===active?'true':undefined} onClick={()=>setActive(i)}/>)}</div></>}
   </div>;
