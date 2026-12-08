@@ -12,10 +12,10 @@ import {Bold,Italic,Underline as UnderlineIcon,Heading1,Heading2,Heading3,List,L
 // storefront renderer and existing product descriptions keep working.
 type Pop={kind:'link'|'image';value:string;alt:string}|null;
 function markdownOf(editor:Editor|null){return editor?((editor.storage as {markdown?:{getMarkdown:()=>string}}).markdown?.getMarkdown()??''):''}
-export function RichTextEditor({name,value,label='Description',placeholder='Start typing...'}:{name:string;value:unknown;label?:string;placeholder?:string}){
+export function RichTextEditor({name,value,label='Description',placeholder='Start typing...',onChange}:{name:string;value:unknown;label?:string;placeholder?:string;onChange?:(markdown:string)=>void}){
   const [md,setMd]=useState(String(value??''));const [pop,setPop]=useState<Pop>(null);const [showOutput,setShowOutput]=useState(false);
   const editor=useEditor({extensions:[StarterKit.configure({heading:{levels:[1,2,3]}}),Underline,Link.configure({openOnClick:false,autolink:true,protocols:['https','http','mailto','tel']}),Image.configure({inline:false}),Placeholder.configure({placeholder}),Markdown.configure({html:true,tightLists:true,linkify:true,breaks:false,transformPastedText:true})],
-    content:String(value??''),editorProps:{attributes:{'aria-label':label,class:'magies-rte-content'}},onUpdate:({editor})=>setMd(markdownOf(editor))});
+    content:String(value??''),editorProps:{attributes:{'aria-label':label,class:'magies-rte-content'}},onUpdate:({editor})=>{const m=markdownOf(editor);setMd(m);onChange?.(m)}});
   if(!editor)return <div className="magies-rte"><input type="hidden" name={name} value={md}/><div className="magies-rte-loading">Loading editor…</div></div>;
   const b=(title:string,active:boolean,run:()=>void,icon:React.ReactNode,disabled=false)=><button type="button" title={title} aria-label={title} aria-pressed={active} disabled={disabled} className={active?'is-active':''} onMouseDown={e=>e.preventDefault()} onClick={run}>{icon}</button>;
   const c=()=>editor.chain().focus();

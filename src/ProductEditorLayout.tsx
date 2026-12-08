@@ -2,7 +2,7 @@ import {useEffect,useRef,useState,type FormEvent,type ReactNode} from 'react';
 import {UploadCloud,ArrowLeft} from 'src/icons';
 import {Button} from 'src/components/ui/button';
 import {Input} from 'src/components/ui/input';
-type Props={editing:boolean;saving:boolean;error:string;published:boolean;onSubmit:(e:FormEvent<HTMLFormElement>)=>void;onCancel:()=>void;general:ReactNode;media:ReactNode;attributes:ReactNode;pricing:ReactNode;details:ReactNode;thumbnail:ReactNode;additional:ReactNode;seo:ReactNode;lockedFields:ReactNode;status:ReactNode;reviews?:ReactNode;summary?:ReactNode};
+type Props={editing:boolean;saving:boolean;error:string;published:boolean;onSubmit:(e:FormEvent<HTMLFormElement>)=>void;onCancel:()=>void;general:ReactNode;media:ReactNode;inventory:ReactNode;attributes:ReactNode;pricing:ReactNode;details:ReactNode;thumbnail:ReactNode;additional:ReactNode;seo:ReactNode;lockedFields:ReactNode;status:ReactNode;reviews?:ReactNode;summary?:ReactNode};
 function Panel({title,children,extra,hint}:{title:string;children:ReactNode;extra?:ReactNode;hint?:string}){return <section className="magies-editor-panel"><div className="magies-editor-heading"><h2>{title}</h2>{extra}</div><div className="magies-editor-fields">{children}</div>{hint&&<p className="magies-ta-hint">{hint}</p>}</section>}
 // Two-column product form modelled on TailwindAdmin's Add/Edit Product pages.
 export function ProductEditorLayout(p:Props){const title=p.editing?'Edit Product':'Add Product';return <div className="magies-product-editor magies-sz-form magies-ta">
@@ -14,12 +14,13 @@ export function ProductEditorLayout(p:Props){const title=p.editing?'Edit Product
         <Panel title="Media">{p.media}</Panel>
         <Panel title="Variation" hint="Add size, power, capacity and other specifications shown on the product page.">{p.attributes}</Panel>
         <Panel title="Pricing">{p.pricing}</Panel>
+        <Panel title="Inventory" hint="Stock-keeping and manufacturer codes used on invoices and in Google Shopping.">{p.inventory}</Panel>
         <Panel title="Additional information">{p.additional}</Panel>
-        <Panel title="SEO">{p.seo}</Panel>
+        <Panel title="SEO" hint="The web address, short description and search result text for this product.">{p.seo}</Panel>
         {p.reviews&&<Panel title="Customer Reviews">{p.reviews}</Panel>}
       </div>
       <aside className="magies-ta-side">
-        <Panel title="Thumbnail" hint="Set the product thumbnail image. Only *.png, *.jpg and *.webp image files are accepted.">{p.thumbnail}</Panel>
+        <Panel title="Thumbnail" hint="Set the product thumbnail image. Only *.png, *.jpg and *.jpeg image files are accepted.">{p.thumbnail}</Panel>
         <Panel title="Status" extra={<span className={'magies-ta-dot '+(p.published?'is-on':'is-off')} title={p.published?'Published':'Draft'}/>} hint="Set the product status.">{p.status}</Panel>
         <Panel title="Product Details">{p.details}</Panel>
         {p.summary}
