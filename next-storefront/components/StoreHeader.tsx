@@ -1,4 +1,4 @@
-import Link from 'next/link';import {categoryTree,loadCategories,storeContact,whatsappLink} from '../lib/store.mjs';import {StoreIcon,categoryIcon} from './StoreIcon';
+import Link from 'next/link';import {AccountMenu} from './AccountMenu';import {CartButton} from './Cart';import {categoryTree,loadCategories,storeContact,whatsappLink} from '../lib/store.mjs';import {StoreIcon,categoryIcon} from './StoreIcon';
 // Main menu: highest-demand product categories first (Baymard: top level = product categories),
 // each with its subcategories as plain server-rendered links so Google can crawl them.
 const mainCategories=[['drills','Drills'],['electric-saws','Electric Saws'],['grinders','Grinders'],['hand-tools','Hand Tools'],['water-pumps','Water Pumps'],['weighing-scales','Weighing Scales']];
@@ -14,7 +14,7 @@ export async function StoreHeader(){
       <form action="/search/" role="search" className="store-search"><label className="sr-only" htmlFor="store-cat">Category</label><select id="store-cat" name="cat" defaultValue=""><option value="">All categories</option>{tree.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select><label className="sr-only" htmlFor="store-query">Search products</label><input id="store-query" name="q" placeholder="Search drills, welders, pumps, scales…" maxLength={100}/><button aria-label="Search"><StoreIcon name="search" size={20}/><span className="hidden sm:inline">Search</span></button></form>
       <div className="store-actions">
         <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="store-contact"><span className="store-contact-icon"><StoreIcon name="chat" size={22}/></span><span><small>Call / WhatsApp</small><strong>{storeContact.whatsapp}</strong></span></a>
-        <Link href="/account/" className="store-contact"><span className="store-contact-icon alt"><StoreIcon name="user" size={22}/></span><span><small>Welcome</small><strong>My account</strong></span></Link>
+        <AccountMenu/><CartButton/>
       </div>
     </div>
     <div className="store-nav"><div className="store-wrap store-nav-row">

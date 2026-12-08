@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react';
-import type {LucideIcon} from 'lucide-react';
-import {Clock,CheckCircle,Package,XCircle,List,ShieldCheck} from 'lucide-react';
+import type {LucideIcon} from 'src/icons';
+import {Clock,CheckCircle,Package,XCircle,List,ShieldCheck} from 'src/icons';
 import {Card,CardTitle} from 'src/components/ui/card';
 type Row=Record<string,unknown>;
 export function AdminPageBanner({title,Icon}:{title:string;Icon:LucideIcon}){return <div className="magies-admin-banner"><div><h1>{title}</h1><p>Home <span aria-hidden="true">/</span> {title}</p></div><Icon size={38} strokeWidth={1.4} aria-hidden="true"/></div>}

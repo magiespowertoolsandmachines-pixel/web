@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {UserCircle,ShieldCheck,Database,Mail,Image,RefreshCw,Clock,Settings} from 'lucide-react';
+import {UserCircle,ShieldCheck,Database,Mail,Image,RefreshCw,Clock,Settings} from 'src/icons';
 import {Card,CardTitle,CardDescription} from 'src/components/ui/card';
 import {Button} from 'src/components/ui/button';
 import {useTheme} from 'src/components/provider/theme-provider';

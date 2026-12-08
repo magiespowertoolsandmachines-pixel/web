@@ -8,7 +8,7 @@ import {db} from 'src/lib/supabase';
 import {Button} from 'src/components/ui/button';
 import {Card} from 'src/components/ui/card';
 import {Input} from 'src/components/ui/input';
-import {Package,Search,Layers} from 'lucide-react';
+import {Package,Search,Layers} from 'src/icons';
 type Seo={meta_title?:string;meta_description?:string;canonical_url?:string;noindex?:boolean;og_image?:string};
 type Category=Seo&{description?:string;id:string;name:string;slug:string;parent_id:string|null;legacy_path:string|null;show_in_navigation:boolean};
 type Brand=Seo&{id:string;name:string;slug:string|null;description:string};

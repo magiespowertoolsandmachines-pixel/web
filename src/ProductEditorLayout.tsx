@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type FormEvent,type ReactNode} from 'react';
-import {UploadCloud,ArrowLeft} from 'lucide-react';
+import {UploadCloud,ArrowLeft} from 'src/icons';
 import {Button} from 'src/components/ui/button';
 import {Input} from 'src/components/ui/input';
 type Props={editing:boolean;saving:boolean;error:string;published:boolean;onSubmit:(e:FormEvent<HTMLFormElement>)=>void;onCancel:()=>void;general:ReactNode;media:ReactNode;attributes:ReactNode;pricing:ReactNode;details:ReactNode;thumbnail:ReactNode;additional:ReactNode;seo:ReactNode;lockedFields:ReactNode;status:ReactNode;reviews?:ReactNode;summary?:ReactNode};

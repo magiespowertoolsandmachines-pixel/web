@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {Package,Layers,Users,Wallet,ClipboardList,Image,RefreshCw,ArrowUpRight,MessageSquare,Tags,FileText} from 'lucide-react';
+import {Package,Layers,Users,Wallet,ClipboardList,Image,RefreshCw,ArrowUpRight,MessageSquare,Tags,FileText} from 'src/icons';
 import {Card,CardTitle,CardDescription} from 'src/components/ui/card';
 import {Button} from 'src/components/ui/button';
 import {db} from 'src/lib/supabase';

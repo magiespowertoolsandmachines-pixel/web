@@ -6,7 +6,7 @@ import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
 import {Markdown} from 'tiptap-markdown';
-import {Bold,Italic,Underline as UnderlineIcon,Heading1,Heading2,Heading3,List,ListOrdered,Link2,ImagePlus,Code,Undo2,Redo2,Check,X} from 'lucide-react';
+import {Bold,Italic,Underline as UnderlineIcon,Heading1,Heading2,Heading3,List,ListOrdered,Link2,ImagePlus,Code,Undo2,Redo2,Check,X} from 'src/icons';
 
 // Rich text editor (TailwindAdmin style). Content is stored as Markdown so the
 // storefront renderer and existing product descriptions keep working.

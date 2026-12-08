@@ -4,7 +4,7 @@ import {db} from 'src/lib/supabase';
 import {Button} from 'src/components/ui/button';
 import {Card} from 'src/components/ui/card';
 import {Input} from 'src/components/ui/input';
-import {Search,Menu,X,ChevronDown,ArrowRight,Mail,Phone,MessageCircle,Truck,ShieldCheck,Headphones,Layers} from 'lucide-react';
+import {Search,Menu,X,ChevronDown,ArrowRight,Mail,Phone,MessageCircle,Truck,ShieldCheck,Headphones,Layers} from 'src/icons';
 export type NavCategory={id:string;name:string;slug:string;parent_id:string|null;legacy_path:string|null;show_in_navigation:boolean};
 type Contact={name:string;email:string;phone:string;whatsapp:string};
 const catHref=(c:NavCategory)=>c.legacy_path?.startsWith('/product-category/')?c.legacy_path:'/categories/'+encodeURIComponent(c.slug);
