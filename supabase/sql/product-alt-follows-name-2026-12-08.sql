@@ -1,0 +1,4 @@
+-- 2026-12-08: product image alt text is always present and follows the product name.
+-- Blank or generic alt text ("image", "photo"...) is replaced by the name; when a product is renamed and its alt
+-- text was the old name, it changes to the new name. Alt text written by staff is kept.
+-- (Applied as migration product_alt_follows_name; see public.product_seo_defaults.)

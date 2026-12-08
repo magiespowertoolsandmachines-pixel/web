@@ -44,7 +44,7 @@ return <div className="page-block">
   </article>
   <section className="pdp-details">
     <h2>{p.name} product description</h2>
-    {blocks.length?<RichText blocks={blocks}/>:(p.description&&<p className="whitespace-pre-line">{p.description}</p>)}
+    {blocks.length?<RichText blocks={blocks} altFallback={p.name}/>:(p.description&&<p className="whitespace-pre-line">{p.description}</p>)}
     {p.specs.length>0&&<><h2>{p.name} specifications table</h2><table className="pdp-specs"><tbody>{p.specs.map(([k,v])=><tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table></>}
     {p.applications.length>0&&<><h2>Uses of the {p.name}</h2><ul className="pdp-uses">{p.applications.map(a=><li key={a}>{a}</li>)}</ul></>}
     {p.warranty&&<><h2>Warranty</h2><p>{p.warranty}</p></>}

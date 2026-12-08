@@ -79,7 +79,7 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
           {shown.map(o=>{const on=picked.includes(o.id);return <label key={o.id} className={'co-up'+(on?' is-on':'')}>
             <input type="checkbox" checked={on} onChange={()=>setPicked(p=>on?p.filter(x=>x!==o.id):[...p,o.id])}/>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {o.image?<img src={o.image} alt="" width={64} height={64} loading="lazy"/>:<span className="co-noimg"><StoreIcon name="box" size={24}/></span>}
+            {o.image?<img src={o.image} alt={o.name} width={64} height={64} loading="lazy"/>:<span className="co-noimg"><StoreIcon name="box" size={24}/></span>}
             <span className="co-up-txt"><strong>{o.name}</strong>{o.pitch&&<small>{o.pitch}</small>}{o.discount>0&&<em>{o.discount}% off when added to this order</em>}{o.stock>0&&o.stock<=5&&<small className="co-low">Only {o.stock} left in stock</small>}</span>
             <span className="co-up-price">{o.was&&<del>{ksh(o.was)}</del>}<strong>{ksh(o.price)}</strong><span className="co-up-add">{on?'Added':'Add'}</span></span>
           </label>})}
@@ -91,7 +91,7 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
           <h2>Order summary <span>({count} item{count===1?'':'s'})</span></h2>
           <ul className="co-lines">{items.map(x=><li key={x.slug}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {x.image?<img src={x.image} alt="" width={56} height={56}/>:<span className="co-noimg"><StoreIcon name="box" size={22}/></span>}
+            {x.image?<img src={x.image} alt={x.name} width={56} height={56}/>:<span className="co-noimg"><StoreIcon name="box" size={22}/></span>}
             <div><Link href={'/product/'+x.slug+'/'}>{x.name}</Link><span className="co-qty"><button type="button" onClick={()=>setCartQty(x.slug,x.qty-1)} aria-label={'Reduce '+x.name}>-</button><b aria-live="polite">{x.qty}</b><button type="button" onClick={()=>setCartQty(x.slug,x.qty+1)} aria-label={'Increase '+x.name}>+</button><button type="button" className="co-rm" onClick={()=>removeFromCart(x.slug)}>Remove</button></span></div>
             <strong>{x.price>0?ksh(x.price*x.qty):'Price on request'}</strong></li>)}
             {chosen.map(o=><li key={o.id} className="co-line-up"><span className="co-noimg"><StoreIcon name="check" size={20}/></span><div><span>{o.name}</span><small>Added offer</small></div><strong>{ksh(o.price)}</strong></li>)}
