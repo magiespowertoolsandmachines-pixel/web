@@ -8,7 +8,7 @@ const config:NextConfig={...(process.env.MAGIES_CONTAINER_BUILD==='1'?{output:'s
 {source:'/demo-catalogue/:path*',destination:'/shop/',statusCode:301},{source:'/:path*/page/1',destination:'/:path*/',statusCode:301},{source:'/product-category/hand-tools/socket-sets',destination:'/product-category/socket-sets/',statusCode:301}]},async headers(){const base=[{key:'Referrer-Policy',value:'strict-origin-when-cross-origin'},{key:'X-Content-Type-Options',value:'nosniff'},{key:'X-Frame-Options',value:'SAMEORIGIN'},{key:'Strict-Transport-Security',value:'max-age=31536000'}];const noindex={key:'X-Robots-Tag',value:'noindex, nofollow'};return [
   {source:'/:path*',headers:base},
   // Private areas are never indexed (they also need a login).
-  {source:'/admin',headers:[noindex]},{source:'/admin/:path*',headers:[noindex]},{source:'/account/:path*',headers:[noindex]},{source:'/maintenance/:path*',headers:[noindex]},
+  {source:'/admin',headers:[noindex]},{source:'/admin/:path*',headers:[noindex]},{source:'/account/:path*',headers:[noindex]},{source:'/maintenance/:path*',headers:[noindex]},{source:'/checkout/:path*',headers:[noindex]},
   {source:'/brand/:file*',headers:[{key:'Cache-Control',value:'public, max-age=2592000, stale-while-revalidate=86400'}]},
   {source:'/catalogue/:file*',headers:[{key:'Cache-Control',value:'public, max-age=2592000, stale-while-revalidate=86400'}]}
 ]}};

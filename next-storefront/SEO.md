@@ -84,3 +84,11 @@ Plus the structural links: breadcrumbs, mega menu, category and brand grids, pro
 
 ## Floating Call / WhatsApp bar (components/ContactFloat.tsx)
 Shown on blog posts and the blog, knowledge-centre and glossary hubs. Call dials +254 728 901605; WhatsApp opens a chat with the page title and URL already in the message. Visitors can close it for the session.
+
+## Checkout and Paystack
+"Buy now" and the cart go to /checkout/ (noindex). The order is created by the database function `create_checkout_order`, which sets every price itself; the shopper then pays on Paystack (M-Pesa or card) and returns to /checkout/complete/, where the payment is verified with Paystack and recorded.
+Hosting environment variables (never commit them):
+- `PAYSTACK_SECRET_KEY`: from Paystack, Settings, API Keys & Webhooks (sk_live_... for real payments, sk_test_... for testing).
+- `SUPABASE_SERVICE_ROLE_KEY`: from Supabase, Project Settings, API keys (secret key). Used only to mark orders paid.
+In Paystack, set the Webhook URL to https://www.magiespowertoolsandmachines.co.ke/api/paystack/webhook/ and the Callback URL to https://www.magiespowertoolsandmachines.co.ke/checkout/complete/.
+Without PAYSTACK_SECRET_KEY the checkout falls back to "Send order on WhatsApp". Upsells are managed in the admin under Sales, Checkout upsells.

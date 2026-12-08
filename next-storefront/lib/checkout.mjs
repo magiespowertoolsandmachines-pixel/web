@@ -1,0 +1,88 @@
+// Server-only checkout helpers: create the order in Supabase (prices set by the database),
+// start a Paystack payment, verify it, and record it as paid.
+// Keys live in the hosting environment, never in the repository:
+//   PAYSTACK_SECRET_KEY            Paystack secret key (sk_live_... or sk_test_...)
+//   SUPABASE_SERVICE_ROLE_KEY      Supabase secret / service-role key, used only to mark orders paid
+import crypto from 'node:crypto';
+import {projectUrl,projectPublishableKey} from './browser-config.mjs';
+import {SITE} from './seo.mjs';
+
+const PAYSTACK='https://api.paystack.co';
+export class CheckoutError extends Error{}
+const env=()=>process.env;
+const secretKey=()=>env().PAYSTACK_SECRET_KEY||'';
+const serviceKey=()=>env().SUPABASE_SERVICE_ROLE_KEY||env().SUPABASE_SECRET_KEY||'';
+export function checkoutReady(){return /^sk_(live|test)_[A-Za-z0-9]+$/.test(secretKey())}
+export function siteOrigin(){return (env().SITE_URL||SITE).replace(/\/$/,'')}
+
+async function rpc(name,args,key){
+  const headers={apikey:key,'Content-Type':'application/json'};if(key.startsWith('eyJ'))headers.Authorization='Bearer '+key;
+  const r=await fetch(projectUrl+'/rest/v1/rpc/'+name,{method:'POST',headers,body:JSON.stringify(args),cache:'no-store'});
+  const text=await r.text();let json=null;try{json=JSON.parse(text)}catch{}
+  if(!r.ok)throw new CheckoutError(json?.message&&!/permission|function|schema/i.test(json.message)?json.message:'We could not create your order. Please try again or WhatsApp us on +254 728 901605.');
+  return json;
+}
+
+/** Create a pending order. items: [{slug,qty}], customer: {name,phone,email,delivery_method,area,address,notes}, upsells: [id]. */
+export async function createOrder({items,customer,upsells}){
+  const clean=(Array.isArray(items)?items:[]).slice(0,30).map(x=>({slug:String(x?.slug||'').slice(0,120),qty:Math.max(1,Math.min(99,Math.floor(Number(x?.qty)||1)))})).filter(x=>/^[a-z0-9-]+$/.test(x.slug));
+  const c=customer&&typeof customer==='object'?customer:{};
+  const pick=(k,n)=>String(c[k]??'').slice(0,n);
+  return rpc('create_checkout_order',{p_items:clean,p_customer:{name:pick('name',80),phone:pick('phone',20),email:pick('email',120),delivery_method:pick('delivery_method',12),area:pick('area',120),address:pick('address',300),notes:pick('notes',500)},p_upsells:(Array.isArray(upsells)?upsells:[]).slice(0,6).map(String).filter(x=>/^[0-9a-f-]{36}$/.test(x))},projectPublishableKey);
+}
+
+async function paystack(path,init={}){
+  const r=await fetch(PAYSTACK+path,{...init,headers:{Authorization:'Bearer '+secretKey(),'Content-Type':'application/json',...(init.headers||{})},cache:'no-store'});
+  const json=await r.json().catch(()=>null);
+  if(!r.ok||!json?.status)throw new CheckoutError(json?.message||'Payment service unavailable');
+  return json.data;
+}
+
+/** Start a Paystack payment for an order created by createOrder. Returns {authorization_url, access_code, reference}. */
+export async function startPayment(order){
+  const email=order.email||order.phone+'@customers.magiespowertoolsandmachines.co.ke';
+  return paystack('/transaction/initialize',{method:'POST',body:JSON.stringify({
+    email,amount:Math.round(Number(order.amount)*100),currency:'KES',reference:order.reference,
+    callback_url:siteOrigin()+'/checkout/complete/',channels:['mobile_money','card'],
+    metadata:{order_reference:order.reference,phone:order.phone,name:order.name,cancel_action:siteOrigin()+'/checkout/',
+      custom_fields:[{display_name:'Order',variable_name:'order',value:order.reference},{display_name:'Phone',variable_name:'phone',value:order.phone}]}
+  })});
+}
+
+/** Ask Paystack for the true status of a payment, and record it in Supabase when it succeeded. */
+export async function verifyAndRecord(reference){
+  if(!/^MAG-\d{6}-[A-F0-9]{6}$/.test(String(reference||'')))return {state:'invalid'};
+  const tx=await paystack('/transaction/verify/'+encodeURIComponent(reference));
+  const paid=tx?.status==='success'&&tx.currency==='KES';
+  if(!paid)return {state:tx?.status==='abandoned'||tx?.status==='failed'?'failed':'pending',reference};
+  let recorded=false;
+  if(serviceKey()){
+    try{await rpc('confirm_checkout_payment',{p_reference:reference,p_amount:tx.amount/100,p_channel:tx.channel||'',p_paid_at:tx.paid_at||null,
+      p_gateway:{id:tx.id,channel:tx.channel,currency:tx.currency,amount:tx.amount,paid_at:tx.paid_at,gateway_response:tx.gateway_response,
+        card:tx.authorization?.card_type?{type:tx.authorization.card_type,last4:tx.authorization.last4,bank:tx.authorization.bank}:undefined}},serviceKey());recorded=true}
+    catch(e){console.error('[checkout] could not record payment',reference,e?.message)}
+  }else console.error('[checkout] SUPABASE_SERVICE_ROLE_KEY is not set: payment',reference,'was verified but not recorded');
+  return {state:'paid',reference,amount:tx.amount/100,channel:tx.channel,recorded};
+}
+
+/** Check the x-paystack-signature header of a webhook. */
+export function validSignature(raw,signature){
+  if(!checkoutReady()||!signature)return false;
+  const expected=crypto.createHmac('sha512',secretKey()).update(raw).digest('hex');
+  const a=Buffer.from(expected),b=Buffer.from(String(signature));
+  return a.length===b.length&&crypto.timingSafeEqual(a,b);
+}
+
+/** Active checkout upsells chosen in the admin (public data). */
+export async function loadUpsells(){
+  try{
+    const u=new URL('/rest/v1/checkout_upsells',projectUrl);
+    u.searchParams.set('select','id,trigger_type,pitch,discount_percent,sort,product:products!checkout_upsells_product_id_fkey(slug),trigger_product:products!checkout_upsells_trigger_product_id_fkey(slug),trigger_category:categories(slug)');
+    u.searchParams.set('active','eq.true');u.searchParams.set('order','sort.asc,created_at.asc');u.searchParams.set('limit','200');
+    const r=await fetch(u,{headers:{apikey:projectPublishableKey,Accept:'application/json'},next:{revalidate:60}});
+    if(!r.ok)return [];const rows=await r.json();
+    return Array.isArray(rows)?rows.filter(x=>x?.product?.slug).map(x=>({id:x.id,slug:x.product.slug,trigger:x.trigger_type,
+      triggerSlug:x.trigger_type==='product'?x.trigger_product?.slug||null:x.trigger_type==='category'?x.trigger_category?.slug||null:null,
+      pitch:String(x.pitch||''),discount:Math.max(0,Math.min(50,Number(x.discount_percent)||0))})).filter(x=>x.trigger==='always'||x.triggerSlug):[];
+  }catch{return []}
+}
