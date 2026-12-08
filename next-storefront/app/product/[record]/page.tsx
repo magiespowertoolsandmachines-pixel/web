@@ -1,21 +1,28 @@
 import Link from 'next/link';import Image from 'next/image';import {notFound} from 'next/navigation';import type {Metadata} from 'next';
 import {PriceLine,ProductGrid} from '../../../components/ProductCard';import {StoreIcon} from '../../../components/StoreIcon';
 import {cleaningRecords} from '../../../lib/cleaning-catalogue.mjs';import {RichText,richBlocks} from '../../../components/RichText';import {AddToCart,BuyNow} from '../../../components/Cart';
-import {loadProduct,loadProducts,productWhatsappLink,storeContact,storePromises} from '../../../lib/store.mjs';
+import {familyMembers,loadProduct,loadProducts,productWhatsappLink,storeContact,storePromises,type StoreProduct} from '../../../lib/store.mjs';
+import {abs,breadcrumbLd,clip,ldJson,robotsFor} from '../../../lib/seo.mjs';import {redirectOr404} from '../../../lib/redirects';
 type Props={params:Promise<{record:string}>};
 export const revalidate=60;export const dynamicParams=true;
 export function generateStaticParams(){return cleaningRecords.map(r=>({record:r.slug}))}
-const site='https://magiespowertoolsandmachines.co.ke';
-export async function generateMetadata({params}:Props):Promise<Metadata>{const {record}=await params;const p=await loadProduct(record);if(!p)return {title:'Product unavailable'};return {title:p.metaTitle?{absolute:p.metaTitle}:p.name,description:p.metaDescription||p.shortDescription||undefined,alternates:{canonical:site+'/product/'+p.slug+'/'},openGraph:{title:p.metaTitle||p.name,description:p.metaDescription||p.shortDescription,images:p.image?[p.image]:undefined}}}
-function jsonLd(data:unknown){return {__html:JSON.stringify(data).replace(/</g,'\\u003c')}}
-export default async function Product({params}:Props){const {record}=await params;const [p,all]=await Promise.all([loadProduct(record),loadProducts()]);if(!p)notFound();
+const titleFor=(p:StoreProduct)=>p.metaTitle||`${p.name} – Price in Kenya`;
+const descFor=(p:StoreProduct)=>clip(p.metaDescription||`Buy ${p.name} in Kenya${p.salePrice??p.price?` for KSh ${(p.salePrice??p.price).toLocaleString('en-KE')}`:''} at Magies, River Road Nairobi. ${p.shortDescription} Countrywide delivery and M-Pesa.`);
+const canonicalFor=(p:StoreProduct)=>{const own=abs('/product/'+p.slug+'/');try{const u=new URL(p.canonicalUrl);return u.protocol==='https:'&&/(^|\.)magiespowertoolsandmachines\.co\.ke$/.test(u.hostname)?abs(u.pathname):own}catch{return own}};
+export async function generateMetadata({params}:Props):Promise<Metadata>{const {record}=await params;const p=await loadProduct(record);if(!p)return {title:'Product not found',robots:{index:false,follow:true}};const t=titleFor(p);return {title:{absolute:/magies/i.test(t)||t.length>52?t:t+' | Magies'},description:descFor(p),alternates:{canonical:canonicalFor(p)},robots:robotsFor(p.noindex),openGraph:{type:'website',url:abs('/product/'+p.slug+'/'),title:titleFor(p),description:descFor(p),images:p.image?[{url:p.image,alt:p.imageAlt}]:undefined}}}
+export default async function Product({params}:Props){const {record}=await params;const [p,all]=await Promise.all([loadProduct(record),loadProducts()]);if(!p)return redirectOr404('/product/'+record+'/');
 const related=all.filter(x=>x.slug!==p.slug&&x.category?.slug===p.category?.slug).concat(all.filter(x=>x.slug!==p.slug&&x.category?.slug!==p.category?.slug)).slice(0,5);
 const blocks=richBlocks(p.description).filter((b,i)=>!(i===0&&b.kind==='p'&&(b.text??'').trim()===p.shortDescription.trim()));const price=p.salePrice??p.price;
-const ld=[{'@context':'https://schema.org','@type':'Product',name:p.name,description:p.shortDescription||undefined,image:p.images.length?p.images:undefined,sku:undefined,brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,category:p.category?.name,offers:price>0?{'@type':'Offer',priceCurrency:'KES',price,availability:'https://schema.org/InStock',url:site+'/product/'+p.slug+'/',seller:{'@type':'Organization',name:'Magies Power Tools & Machines'}}:undefined},
- {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:site+'/'},{'@type':'ListItem',position:2,name:'Shop',item:site+'/shop/'},...(p.category?[{'@type':'ListItem',position:3,name:p.category.name,item:site+'/product-category/'+p.category.slug+'/'}]:[]),{'@type':'ListItem',position:p.category?4:3,name:p.name}]},
- ];
+const url=abs('/product/'+p.slug+'/');const family=familyMembers(all,p).filter(x=>x.slug!==p.slug);
+const offer=price>0?{'@type':'Offer',url,priceCurrency:'KES',price,itemCondition:'https://schema.org/NewCondition',availability:p.stock>0?'https://schema.org/InStock':'https://schema.org/OutOfStock',seller:{'@id':abs('/#organization')}}:undefined;
+const productLd:Record<string,unknown>={'@context':'https://schema.org','@type':'Product','@id':url+'#product',url,name:p.name,description:clip(p.shortDescription||p.description,500)||undefined,image:p.images.length?p.images:undefined,sku:p.sku||p.slug,mpn:p.mpn||undefined,gtin:/^\d{8,14}$/.test(p.gtin)?p.gtin:undefined,brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,category:p.category?.name,offers:offer,
+  ...(p.specs.length?{additionalProperty:p.specs.slice(0,20).map(([k,v])=>({'@type':'PropertyValue',name:k,value:v}))}:{}),
+  ...(p.family&&family.length?{isVariantOf:{'@id':abs('/product/'+[p,...family].sort((a,b)=>a.slug.localeCompare(b.slug))[0].slug+'/')+'#group'}}:{})};
+const groupLd=p.family&&family.length?{'@context':'https://schema.org','@type':'ProductGroup','@id':abs('/product/'+[p,...family].sort((a,b)=>a.slug.localeCompare(b.slug))[0].slug+'/')+'#group',name:p.family,productGroupID:p.family.toLowerCase().replace(/[^a-z0-9]+/g,'-'),brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,variesBy:'https://schema.org/additionalProperty',hasVariant:[p,...family].map(v=>({'@type':'Product',url:abs('/product/'+v.slug+'/'),name:v.name,sku:v.sku||v.slug}))}:null;
+const crumbs:[string,string?][]=[['Home','/'],['Shop','/shop/'],...(p.category?[[p.category.name,'/product-category/'+p.category.slug+'/'] as [string,string]]:[]),[p.name]];
+const ld=[productLd,breadcrumbLd(crumbs),...(groupLd?[groupLd]:[])];
 return <div className="page-block">
-  <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)}/>
+  <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)}/>
   <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/shop/">Shop</Link> / {p.category&&<><Link href={'/product-category/'+p.category.slug+'/'}>{p.category.name}</Link> / </>}{p.name}</nav>
   <article className="pdp">
     <div className="grid gap-3 content-start">
@@ -23,9 +30,10 @@ return <div className="page-block">
       {p.images.length>1&&<div className="pdp-thumbs">{p.images.slice(1,6).map((src,i)=><a key={src} href={src} target="_blank" rel="noopener noreferrer" className="pdp-thumb"><Image src={src} alt={p.imageAlt+' photo '+(i+2)} fill sizes="120px" className="pdp-photo"/></a>)}</div>}
     </div>
     <div className="pdp-summary">
-      {(p.brand||p.promoLabel||p.bestSeller||p.newArrival)&&<div className="pdp-tags">{p.brand&&<span className="shop-card-cat">{p.brand}</span>}{p.bestSeller&&<span className="pdp-tag">Bestseller</span>}{p.newArrival&&<span className="pdp-tag">New</span>}{p.promoLabel&&<span className="pdp-tag is-promo"><StoreIcon name="weld" size={14}/>{p.promoLabel}</span>}</div>}
+      {(p.brand||p.promoLabel||p.bestSeller||p.newArrival)&&<div className="pdp-tags">{p.brand&&<Link href={'/brands/'+p.brandSlug+'/'} className="shop-card-cat">{p.brand}</Link>}{p.bestSeller&&<span className="pdp-tag">Bestseller</span>}{p.newArrival&&<span className="pdp-tag">New</span>}{p.promoLabel&&<span className="pdp-tag is-promo"><StoreIcon name="weld" size={14}/>{p.promoLabel}</span>}</div>}
       <h1>{p.name}</h1>
       <PriceLine product={p} large/>
+      {family.length>0&&<div className="pdp-family"><p>{p.family}: choose a model</p><div>{[p,...family].sort((a,b)=>(a.salePrice??a.price)-(b.salePrice??b.price)).map(v=>v.slug===p.slug?<span key={v.slug} aria-current="page">{v.variantLabel||v.name}</span>:<Link key={v.slug} href={'/product/'+v.slug+'/'}>{v.variantLabel||v.name}</Link>)}</div></div>}
       <p className={p.stock>0?'shop-stock':'shop-stock shop-stock-ask'}><span/>{p.stock>0?'In stock':'Ask for availability'}</p>
       {p.shortDescription&&<p className="pdp-lead">{p.shortDescription}</p>}
       {p.specs.length>0&&<ul className="pdp-features">{p.specs.filter(([k])=>k!=='Price in Kenya').slice(0,5).map(([k,v])=><li key={k}><StoreIcon name="shield" size={16}/><span><strong>{k}:</strong> {v}</span></li>)}</ul>}
@@ -35,11 +43,13 @@ return <div className="page-block">
     </div>
   </article>
   <section className="pdp-details">
+    <h2>{p.name} – product description</h2>
     {blocks.length?<RichText blocks={blocks}/>:(p.description&&<p className="whitespace-pre-line">{p.description}</p>)}
     {p.specs.length>0&&<><h2>{p.name.split(' – ')[0]} specifications table</h2><table className="pdp-specs"><tbody>{p.specs.map(([k,v])=><tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table></>}
     {p.applications.length>0&&<><h2>Uses of the {p.name.split(' – ')[0]}</h2><ul className="pdp-uses">{p.applications.map(a=><li key={a}>{a}</li>)}</ul></>}
     {p.warranty&&<><h2>Warranty</h2><p>{p.warranty}</p></>}
     {p.delivery&&<><h2>Delivery and payment</h2><p>{p.delivery}</p></>}
+    <p className="pdp-more">More from Magies: {p.category&&<><Link href={'/product-category/'+p.category.slug+'/'}>all {p.category.name.toLowerCase()}</Link>{' · '}</>}{p.brand&&<><Link href={'/brands/'+p.brandSlug+'/'}>{p.brand} products</Link>{' · '}</>}<Link href="/delivery-payments/">delivery &amp; payment</Link>{' · '}<Link href="/warranty-policy/">warranty</Link></p>
     
   </section>
   {related.length>0&&<section className="home-block"><div className="home-head"><h2>You may also like</h2><Link href={p.category?'/product-category/'+p.category.slug+'/':'/shop/'}>More {p.category?.name||'products'} →</Link></div><ProductGrid products={related}/></section>}

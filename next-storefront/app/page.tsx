@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import {HeroSlider,TabbedProducts} from '../components/HomeInteractive';import {ProductGrid} from '../components/ProductCard';import {StoreIcon,categoryIcon} from '../components/StoreIcon';import {HomeSections} from '../components/HomeSections';
-import {categoryTree,homeTabs,loadCategories,loadProducts,productsInCategory,storeContact,storePromises,whatsappLink} from '../lib/store.mjs';
+import type {Metadata} from 'next';import {abs,ldJson,organizationLd,websiteLd,robotsFor} from '../lib/seo.mjs';
+import {brandList,categoryTree,homeTabs,loadCategories,loadProducts,productsInCategory,storeContact,storePromises,whatsappLink} from '../lib/store.mjs';
 export const revalidate=60;
+export const metadata:Metadata={title:{absolute:'Magies Power Tools & Machines | Power Tools & Machines in Kenya'},description:'Shop genuine power tools, welding machines, water pumps, generators, weighing scales and business machines at Magies, River Road Nairobi. Countrywide delivery and M-Pesa.',alternates:{canonical:'/'},robots:robotsFor(),openGraph:{type:'website',url:abs('/'),title:'Magies Power Tools & Machines – Power Tools & Machines in Kenya',description:'Genuine power tools, welders, pumps and machines from River Road, Nairobi. Countrywide delivery and M-Pesa.'}};
 
 const jobs=[
   {title:'Construction',text:'Drills, breakers & saws',slug:'drills',icon:'hammer'},
@@ -22,9 +24,9 @@ export default async function Home(){
   const withStock=tree.filter(c=>productsInCategory(products,categories,c.slug).length);
   const preferred=['weighing-scales','drills','welding-machines','water-pumps','salon-items'].map(s=>tree.find(c=>c.slug===s)).filter(Boolean) as typeof tree;
   const categoryTabs=[...withStock,...preferred.filter(c=>!withStock.includes(c))].slice(0,5).map(c=>({label:c.name,rows:productsInCategory(products,categories,c.slug),href:'/product-category/'+c.slug+'/'}));
-  const deals=products.filter(p=>p.salePrice!=null);
+  const deals=products.filter(p=>p.salePrice!=null);const brands=brandList(products);
   return <div className="home">
-    <h1 className="sr-only">Magies Power Tools &amp; Machines — power tools, machines and equipment in Kenya</h1>
+    <script type="application/ld+json" dangerouslySetInnerHTML={ldJson([organizationLd(),websiteLd()])}/>
     <section className="home-top">
       <HeroSlider products={products}/>
       <div className="home-top-promos">
@@ -32,6 +34,8 @@ export default async function Home(){
         <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="home-promo alt"><span className="hero-kicker">Need a quote?</span><strong>Order on WhatsApp</strong><p>Send us the tool you need and get a price in minutes.</p><span className="home-promo-link">{storeContact.whatsapp} →</span><StoreIcon name="chat" size={86} className="home-promo-icon"/></a>
       </div>
     </section>
+
+    <section className="home-intro"><h1>Power tools &amp; machines in Kenya</h1><p><strong>Magies Power Tools &amp; Machines</strong> is a tools and equipment shop on River Road, Nairobi. We sell genuine drills, grinders, saws, welding machines, water pumps, generators, weighing scales and machines for salons, butcheries and farms — with prices in Kenya shillings, countrywide delivery and M-Pesa payment.</p></section>
 
     <section className="trust-strip" aria-label="Why buy from Magies">{storePromises.map(p=><div key={p.title}><span><StoreIcon name={p.icon} size={26}/></span><div><strong>{p.title}</strong><small>{p.text}</small></div></div>)}</section>
 
@@ -52,6 +56,10 @@ export default async function Home(){
     <section className="home-block"><div className="home-head"><h2>Discover more</h2><Link href="/shop/">Shop all →</Link></div><ProductGrid products={products.slice(0,10)}/></section>
 
     <section id="help" className="help-cta"><div><h2>Not sure which tool you need?</h2><p>Tell us about your project — construction, welding, cleaning, salon, butchery or farming — and we&apos;ll recommend the right machine and give you a price.</p></div><div className="help-actions"><a href={storeContact.phoneHref} className="help-call"><StoreIcon name="call" size={20}/>Call {storeContact.phone}</a><a href={whatsappLink('Hello Magies, I need help choosing a tool for my project.')} target="_blank" rel="noopener noreferrer" className="help-wa"><StoreIcon name="chat" size={20}/>Chat on WhatsApp</a></div></section>
+
+    {brands.length>0&&<section className="home-block"><div className="home-head"><h2>Shop by brand</h2><Link href="/brands/">All brands →</Link></div><nav className="chip-row home-brands" aria-label="Brands">{brands.slice(0,16).map(b=><Link key={b.slug} href={'/brands/'+b.slug+'/'}>{b.name}<small>{b.count}</small></Link>)}</nav></section>}
+
+    <section className="home-block home-visit" aria-labelledby="visit-us"><h2 id="visit-us">Visit or contact Magies</h2><address><p><StoreIcon name="pin" size={18}/>{storeContact.address} · {storeContact.hours}</p><p><StoreIcon name="call" size={18}/><a href={storeContact.phoneHref}>{storeContact.phone}</a> · <StoreIcon name="chat" size={18}/><a href={whatsappLink()} target="_blank" rel="noopener noreferrer">WhatsApp {storeContact.whatsapp}</a></p></address><p><Link href="/about/">About us</Link> · <Link href="/delivery-payments/">Delivery &amp; payment</Link> · <Link href="/returns-refunds/">Returns</Link> · <Link href="/warranty-policy/">Warranty</Link> · <Link href="/knowledge-centre/">Buying guides</Link></p></section>
 
     <HomeSections/>
   </div>;

@@ -1,5 +1,5 @@
-export type StoreProduct={slug:string;name:string;price:number;salePrice:number|null;percent:number|null;stock:number;image:string|null;images:string[];imageAlt:string;shortDescription:string;description:string;features:string[];brand:string;brandSlug:string;category:{name:string;slug:string}|null;featured:boolean;bestSeller:boolean;newArrival:boolean;promoLabel:string;createdAt:string;warranty:string;delivery:string;metaTitle:string;metaDescription:string;specs:[string,string][];applications:string[];faqs:{question:string;answer:string}[]};
-export type StoreCategory={id:string;name:string;slug:string;parentId:string|null;description:string;nav:boolean};
+export type StoreProduct={slug:string;name:string;price:number;salePrice:number|null;percent:number|null;stock:number;image:string|null;images:string[];imageAlt:string;shortDescription:string;description:string;features:string[];brand:string;brandSlug:string;category:{name:string;slug:string}|null;featured:boolean;bestSeller:boolean;newArrival:boolean;promoLabel:string;createdAt:string;updatedAt:string;noindex:boolean;canonicalUrl:string;sku:string;mpn:string;gtin:string;family:string;variantLabel:string;warranty:string;delivery:string;metaTitle:string;metaDescription:string;specs:[string,string][];applications:string[];faqs:{question:string;answer:string}[]};
+export type StoreCategory={id:string;name:string;slug:string;parentId:string|null;description:string;nav:boolean;noindex:boolean;metaTitle:string;metaDescription:string;updatedAt:string};
 export type CategoryNode=StoreCategory&{children:StoreCategory[]};
 type Env=Record<string,string|undefined>;
 export const storeContact:{readonly phone:string;readonly phoneHref:string;readonly whatsapp:string;readonly whatsappNumber:string;readonly address:string;readonly hours:string};
@@ -22,3 +22,8 @@ export function hotDeals(products:StoreProduct[]):StoreProduct[];
 export function todaysDeals(products:StoreProduct[]):StoreProduct[];
 export function newArrivals(products:StoreProduct[],limit?:number):StoreProduct[];
 export function brandList(products:StoreProduct[]):{name:string;slug:string;count:number;image:string|null}[];
+export type StoreBrand={name:string;slug:string;description:string;metaTitle:string;metaDescription:string;noindex:boolean;image:string|null;updatedAt:string};
+export function toBrand(row:Record<string,any>):StoreBrand|null;
+export function loadBrands(env?:Env,request?:typeof fetch):Promise<StoreBrand[]>;
+export function findRedirect(path:string,env?:Env,request?:typeof fetch):Promise<string|null>;
+export function familyMembers(products:StoreProduct[],product:StoreProduct):StoreProduct[];

@@ -1,1 +1,6 @@
-import type {MetadataRoute} from 'next';export default function robots():MetadataRoute.Robots{return {rules:{userAgent:'*',disallow:'/'}}}
+import type {MetadataRoute} from 'next';import {SITE,INDEXABLE} from '../lib/seo.mjs';
+// Public catalogue and content are crawlable; private, internal-search and admin areas are not.
+export default function robots():MetadataRoute.Robots{
+  if(!INDEXABLE)return {rules:{userAgent:'*',disallow:'/'}};
+  return {rules:[{userAgent:'*',allow:'/',disallow:['/admin','/admin/','/account/','/search/','/maintenance/','/api/']}],sitemap:SITE+'/sitemap.xml'};
+}

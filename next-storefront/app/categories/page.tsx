@@ -1,7 +1,7 @@
 import Link from 'next/link';import Image from 'next/image';import type {Metadata} from 'next';
-import {categoryTree,loadCategories,loadProducts,productsInCategory} from '../../lib/store.mjs';import {StoreIcon,categoryIcon} from '../../components/StoreIcon';
+import {categoryTree,loadCategories,loadProducts,productsInCategory} from '../../lib/store.mjs';import {StoreIcon,categoryIcon} from '../../components/StoreIcon';import {breadcrumbLd,ldJson} from '../../lib/seo.mjs';
 export const revalidate=60;
-export const metadata:Metadata={title:{absolute:'Shop by Category – Power Tools & Machines in Kenya | Magies'},description:'Browse every Magies category: drills, saws, grinders, water pumps, welding machines, generators, weighing scales, farm and business machines. Countrywide delivery and M-Pesa.',alternates:{canonical:'https://magiespowertoolsandmachines.co.ke/categories/'}};
+export const metadata:Metadata={title:{absolute:'Shop by Category – Power Tools & Machines in Kenya | Magies'},description:'Browse every Magies category: drills, saws, grinders, water pumps, welding machines, generators, weighing scales, farm and business machines. Countrywide delivery and M-Pesa.',alternates:{canonical:'/categories/'}};
 // Baymard: intermediary category pages work best as thumbnail tiles, split into manageable groups.
 const sections:[string,string,string,string[]][]=[
 ['power-tools','Power tools','Corded and cordless tools for drilling, cutting, grinding and finishing.',['drills','electric-saws','grinders','demoltion-breaker','heat-guns','wall-sander','paint-mixers','blowers','lithium-ion']],
@@ -15,7 +15,7 @@ const info=(slug:string)=>{const rows=productsInCategory(products,categories,slu
 const used=new Set(sections.flatMap(s=>s[3]));const rest=tree.filter(c=>!used.has(c.slug)).map(c=>c.slug);
 const groups=[...sections,...(rest.length?[['more','More categories','Other tools and equipment we stock.',rest] as [string,string,string,string[]]]:[])].map(([id,title,text,slugs])=>({id,title,text,cats:slugs.map(s=>bySlug.get(s)).filter(Boolean).map(c=>({...c!,...info(c!.slug)})).filter(c=>c.count>0||c.children.length>0).sort((a,b)=>b.count-a.count)})).filter(g=>g.cats.length);
 const total=products.length;
-return <div className="catx">
+return <div className="catx"><script type="application/ld+json" dangerouslySetInnerHTML={ldJson(breadcrumbLd([["Home","/"],["Categories"]]))}/>
   <section className="catx-hero"><div className="store-wrap"><nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / Categories</nav><h1>Shop by category</h1><p>{total.toLocaleString('en-KE')} genuine tools and machines in {groups.reduce((n,g)=>n+g.cats.length,0)} categories — delivered countrywide, pay with M-Pesa.</p>
     <nav className="catx-jump" aria-label="Category groups">{groups.map(g=><a key={g.id} href={'#'+g.id}>{g.title}</a>)}</nav></div></section>
   <div className="store-wrap catx-body">{groups.map((g,gi)=><section key={g.id} id={g.id} className="catx-group" aria-labelledby={g.id+'-h'}>

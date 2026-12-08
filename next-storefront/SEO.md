@@ -1,0 +1,58 @@
+# SEO setup
+
+## What the storefront does automatically
+- **Indexing:** public pages are `index, follow`. Account, admin, search and maintenance pages are `noindex`, and `/admin`, `/account/` and `/search/` are blocked in `robots.txt`. A product, category, brand or page with **Noindex** ticked in the admin is left out.
+- **Canonical host:** `https://www.magiespowertoolsandmachines.co.ke`. The bare domain answers with a 301 to `www`. Every page has a self-referencing canonical; paginated pages use `/page/N/`.
+- **Sitemaps:** `/sitemap.xml` is an index of these sitemaps:
+  - `/sitemaps/products.xml` (with images)
+  - `categories.xml`
+  - `brands.xml`
+  - `pages.xml`
+  - `blog.xml`
+
+  Only published, indexable, self-canonical URLs are listed, with real `lastmod` dates from the `updated_at` and `modified_at` columns. Empty categories and the internal Generic and Total buckets are left out.
+- **Structured data (JSON-LD):**
+
+  | Page | Types |
+  | --- | --- |
+  | Homepage | HardwareStore (Organization) and WebSite with SearchAction |
+  | Product | Product with Offer, BreadcrumbList, and ProductGroup for product families |
+  | Category, brand, deals and shop | CollectionPage/ItemList and BreadcrumbList |
+  | Pages | WebPage, AboutPage or ContactPage |
+  | Blog | BlogPosting |
+- **Redirects:**
+  - When staff change a product, category, brand or page slug, a database trigger adds a 301 from the old URL to the new one and removes redirect chains.
+  - A missing URL checks the `seo_redirects` table before answering 404.
+  - Fixed redirects live in `next.config.ts`.
+- **Product families:** set **Product family** and **Model / variant label** on products that are models of one line, for example the Aico deep well pumps. Each model keeps its own URL, price, stock and SEO fields. The product page links the models together and outputs ProductGroup data.
+- **Internal links:**
+  - Mega menu and footer
+  - Breadcrumbs
+  - Category to sub-category, related category and brand
+  - Brand to its categories and other brands
+  - Product to category, brand, family and related products
+  - Blog posts automatically link the categories and products they mention
+
+## Environment variables (optional)
+| Variable | Purpose |
+| --- | --- |
+| `GOOGLE_SITE_VERIFICATION` | Search Console HTML-tag verification code (or verify by DNS instead) |
+| `BUSINESS_EMAIL` | Adds the business email to the Organization structured data |
+| `SITE_URL` | Override the canonical host (default `https://www.magiespowertoolsandmachines.co.ke`) |
+| `SEO_NOINDEX=1` | Make a staging copy fully noindex with an empty sitemap |
+
+## Health check
+```
+npm run seo:audit -- https://www.magiespowertoolsandmachines.co.ke --json seo-report.json
+```
+The audit crawls the site and its sitemaps. It reports:
+- broken internal links
+- orphan pages
+- sitemap URLs that are not 200, noindex or non-canonical
+- missing or duplicate titles and descriptions
+- H1 problems
+- pages without structured data
+- images without alt text
+- indexable pages missing from the sitemaps
+
+It exits non-zero when broken links or bad sitemap entries are found.

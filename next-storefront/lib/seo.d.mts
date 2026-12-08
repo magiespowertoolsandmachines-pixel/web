@@ -1,0 +1,11 @@
+import type {Metadata} from 'next';
+export const SITE:string;export const INDEXABLE:boolean;
+export const BUSINESS:{readonly name:string;readonly legalName:string;readonly phone:string;readonly whatsapp:string;readonly email:string;readonly street:string;readonly city:string;readonly country:string;readonly logo:string};
+export function abs(path?:string):string;
+export function robotsFor(noindex?:boolean):NonNullable<Metadata['robots']>;
+export function clip(text:unknown,max?:number):string;
+export function breadcrumbLd(items:[string,string?][]):Record<string,unknown>;
+export function organizationLd():Record<string,unknown>;
+export function websiteLd():Record<string,unknown>;
+export function itemListLd(name:string,path:string,products:{slug:string;name:string}[]):Record<string,unknown>;
+export function ldJson(data:unknown):{__html:string};

@@ -1,5 +1,5 @@
 import Link from 'next/link';import {publicRows} from '../../lib/public-preview.mjs';import {approvedPage,routeFor} from '../../lib/content.mjs';import {loadCategories,loadProducts,productsInCategory} from '../../lib/store.mjs';import {ProductGrid} from '../../components/ProductCard';import {Pagination,paged} from '../../components/Pagination';
-export const metadata={title:'Search',robots:{index:false,follow:false}};
+export const metadata={title:'Search',robots:{index:false,follow:true}};
 type SP={q?:string|string[];cat?:string|string[];page?:string|string[]};
 export default async function Search({searchParams}:{searchParams:Promise<SP>}){const sp=await searchParams;const q=(typeof sp.q==='string'?sp.q:'').trim().slice(0,100);const cat=typeof sp.cat==='string'?sp.cat:'';
 const [products,categories]=await Promise.all([loadProducts(),loadCategories()]);const pool=cat&&categories.some(c=>c.slug===cat)?productsInCategory(products,categories,cat):products;const needle=q.toLowerCase();

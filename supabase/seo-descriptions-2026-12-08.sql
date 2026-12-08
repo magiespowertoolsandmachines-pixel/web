@@ -1,0 +1,72 @@
+-- Unique category and brand descriptions (2026-12-08). Only fills empty descriptions.
+update categories c set description = v.d from (values
+('air-compressor','Air compressors for spray painting, tyre inflation, nail guns and workshop air tools. Choose from portable car compressors to tank compressors for garages and fundis.'),
+('air-tools','Air-powered tools and accessories — blowers, impact wrenches, grease guns and inflators — for garages, workshops and construction sites.'),
+('car-washer','Car wash machines and high-pressure washers for car wash businesses, homes and compounds, with the pressure to lift mud, grease and dirt fast.'),
+('demoltion-breaker','Demolition breakers and jack hammers for breaking concrete, removing floor tiles and chasing walls on renovation and construction sites.'),
+('drills','Drills for every job: cordless drills for screws and furniture, impact drills for brick walls and rotary hammers for concrete. Compare power, chuck size and price.'),
+('egg-incubator','Automatic egg incubators for poultry farmers, from small home units to commercial machines, with egg turning and temperature control for better hatch rates.'),
+('electric-saws','Electric saws for timber, metal and tiles — circular saws, jig saws, mitre saws, chainsaws and cut-off saws for carpenters, builders and DIY.'),
+('generators','Petrol and diesel generators and alternators for homes, shops and sites. Size your generator by adding the running watts of everything you will power at once.'),
+('generic','Assorted tools, machines and accessories stocked at Magies, River Road Nairobi.'),
+('grinders','Angle grinders, bench grinders, die grinders and polishers for cutting steel, grinding welds, sharpening and finishing. From 115 mm grinders to heavy 230 mm machines.'),
+('hand-tools','Hand and workshop tools — planers, sanders, routers, socket sets, pliers and drill bits — for carpenters, mechanics and fundis.'),
+('lithium-ion','Cordless lithium-ion tools and batteries that give you power without a socket, ideal for site work and quick jobs around the home.'),
+('solar-systems','Solar power kits, batteries, inverters and charge controllers for homes, shops and farms, to cut power bills and keep the lights on during blackouts.'),
+('spray-guns','Electric and air spray guns for painting walls, gates, furniture and cars, plus HVLP floor-based sprayers for a smooth, even finish.'),
+('tool-sets','Tool sets and drill sets in one case — sockets, spanners, screwdrivers and bits — so you have the right tool for home, car and workshop jobs.'),
+('toolsets-drillsets','Combined tool sets and drill sets with cases, ideal as a starter kit for homeowners, mechanics and new fundis.'),
+('total','Total tools stocked at Magies, River Road Nairobi.'),
+('wall-sander','Wall sanders and wall chasers for smoothing plaster and cutting channels for cables and pipes during building and renovation.'),
+('weighing-scales','Weighing scales for shops, butcheries, farms, warehouses and industry — digital counter scales, platform scales, hanging and crane scales from 30 kg to several tonnes.'),
+('welding-machines','Inverter welding machines from 200 A to 400 A and above for fabrication, gates, grills and repairs, plus welding helmets and accessories.'),
+('cordless-drills','Cordless drills and drivers with rechargeable batteries for screws, furniture assembly and light drilling in wood and metal.'),
+('hammer-drill','Hammer drills and SDS rotary hammers for drilling and chiselling concrete, stone and masonry on construction sites.'),
+('impact-drill','Corded impact drills for drilling into brick, block and wood — the everyday drill for fixing plugs, shelves and fittings.'),
+('circular-saw','Circular saws and marble cutters for fast, straight cuts in timber, boards, tiles and stone.'),
+('jig-saw','Jig saws for curved and straight cuts in wood, plywood, plastic and thin metal, with variable speed and blade options.'),
+('mitre-saw','Mitre saws and cut-off saws for accurate angle cuts in timber and fast cutting of steel bars and pipes.'),
+('power-saw','Chainsaws for cutting trees, logs and firewood — petrol chainsaws for heavy work and electric chainsaws for light jobs.'),
+('reciprocating','Reciprocating saws for demolition, cutting pipes and pruning, with blades for wood and metal.'),
+('angle-polisher','Angle polishers and buffing machines for polishing cars, floors and metal to a high shine.'),
+('drill-bits','Drill bits and accessory sets for wood, metal and masonry to match every drill and job.'),
+('electric-planers','Electric planers for smoothing and levelling doors, frames and timber quickly and evenly.'),
+('finishing-sanders','Finishing, rotary, palm and belt sanders for preparing wood and surfaces before painting or varnishing.'),
+('router-bits','Router bit sets for shaping edges, grooves and joints in wood.'),
+('routers','Electric wood routers for edging, grooving, joinery and decorative profiles in furniture and cabinet work.'),
+('socket-sets','Socket and spanner sets in 1/4", 3/8" and 1/2" drive for car repairs, machinery and workshop maintenance.'),
+('drill-sets','Drill sets that come with bits and accessories in a carry case — ready for home and site work.'),
+('tools-set','Complete tool sets and tool chests with spanners, sockets, pliers and screwdrivers for home and workshop.'),
+('solar-pumps','Solar water pumps for boreholes, farms and irrigation that run on sunshine instead of fuel or grid power.')
+) v(s,d) where c.slug=v.s and coalesce(c.description,'')='';
+
+update brands b set description = v.d from (values
+('ingco','Ingco is a global power tools and hand tools brand known for good value — drills, grinders, saws, pumps, compressors and tool sets for professionals and DIY.'),
+('total','Total Tools makes affordable, reliable power tools, hand tools, pumps and accessories used by fundis and workshops across Kenya.'),
+('coofix','Coofix builds budget-friendly power tools — impact drills, grinders, jigsaws, routers and heat guns — for everyday site and workshop jobs.'),
+('aico','Aico supplies machines for construction, farming and cleaning, including concrete mixers, diesel water pumps and wet and dry vacuum cleaners.'),
+('kzubr','Kzubr makes heavy-duty power tools such as wall chasers, demolition breakers and brushless cordless tools for builders and contractors.'),
+('edon','Edon makes affordable power tools and machines — welders, jigsaws, routers, blowers and vacuum cleaners — for workshops and homes.'),
+('tolsen','Tolsen offers professional power tools, hand tools and socket sets, plus pressure washers and water pumps, built for tough daily use.'),
+('royce','Royce supplies welding machines, chainsaws and power tools for fabrication workshops and outdoor work.'),
+('solarmax','Solarmax provides solar kits, batteries, inverters and charge controllers for homes and small businesses.'),
+('makita','Makita is a leading Japanese power tool brand known for durable drills, grinders, saws and cordless tools used by professionals worldwide.'),
+('dca','DCA makes professional power tools including jig saws, electric planers and drills for woodwork and construction.'),
+('dewalt','DeWalt is an American brand of heavy-duty professional power tools, known for tough cordless drills, grinders and saws.'),
+('dera','DERA power tools include hammer drills, circular saws and grinders for construction and workshop jobs.'),
+('meakida','Meakida makes welding machines, cordless drills and spray guns for fabricators and painters.'),
+('hisaki','Hisaki builds petrol engines, water pumps and generators for farms, construction and homes.'),
+('acs','ACS digital weighing scales for shops, kiosks and market stalls.'),
+('stcl','STCL equipment stocked at Magies Power Tools & Machines, River Road Nairobi.'),
+('astramilano','Astra Milano salon equipment and beauty machines for salons and barbershops.'),
+('milano','Milano salon and beauty equipment for hair salons and barbershops.'),
+('tlac','TLAC equipment stocked at Magies Power Tools & Machines, River Road Nairobi.'),
+('defu','Defu machines stocked at Magies Power Tools & Machines, River Road Nairobi.'),
+('cheering','Cheering machines stocked at Magies Power Tools & Machines, River Road Nairobi.'),
+('lida','LIDA woodworking machines that combine sawing, planing and drilling in one workbench.')
+) v(s,d) where lower(b.slug)=v.s and coalesce(b.description,'')='';
+
+-- Public pages and catalogue pages become indexable. Internal buckets (generic, total) stay noindex.
+update pages set noindex=false where published and noindex and slug not in ('maintenance');
+update categories set noindex = slug in ('generic','total','uncategorized');
+update brands set noindex=false where noindex;

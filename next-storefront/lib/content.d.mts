@@ -3,3 +3,4 @@ export function allowedSlug(slug:unknown):boolean;export function allowedSegment
 export function bodyBlocks(body:unknown):{kind:'heading'|'text';level?:number;text:string;id?:string}[];export function loadPage(slug:string):Promise<Page|null>;export function loadRoute(parts:string[]):Promise<Page|null>;export function loadDirectory(root:string):Promise<Page[]>;export function isDirectory(root:string):boolean;export function safeFaqs(value:unknown):{question:string;answer:string}[];
 
 export function canonicalMetadata(page:Page,site?:string):string|undefined;export function coverageReport(rows:Page[]):{slug:string;path:string|null;published:boolean;state:string}[];export function relatedPages(source:string,links:{source_slug:string;target_slug:string;anchor_text?:string}[],pages:Page[]):{page:Page;anchor:string}[];
+export function loadAllPages(env?:Record<string,string|undefined>,request?:typeof fetch):Promise<Page[]>;

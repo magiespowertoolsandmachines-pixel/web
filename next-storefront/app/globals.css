@@ -627,3 +627,12 @@ html,body{overflow-x:clip}
 @media(prefers-color-scheme:dark){.info-side nav a:hover{background:#1d3a40}}
 @media(max-width:900px){.info-shell{grid-template-columns:1fr}.info-side{position:static;order:2}.info-side nav ul{display:grid;grid-template-columns:1fr 1fr;gap:2px}}
 @media(max-width:480px){.info-side nav ul{grid-template-columns:1fr}}
+/* Homepage intro (visible H1), brand row and visit block */
+.home-intro{margin:6px 0 4px;padding:18px 22px;border-radius:18px;background:var(--surface);border:1px solid var(--stroke)}
+.home-intro h1{font-size:clamp(22px,3vw,30px);font-weight:800;color:#006b70;margin-bottom:6px}.home-intro p{color:#475569;max-width:70rem;line-height:1.6}
+.home-brands a{display:inline-flex;align-items:center;gap:6px}.home-brands small{font-size:11px;background:#f0f8f8;color:#006b70;border-radius:999px;padding:1px 7px;font-weight:700}
+.home-visit address{font-style:normal;display:grid;gap:6px;margin:8px 0}.home-visit p{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.home-visit svg{color:#0098A0}.home-visit a{color:#006b70;font-weight:700}
+.pdp-family{display:grid;gap:8px;margin:6px 0}.pdp-family p{font-size:13px;font-weight:800;color:#12353a}.pdp-family div{display:flex;flex-wrap:wrap;gap:8px}
+.pdp-family a,.pdp-family span{padding:7px 14px;border-radius:999px;border:2px solid #d7e7e8;font-weight:700;font-size:14px}.pdp-family a:hover{border-color:#0098A0;color:#006b70}.pdp-family span[aria-current]{border-color:#0098A0;background:#0098A0;color:#fff}
+.pdp-more{margin-top:18px;font-size:14px;color:#475569}.pdp-more a{color:#006b70;font-weight:700;text-decoration:underline}
+@media(prefers-color-scheme:dark){.home-intro p,.pdp-more{color:#cbd5e1}.home-intro h1{color:#9fe3e6}}
