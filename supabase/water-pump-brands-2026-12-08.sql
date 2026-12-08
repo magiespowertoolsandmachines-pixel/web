@@ -6,3 +6,5 @@
 -- ("<Brand> <Water/Solar/Petrol> Pumps in Kenya – Prices") and meta description.
 -- Already present (kept): Aico, Total, Ingco, DERA, K-Max, Premier, USK, Astramilano, Hisaki.
 -- Products were linked by brand name in the product title (Dayliff Submersible Well Pump DSD 3/7 → Dayliff).
+-- Kailo (submersible pumps), Rutan (solar submersible pump kits) and AKP (booster pumps) added and linked to their 7 products.
+-- Kailo product SEO title/meta description now say "Kailo submersible pump(s)".
