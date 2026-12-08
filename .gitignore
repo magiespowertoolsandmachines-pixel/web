@@ -6,3 +6,4 @@ dist/
 
 dist-admin/
 next-storefront/public/admin-static/
+__pycache__/
