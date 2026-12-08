@@ -7,7 +7,7 @@ import {cleaningRecords} from './cleaning-catalogue.mjs';
 // Owner-confirmed contact details and service promises (December 2026).
 export const storeContact=Object.freeze({
   phone:'+254 728 901605',phoneHref:'tel:+254728901605',
-  whatsapp:'+254 719 497008',whatsappNumber:'254719497008',
+  whatsapp:'+254 728 901605',whatsappNumber:'254728901605',
   address:'River Road, Nairobi, Kenya',hours:'Open daily'
 });
 export const storePromises=Object.freeze([

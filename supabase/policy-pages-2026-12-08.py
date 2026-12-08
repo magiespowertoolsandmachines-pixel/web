@@ -18,10 +18,10 @@ We stock trusted brands such as Ingco, Total, Coofix, Aico, Edon, Kzubr, Hisaki,
 - **Countrywide delivery** from Nairobi to your county
 - **Honest advice** — tell us the job and we will recommend the right machine
 ## Visit or contact us
-Our shop is on River Road, Nairobi, and is open daily. Call [+254 728 901605](tel:+254728901605) or WhatsApp [+254 719 497008](https://wa.me/254719497008) for prices, stock and delivery."""),
+Our shop is on River Road, Nairobi, and is open daily. Call or WhatsApp [+254 728 901605](https://wa.me/254728901605) for prices, stock and delivery."""),
 
 "knowledge-centre": ("Knowledge Centre", "Buying guides and practical tips for power tools, welding machines, water pumps, generators and weighing scales in Kenya.",
-"""Practical guides to help you choose, use and look after your tools and machines. Not sure what you need? [Ask us on WhatsApp](https://wa.me/254719497008) — we are happy to advise.
+"""Practical guides to help you choose, use and look after your tools and machines. Not sure what you need? [Ask us on WhatsApp](https://wa.me/254728901605) — we are happy to advise.
 ## Choosing a drill
 - **Cordless drill/driver:** screws, furniture and light drilling in wood and metal.
 - **Impact (hammer) drill:** drilling into brick and block walls for plugs and fittings.
@@ -47,7 +47,7 @@ Product manuals and data sheets are in our [reference library](/reference-librar
 """We deliver across Kenya from our shop on River Road, Nairobi. Here is how ordering, delivery and payment work.
 ## How to order
 1. Add products to your cart, or tap **WhatsApp** on any product.
-2. Send us your order and delivery location on WhatsApp (+254 719 497008) or call +254 728 901605.
+2. Send us your order and delivery location on WhatsApp or call +254 728 901605.
 3. We confirm stock, the final price and the delivery cost before you pay.
 ## Delivery within Nairobi
 Orders within Nairobi and its surroundings are delivered by rider, usually the same day or the next day after payment is confirmed.
@@ -67,7 +67,7 @@ Check the item when you receive it. If anything is wrong, damaged or missing, co
 "returns-refunds": ("Returns & Refunds", "How to return a wrong, damaged or faulty item bought from Magies and how refunds and exchanges work.",
 """We want you to be happy with every tool you buy. If something is not right, we will sort it out.
 ## Wrong, damaged or faulty on arrival
-If you receive the wrong item, or an item that is damaged or does not work, tell us within **7 days** of receiving it. Send your order details and a photo or short video on WhatsApp (+254 719 497008). After we check the item we will **replace it, repair it or refund you**.
+If you receive the wrong item, or an item that is damaged or does not work, tell us within **7 days** of receiving it. Send your order details and a photo or short video on WhatsApp (+254 728 901605). After we check the item we will **replace it, repair it or refund you**.
 ## Changed your mind
 You can exchange an item within **7 days** if it is **unused, complete and in its original packaging** with the receipt. Items that have been used, fitted or damaged cannot be exchanged for change of mind.
 ## Items we cannot accept back
@@ -95,7 +95,7 @@ Faults caused by defects in materials or manufacturing during the warranty perio
 - Missing receipt or tampered serial number
 ## How to make a claim
 1. Keep your receipt — it is your proof of purchase and warranty date.
-2. WhatsApp us (+254 719 497008) with your receipt and a photo or video of the problem.
+2. WhatsApp us (+254 728 901605) with your receipt and a photo or video of the problem.
 3. Bring the item to our River Road shop, or send it the way we agree.
 4. We check the item and let you know the outcome and how long a repair will take.
 ## Tips to protect your warranty
@@ -124,7 +124,7 @@ We keep your information only as long as needed for your orders, warranty suppor
 ## Security
 We protect your information with secure connections and restricted access. Never share your password, M-Pesa PIN or one-time codes with anyone — we will never ask for them.
 ## Your rights
-You can ask to see, correct or delete your personal information, or object to how we use it. Contact us on +254 728 901605 or WhatsApp +254 719 497008. You can also contact the Office of the Data Protection Commissioner (ODPC).
+You can ask to see, correct or delete your personal information, or object to how we use it. Call or WhatsApp us on +254 728 901605. You can also contact the Office of the Data Protection Commissioner (ODPC).
 ## Changes to this policy
 We may update this policy from time to time. The latest version is always on this page."""),
 
@@ -147,7 +147,7 @@ Text, photos and logos on this website belong to Magies or the brand owners and 
 ## Your rights and the law
 Nothing in these terms limits your rights under Kenyan consumer law. These terms are governed by the laws of Kenya.
 ## Contact
-Questions? Call +254 728 901605 or WhatsApp +254 719 497008."""),
+Questions? Call or WhatsApp +254 728 901605."""),
 }
 
 if __name__ == "__main__":

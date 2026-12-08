@@ -8,7 +8,7 @@ export async function GET(){
   const short=(t:string)=>t.length>160?t.slice(0,157).replace(/\s+\S*$/,'')+'…':t;
   const posts=pages.filter(p=>!p.noindex&&routeFor(p)?.split('/').filter(Boolean).length===2);
   const body=[`# ${BUSINESS.name}`,'',`> Tools and equipment shop on River Road, Nairobi, Kenya. Sells genuine power tools, welding machines, water pumps, generators, weighing scales, and salon, butchery and farm machines. Prices are in Kenya shillings (KSh); delivery to every county in Kenya; payment by M-Pesa, cash or bank transfer. Orders are confirmed on WhatsApp.`,'',
-    `Contact: phone +254 728 901605, WhatsApp +254 719 497008${BUSINESS.email?', email '+BUSINESS.email:''}. Address: River Road, Nairobi, Kenya. ${products.length} products listed.`,'',
+    `Contact: phone and WhatsApp +254 728 901605${BUSINESS.email?', email '+BUSINESS.email:''}. Address: River Road, Nairobi, Kenya. ${products.length} products listed.`,'',
     '## Shop',line('All products','/shop/','every product with price and availability'),line('All categories','/categories/'),line('Shop by brand','/brands/'),line('Hot deals','/hot-deals/','products 20% off or more'),line("Today's deals",'/todays-deals/'),line('New arrivals','/new-arrivals/'),'',
     '## Product categories',...tree.flatMap(c=>[line(c.name,'/product-category/'+c.slug+'/',short(c.description)),...c.children.filter(k=>productsInCategory(products,cats,k.slug).length).map(k=>'  '+line(k.name,'/product-category/'+k.slug+'/'))]),'',
     '## Brands',...indexableBrands(products,brands).map(b=>line(b.name,'/brands/'+b.slug+'/',`${b.count} product${b.count===1?'':'s'}`)),'',

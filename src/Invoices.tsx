@@ -8,7 +8,7 @@ type Doc={id:string;reference:string;kind:'invoice'|'quotation';status:'draft'|'
 type Line={description:string;quantity:number;unit_price:number};
 type Customer={id:string;name:string;email:string|null;phone:string|null};
 type View={kind:'list'}|{kind:'detail';id:string}|{kind:'form';id:string|null};
-const FROM={name:'Magies Power Tools & Machines',address:'River Road, Nairobi, Kenya',phone:'+254 728 901605',whatsapp:'+254 719 497008'};
+const FROM={name:'Magies Power Tools & Machines',address:'River Road, Nairobi, Kenya',phone:'+254 728 901605',whatsapp:'+254 728 901605'};
 const ksh=(n:number)=>'KSh '+(Math.round(n*100)/100).toLocaleString('en-KE',{minimumFractionDigits:0,maximumFractionDigits:2});
 const today=()=>new Date().toISOString().slice(0,10);
 const fmtDate=(d:string|null)=>d?new Date(d+(d.length===10?'T00:00:00':'')).toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'}):'—';

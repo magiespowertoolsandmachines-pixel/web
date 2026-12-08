@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {StoreIcon} from './StoreIcon';
 // Lightweight cart kept in this browser only; orders are sent to Magies on WhatsApp.
 export type CartItem={slug:string;name:string;price:number;image:string|null;qty:number};
-const KEY='magies-cart-v1',EVT='magies-cart';const WA='254719497008';
+const KEY='magies-cart-v1',EVT='magies-cart';const WA='254728901605';
 let cache:CartItem[]|null=null;
 function read():CartItem[]{if(cache)return cache;try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');cache=Array.isArray(v)?v.filter(x=>x&&typeof x.slug==='string'&&Number(x.qty)>0).slice(0,60):[]}catch{cache=[]}return cache}
 function write(items:CartItem[]){cache=items;try{localStorage.setItem(KEY,JSON.stringify(items))}catch{}window.dispatchEvent(new Event(EVT))}

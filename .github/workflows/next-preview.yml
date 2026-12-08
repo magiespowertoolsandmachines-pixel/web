@@ -40,7 +40,7 @@ jobs:
           curl -fsS http://localhost:3100/about/ | grep -q 'About Us'
           curl -fsS http://localhost:3100/contact/ | grep -q 'Contact Us'
           curl -fsS http://localhost:3100/privacy-policy/ | grep -q 'Data Protection Act'
-          grep -q 'wa.me/254719497008' /tmp/magies-home.html
+          grep -q 'wa.me/254728901605' /tmp/magies-home.html
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/unavailable/)" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/blog/unpublished-example/)" = 404
           curl -fsS http://localhost:3100/account/ > /tmp/magies-account.html
