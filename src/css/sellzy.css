@@ -223,3 +223,85 @@
 .magies-sz-subitem[aria-current=page]{color:#fff;background:#0098a033}
 .magies-sz-subitem[aria-current=page]::before{background:#D82820;border-color:#D82820}
 .magies-sz-group-label{padding:6px 12px 6px}
+
+/* ===== Product Add/Edit — TailwindAdmin layout in Magies colours ===== */
+.magies-ta-banner{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;margin-bottom:20px;border-radius:14px;background:linear-gradient(110deg,#e3f4f4,#f3fafa 60%,#fde9e7);border:1px solid var(--sz-line)}
+.magies-ta-banner::after{content:"";position:absolute;right:70px;top:-30px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#0098a026,transparent 70%)}
+.magies-ta-banner h1{font-size:22px;font-weight:800;color:var(--sz-ink)}
+.magies-ta-banner nav{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#5d7477;margin-top:4px}
+.magies-ta-banner nav button{color:var(--sz-teal);font-weight:600}.magies-ta-banner nav button:hover{text-decoration:underline}
+.magies-ta-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.magies-ta-main,.magies-ta-side{display:grid;gap:22px;min-width:0}
+.magies-ta-side{position:sticky;top:84px}
+.magies-ta .magies-editor-panel{border:1px solid var(--sz-line);border-radius:14px;background:var(--card);padding:22px 24px;box-shadow:0 1px 2px #12353a0a}
+.magies-ta .magies-editor-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding:0;border:0;background:none}
+.magies-ta .magies-editor-heading h2{font-size:17px;font-weight:800;color:var(--sz-ink)}
+.magies-ta .magies-editor-fields{display:grid;gap:16px;padding:0}
+.magies-ta-hint,.magies-ta-help{font-size:12.5px;color:#6b8285;font-weight:500;margin-top:8px}
+.magies-ta-req{color:var(--sz-red)}
+.magies-ta-dot{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 4px #0000000a}.magies-ta-dot.is-on{background:#22c55e;box-shadow:0 0 0 4px #22c55e2e}.magies-ta-dot.is-off{background:#f59e0b;box-shadow:0 0 0 4px #f59e0b2e}
+.magies-ta-select{width:100%;border:1px solid var(--sz-line);border-radius:10px;padding:10px 12px;background:var(--card);font-weight:600}
+.magies-ta-switch{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.magies-ta-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.magies-ta-switch>span{flex:none;width:40px;height:22px;border-radius:999px;background:#cfdcdc;position:relative;transition:background .2s;margin-top:2px}
+.magies-ta-switch>span::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}
+.magies-ta-switch input:checked+span{background:var(--sz-teal)}.magies-ta-switch input:checked+span::after{transform:translateX(18px)}
+.magies-ta-switch input:focus-visible+span{outline:2px solid var(--sz-teal);outline-offset:2px}
+.magies-ta-switch input:disabled+span{opacity:.5}
+.magies-ta-switch div{display:grid}.magies-ta-switch strong{font-size:14px}.magies-ta-switch small{font-size:12px;color:#6b8285}
+.magies-ta-radios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.magies-ta-radio{display:flex;align-items:center;gap:10px;padding:14px 16px;border:1px dashed #b9cfd0;border-radius:12px;font-weight:700;cursor:pointer;transition:border-color .15s,background .15s}
+.magies-ta-radio input{position:absolute;opacity:0;width:1px;height:1px}
+.magies-ta-radio>span{width:18px;height:18px;border-radius:50%;border:2px solid #b9cfd0;flex:none;transition:border .15s}
+.magies-ta-radio.is-on{border-style:solid;border-color:var(--sz-teal);background:#e3f4f4}.magies-ta-radio.is-on>span{border:5px solid var(--sz-teal)}
+.magies-ta-radio:has(input:focus-visible){outline:2px solid var(--sz-teal);outline-offset:2px}
+.magies-ta-saving{background:#e2f6ea;color:#1d7a3e;border-radius:10px;padding:10px 14px;font-size:14px}
+.magies-ta-actions{display:flex;justify-content:flex-start;gap:10px;margin-top:22px;flex-direction:row}
+.magies-ta-cancel{color:var(--sz-red)!important;border-color:#f3c4c0!important;background:#fde9e7!important}
+/* Rich text editor */
+.magies-rte{border:1px solid var(--sz-line);border-radius:12px;background:var(--card);overflow:hidden}
+.magies-rte-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:8px;border-bottom:1px solid var(--sz-line);background:#f5fafa}
+.magies-rte-toolbar button{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:#3d585b;transition:background .15s,color .15s}
+.magies-rte-toolbar button:hover:not(:disabled){background:#e3f4f4;color:var(--sz-teal-dark)}
+.magies-rte-toolbar button.is-active{background:var(--sz-teal);color:#fff}
+.magies-rte-toolbar button:disabled{opacity:.35}
+.magies-rte-sep{width:1px;height:20px;background:var(--sz-line);margin:0 4px}
+.magies-rte-pop{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--sz-line);background:#fffdf5}
+.magies-rte-pop input{flex:1;min-width:180px;border:1px solid var(--sz-line);border-radius:8px;padding:7px 10px;font-size:14px;background:var(--card)}
+.magies-rte-pop button{width:34px;border-radius:8px;display:grid;place-items:center;background:#e3f4f4;color:var(--sz-teal-dark)}
+.magies-rte-content{min-height:220px;max-height:560px;overflow-y:auto;padding:14px 16px;outline:none;line-height:1.65;font-size:15px}
+.magies-rte-content:focus-visible{box-shadow:inset 0 0 0 2px #0098a055}
+.magies-rte-content>*+*{margin-top:.6em}
+.magies-rte-content h1{font-size:1.6em;font-weight:800}.magies-rte-content h2{font-size:1.35em;font-weight:800}.magies-rte-content h3{font-size:1.15em;font-weight:700}
+.magies-rte-content ul{list-style:disc;padding-left:1.4em}.magies-rte-content ol{list-style:decimal;padding-left:1.4em}
+.magies-rte-content a{color:var(--sz-teal);text-decoration:underline}
+.magies-rte-content code{background:#eef4f4;border-radius:5px;padding:1px 5px;font-size:.9em}
+.magies-rte-content img{max-width:100%;border-radius:10px}
+.magies-rte-content p.is-editor-empty:first-child::before{content:attr(data-placeholder);color:#9aaeb0;float:left;height:0;pointer-events:none}
+.magies-rte-output{border-top:1px solid var(--sz-line);padding:8px 14px}
+.magies-rte-output button{font-weight:800;font-size:13px}
+.magies-rte-output pre{margin-top:8px;max-height:200px;overflow:auto;white-space:pre-wrap;font-size:12.5px;background:#f5fafa;border-radius:8px;padding:10px}
+.magies-rte-loading{padding:40px;text-align:center;color:#6b8285}
+/* Reviews table */
+.magies-ta-table{display:grid}
+.magies-ta-tr{display:grid;grid-template-columns:180px minmax(0,1fr) 100px 90px;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--sz-line);font-size:14px}
+.magies-ta-th{font-weight:700;color:#6b8285;font-size:13px;padding-top:0}
+.magies-ta-cust{display:flex;align-items:center;gap:10px;font-weight:700;min-width:0}.magies-ta-cust i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e3f4f4;color:var(--sz-teal-dark);font-style:normal;font-weight:800}
+.magies-ta-stars{display:block;color:#f5b301;letter-spacing:1px;font-size:14px}.magies-ta-stars em{color:#d5dede;font-style:normal}
+.magies-ta-tr small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#5d7477}
+.magies-ta-status{font-style:normal;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;background:#fff4d6;color:#8a5a00;text-transform:capitalize}.magies-ta-status.is-approved,.magies-ta-status.is-published{background:#e2f6ea;color:#1d7a3e}.magies-ta-status.is-rejected{background:#fde9e7;color:#b31f19}
+/* Summary card */
+.magies-ta-summary{display:grid;gap:4px}.magies-ta-sum-top{display:flex;align-items:center;gap:10px}.magies-ta-sum-top strong{font-size:26px;font-weight:800;color:var(--sz-ink)}.magies-ta-sum-top span{background:#fde9e7;color:var(--sz-red);font-weight:800;font-size:12px;border-radius:999px;padding:2px 8px}
+.magies-ta-summary>p{font-size:13px;color:#6b8285}.magies-ta-summary dl{display:grid;gap:8px;margin:12px 0;padding-top:12px;border-top:1px solid var(--sz-line)}.magies-ta-summary dl div{display:flex;justify-content:space-between;font-size:14px}.magies-ta-summary dt{color:#6b8285}.magies-ta-summary dd{font-weight:700}.magies-ta-summary dd.is-ok{color:#1d7a3e}.magies-ta-summary dd.is-low{color:var(--sz-red)}
+.magies-ta-summary a{font-weight:700;color:var(--sz-teal)}
+.dark .magies-ta-banner{background:linear-gradient(110deg,#123238,#0f2226 60%,#3a1a1a)}.dark .magies-rte-toolbar,.dark .magies-rte-output pre{background:#12292e}.dark .magies-ta-radio.is-on{background:#123238}
+@media(max-width:1100px){.magies-ta-grid{grid-template-columns:1fr}.magies-ta-side{position:static;order:-1}}
+@media(max-width:640px){.magies-ta-radios{grid-template-columns:1fr}.magies-ta-tr{grid-template-columns:1fr;gap:6px}.magies-ta-th{display:none}.magies-ta .magies-editor-panel{padding:16px}}
+.magies-ta-radio,.magies-ta-switch{position:relative}
+.magies-ta-radio input,.magies-ta-switch input{width:1px!important;height:1px!important;min-width:0!important;padding:0!important;left:0;top:0;pointer-events:none}
+/* General card: short fields two per row, long fields full width */
+.magies-ta-main>.magies-editor-panel:first-child .magies-editor-fields{grid-template-columns:1fr 1fr;column-gap:18px}
+.magies-ta-main>.magies-editor-panel:first-child .magies-editor-fields>*:first-child,
+.magies-ta-main>.magies-editor-panel:first-child .magies-editor-fields>*:has(textarea),
+.magies-ta-main>.magies-editor-panel:first-child .magies-editor-fields>*:has(.magies-rte){grid-column:1/-1}
+@media(max-width:640px){.magies-ta-main>.magies-editor-panel:first-child .magies-editor-fields{grid-template-columns:1fr}}

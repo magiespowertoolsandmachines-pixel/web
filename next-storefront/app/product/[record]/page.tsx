@@ -1,6 +1,6 @@
 import Link from 'next/link';import Image from 'next/image';import {notFound} from 'next/navigation';import type {Metadata} from 'next';
 import {PriceLine,ProductGrid} from '../../../components/ProductCard';import {StoreIcon} from '../../../components/StoreIcon';
-import {cleaningRecords} from '../../../lib/cleaning-catalogue.mjs';import {bodyBlocks} from '../../../lib/content.mjs';
+import {cleaningRecords} from '../../../lib/cleaning-catalogue.mjs';import {RichText,richBlocks} from '../../../components/RichText';
 import {loadProduct,loadProducts,productWhatsappLink,storeContact,storePromises} from '../../../lib/store.mjs';
 type Props={params:Promise<{record:string}>};
 export const revalidate=60;export const dynamicParams=true;
@@ -10,7 +10,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{const {
 function jsonLd(data:unknown){return {__html:JSON.stringify(data).replace(/</g,'\\u003c')}}
 export default async function Product({params}:Props){const {record}=await params;const [p,all]=await Promise.all([loadProduct(record),loadProducts()]);if(!p)notFound();
 const related=all.filter(x=>x.slug!==p.slug&&x.category?.slug===p.category?.slug).concat(all.filter(x=>x.slug!==p.slug&&x.category?.slug!==p.category?.slug)).slice(0,5);
-const blocks=bodyBlocks(p.description).filter((b,i)=>!(i===0&&b.kind==='text'&&b.text.trim()===p.shortDescription.trim()));const price=p.salePrice??p.price;
+const blocks=richBlocks(p.description).filter((b,i)=>!(i===0&&b.kind==='p'&&(b.text??'').trim()===p.shortDescription.trim()));const price=p.salePrice??p.price;
 const ld=[{'@context':'https://schema.org','@type':'Product',name:p.name,description:p.shortDescription||undefined,image:p.images.length?p.images:undefined,sku:undefined,brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,category:p.category?.name,offers:price>0?{'@type':'Offer',priceCurrency:'KES',price,availability:'https://schema.org/InStock',url:site+'/product/'+p.slug+'/',seller:{'@type':'Organization',name:'Magies Power Tools & Machines'}}:undefined},
  {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:site+'/'},{'@type':'ListItem',position:2,name:'Shop',item:site+'/shop/'},...(p.category?[{'@type':'ListItem',position:3,name:p.category.name,item:site+'/product-category/'+p.category.slug+'/'}]:[]),{'@type':'ListItem',position:p.category?4:3,name:p.name}]},
  ...(p.faqs.length?[{'@context':'https://schema.org','@type':'FAQPage',mainEntity:p.faqs.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))}]:[])];
@@ -35,7 +35,7 @@ return <div className="page-block">
     </div>
   </article>
   <section className="pdp-details">
-    {blocks.length?blocks.map((b,i)=>b.kind==='heading'?(b.level===3?<h3 key={i} id={b.id}>{b.text}</h3>:<h2 key={i} id={b.id}>{b.text}</h2>):<p key={i}>{b.text}</p>):(p.description&&<p className="whitespace-pre-line">{p.description}</p>)}
+    {blocks.length?<RichText blocks={blocks}/>:(p.description&&<p className="whitespace-pre-line">{p.description}</p>)}
     {p.specs.length>0&&<><h2>{p.name.split(' – ')[0]} specifications table</h2><table className="pdp-specs"><tbody>{p.specs.map(([k,v])=><tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table></>}
     {p.applications.length>0&&<><h2>Uses of the {p.name.split(' – ')[0]}</h2><ul className="pdp-uses">{p.applications.map(a=><li key={a}>{a}</li>)}</ul></>}
     {p.warranty&&<><h2>Warranty</h2><p>{p.warranty}</p></>}
