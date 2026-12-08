@@ -606,3 +606,17 @@
 .magies-sz .magies-sz-panel .bg-secondary:hover {background:var(--secondary-emphasis);}
 .magies-staff-auth .magies-staff-auth-card {border-top:4px solid var(--primary);}
 .magies-staff-auth .magies-staff-auth-label svg {color:var(--secondary);}
+/* Light sidebar (Dec 2026): pale teal background, ink text; red hover and red active item stay. */
+.magies-sz .magies-sz-sidebar,.magies-sz .magies-sz-brand{background:#eef8f8;color:#12353a;border-right:1px solid #d4e9ea;scrollbar-color:#b9dcdd transparent}
+.magies-sz .magies-sz-brand{border-bottom:1px solid #d4e9ea}
+.magies-sz .magies-sz-sidebar .magies-sz-group-label{color:#0098A0}
+.magies-sz .magies-sz-sidebar .magies-sz-item:not([aria-current=page]){color:#12353a}
+.magies-sz .magies-sz-sidebar .magies-sz-item:not([aria-current=page]) svg{color:#006b70}
+.magies-sz .magies-sz-sidebar .magies-sz-subitem:not([aria-current=page]){color:#3c5a5e}
+.magies-sz .magies-sz-sidebar .magies-sz-sub{border-left-color:#c7e2e3}
+.magies-sz .magies-sz-sidebar .magies-sz-subitem::before{border-color:#9ccbcd}
+.magies-sz .magies-sz-sidebar .magies-sz-item:is(:hover,:focus-visible) svg,.magies-sz .magies-sz-sidebar .magies-sz-item[aria-current=page] svg{color:#fff}
+.magies-sz .magies-sz-sidebar .magies-sz-mark{color:#006b70}
+.dark .magies-sz .magies-sz-sidebar,.dark .magies-sz .magies-sz-brand{background:#16303a;color:#e4f2f2;border-color:#24444b}
+.dark .magies-sz .magies-sz-sidebar .magies-sz-item:not([aria-current=page]),.dark .magies-sz .magies-sz-sidebar .magies-sz-subitem:not([aria-current=page]){color:#d8eeee}
+.dark .magies-sz .magies-sz-sidebar .magies-sz-item:not([aria-current=page]) svg{color:#9fe3e6}
