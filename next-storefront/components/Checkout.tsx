@@ -15,6 +15,20 @@ const phoneOk=(v:string)=>/^(?:254|0)?[17]\d{8}$/.test(v.replace(/[^0-9]/g,''));
 
 export function ClearCart(){useEffect(()=>{clearCart()},[]);return null}
 
+/** Shown after "Checkout via WhatsApp": the order is saved; the chat opens with the order written out. */
+export function WhatsappSent(){
+  const [o,setO]=useState<{reference:string;url:string}|null>(null);
+  useEffect(()=>{try{const v=JSON.parse(sessionStorage.getItem('magies-wa-order')||'null');if(v?.reference&&String(v.url).startsWith('https://wa.me/'))setO(v)}catch{}clearCart()},[]);
+  return <main className="co-done"><div className="co-done-card">
+    <span className="co-done-icon is-ok"><StoreIcon name="chat" size={34}/></span>
+    <h1>Your order is saved. Finish it on WhatsApp</h1>
+    {o?<p className="co-done-ref">Order <strong>{o.reference}</strong></p>:null}
+    <p>WhatsApp opened with your order already written. Just press <strong>Send</strong>. If it did not open, use the button below.</p>
+    <ol className="co-next"><li><strong>Send the message</strong> so we have your order in the chat.</li><li><strong>We confirm</strong> stock, the delivery cost and how to pay (M-Pesa, card or cash on pickup).</li><li><strong>We dispatch</strong>: Nairobi usually the same or next day, upcountry in 1-3 working days.</li></ol>
+    <div className="co-done-actions">{o&&<a className="co-btn-wa" href={o.url} target="_blank" rel="noopener noreferrer"><StoreIcon name="chat" size={20}/>Open WhatsApp with my order</a>}<Link className="co-btn-ghost" href="/shop/">Continue shopping</Link></div>
+  </div></main>;
+}
+
 export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<string,string>;ready:boolean}){
   const items=useCart();
   const [d,setD]=useState<Details>(blank);const [loaded,setLoaded]=useState(false);
@@ -34,6 +48,18 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
   const errors={name:d.name.trim().length<2?'Enter your full name':'',phone:!phoneOk(d.phone)?'Enter a Kenyan number, for example 0712 345 678':'',area:d.delivery_method==='delivery'&&d.area.trim().length<2?'Enter your town or area':'',email:d.email&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.email)?'Check your email address':''};
   const valid=!Object.values(errors).some(Boolean);
   const waText='Hello Magies, I would like to order:\n'+items.map((x,i)=>`${i+1}. ${x.name} x ${x.qty}${x.price>0?': '+ksh(x.price*x.qty):''}`).join('\n')+chosen.map(o=>`\n+ ${o.name}: ${ksh(o.price)}`).join('')+(total?`\nTotal: ${ksh(total)}`:'')+(d.name?`\nName: ${d.name}`:'')+(d.delivery_method==='pickup'?'\nI will pick up at River Road.':d.area?`\nDeliver to: ${d.area}${d.address?', '+d.address:''}`:'');
+
+  // Checkout via WhatsApp: save the order, then open the chat with it written out.
+  async function viaWhatsapp(){setTouched(true);setError('');
+    if(!valid){const first=document.querySelector('.co-field.has-error input') as HTMLInputElement|null;first?.focus();return}
+    if(!priced.length){window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(waText),'_blank','noopener');return}
+    const w=window.open('about:blank','_blank');setBusy(true);
+    try{const r=await fetch('/api/checkout/whatsapp/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:priced.map(x=>({slug:x.slug,qty:x.qty})),customer:d,upsells:chosen.map(o=>o.id)})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.url){w?.close();setError(j.error||'We could not save your order. Please try again.');setBusy(false);return}
+      try{sessionStorage.setItem('magies-wa-order',JSON.stringify({reference:j.reference,url:j.url}))}catch{}
+      if(w&&!w.closed){w.location.href=j.url;window.location.assign('/checkout/sent/')}else window.location.assign(j.url);
+    }catch{w?.close();setError('No connection. Check your internet and try again.');setBusy(false)}}
 
   async function pay(e:React.FormEvent){e.preventDefault();setTouched(true);setError('');
     if(!valid){const first=document.querySelector('.co-field.has-error input') as HTMLInputElement|null;first?.focus();return}
@@ -99,14 +125,15 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
           {unpriced.length>0&&<p className="co-note">Items marked "price on request" are not charged here. We confirm their price with you on WhatsApp.</p>}
           <dl className="co-totals"><div><dt>Subtotal</dt><dd>{ksh(subtotal+extras)}</dd></div>{saved>0&&<div className="co-save"><dt>You save today</dt><dd>{ksh(saved)}</dd></div>}<div><dt>{d.delivery_method==='pickup'?'Pickup at River Road':'Delivery'}</dt><dd>{d.delivery_method==='pickup'?'Free':'Confirmed by phone'}</dd></div><div className="co-total"><dt>Pay now</dt><dd>{ksh(total)}</dd></div></dl>
           {error&&<p className="co-error" role="alert">{error}</p>}
-          {ready?<button type="submit" className="co-btn-pay" disabled={busy}>{busy?'Opening secure payment...':<><StoreIcon name="secure" size={20}/>Pay {ksh(total)} securely</>}</button>
-            :<a className="co-btn-pay" href={'https://wa.me/'+WA+'?text='+encodeURIComponent(waText)} target="_blank" rel="noopener noreferrer"><StoreIcon name="chat" size={20}/>Send order on WhatsApp</a>}
-          <p className="co-paywith">M-Pesa · Visa · Mastercard, processed by Paystack. We never see your PIN or card number.</p>
+          {ready&&<button type="submit" className="co-btn-pay" disabled={busy}>{busy?'Please wait...':<><StoreIcon name="secure" size={20}/>Pay {ksh(total)} securely</>}</button>}
+          {ready&&<p className="co-paywith">M-Pesa · Visa · Mastercard, processed by Paystack. We never see your PIN or card number.</p>}
+          {ready&&<div className="co-or"><span>or</span></div>}
+          <button type="button" className="co-btn-wa co-wa-checkout" disabled={busy} onClick={()=>void viaWhatsapp()}><StoreIcon name="chat" size={20}/>{busy&&!ready?'Please wait...':'Checkout via WhatsApp'}</button>
+          <p className="co-paywith">{ready?'Prefer to chat first? We save your order and open WhatsApp with it written out. Pay when we confirm.':'We save your order and open WhatsApp with it written out. Pay by M-Pesa when we confirm.'}</p>
           <ul className="co-trust"><li><StoreIcon name="shield" size={18}/>Genuine products with brand warranty</li><li><StoreIcon name="returns" size={18}/>Wrong or faulty item? Report it within 7 days</li><li><StoreIcon name="pin" size={18}/>Real shop on River Road, Nairobi</li><li><StoreIcon name="call" size={18}/>Questions? Call <a href="tel:+254728901605">0728 901 605</a></li></ul>
-          {ready&&<a className="co-alt" href={'https://wa.me/'+WA+'?text='+encodeURIComponent(waText)} target="_blank" rel="noopener noreferrer">Prefer to order on WhatsApp?</a>}
         </div>
       </aside>
-      <div className="co-sticky" aria-hidden={busy}><span><small>Pay now</small><strong>{ksh(total)}</strong></span>{ready?<button type="submit" className="co-btn-pay" disabled={busy}>{busy?'Opening...':'Pay securely'}</button>:<a className="co-btn-pay" href={'https://wa.me/'+WA+'?text='+encodeURIComponent(waText)} target="_blank" rel="noopener noreferrer">Order on WhatsApp</a>}</div>
+      <div className="co-sticky" aria-hidden={busy}><span><small>Pay now</small><strong>{ksh(total)}</strong></span>{ready?<><button type="submit" className="co-btn-pay" disabled={busy}>{busy?'Please wait...':'Pay securely'}</button><button type="button" className="co-sticky-wa" disabled={busy} onClick={()=>void viaWhatsapp()} aria-label="Checkout via WhatsApp"><StoreIcon name="chat" size={24}/></button></>:<button type="button" className="co-btn-wa co-wa-checkout" disabled={busy} onClick={()=>void viaWhatsapp()}><StoreIcon name="chat" size={20}/>Checkout via WhatsApp</button>}</div>
     </form>
   </main>;
 }

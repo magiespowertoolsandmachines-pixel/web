@@ -91,4 +91,4 @@ Hosting environment variables (never commit them):
 - `PAYSTACK_SECRET_KEY`: from Paystack, Settings, API Keys & Webhooks (sk_live_... for real payments, sk_test_... for testing).
 - `SUPABASE_SERVICE_ROLE_KEY`: from Supabase, Project Settings, API keys (secret key). Used only to mark orders paid.
 In Paystack, set the Webhook URL to https://www.magiespowertoolsandmachines.co.ke/api/paystack/webhook/ and the Callback URL to https://www.magiespowertoolsandmachines.co.ke/checkout/complete/.
-Without PAYSTACK_SECRET_KEY the checkout falls back to "Send order on WhatsApp". Upsells are managed in the admin under Sales, Checkout upsells.
+Checkout via WhatsApp is always available next to the Pay button: the order is saved (source "whatsapp-checkout", not paid) and WhatsApp opens on +254 728 901605 with the order reference, items, total and delivery details written out; the shopper lands on /checkout/sent/. Without PAYSTACK_SECRET_KEY only the WhatsApp option shows. Orders from both appear in the admin under Sales, Orders, with their items. Upsells are managed under Sales, Checkout upsells.

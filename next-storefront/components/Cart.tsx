@@ -28,7 +28,7 @@ export function CartButton(){const items=useCart();const [open,setOpen]=useState
   const total=items.reduce((n,x)=>n+x.price*x.qty,0);const priced=items.every(x=>x.price>0);
   const message='Hello Magies, I would like to order:\n'+items.map((x,i)=>`${i+1}. ${x.name} × ${x.qty}${x.price>0?': '+ksh(x.price*x.qty):''}`).join('\n')+(priced&&items.length?`\nTotal: ${ksh(total)}`:'')+'\nPlease confirm availability and delivery.';
   return <>
-    <button type="button" className="hdr-widget" onClick={()=>setOpen(true)} aria-label={'Open cart, '+count+' items'}><span className="hdr-circle"><StoreIcon name="cart" size={24}/>{count>0&&<em>{count}</em>}</span><span className="hdr-text"><small>Cart</small><strong>{count}- Items</strong></span></button>
+    <button type="button" className="hdr-widget" onClick={()=>setOpen(true)} aria-label={'Open cart, '+count+' items'}><span className="hdr-circle"><StoreIcon name="cart" size={24}/>{count>0&&<em>{count}</em>}</span><span className="hdr-text"><small>Cart</small><strong>{count} {count===1?"Item":"Items"}</strong></span></button>
     {open&&<div className="cart-layer" role="dialog" aria-modal="true" aria-label="Shopping cart"><button type="button" className="cart-backdrop" aria-label="Close cart" onClick={()=>setOpen(false)}/>
       <aside className="cart-drawer"><header><h2>Your cart <span>({count})</span></h2><button type="button" onClick={()=>setOpen(false)} aria-label="Close cart"><StoreIcon name="close" size={22}/></button></header>
         {items.length===0?<div className="cart-empty"><StoreIcon name="cart" size={54}/><p>Your cart is empty.</p><Link href="/shop/" onClick={()=>setOpen(false)}>Start shopping</Link></div>:<>

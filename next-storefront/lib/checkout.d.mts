@@ -3,8 +3,11 @@ export type CheckoutOrder={reference:string;amount:number;email:string|null;phon
 export type Upsell={id:string;slug:string;trigger:'always'|'category'|'product';triggerSlug:string|null;pitch:string;discount:number};
 export function checkoutReady():boolean;
 export function siteOrigin():string;
-export function createOrder(input:{items:unknown;customer:unknown;upsells:unknown}):Promise<CheckoutOrder>;
+export function createOrder(input:{items:unknown;customer:unknown;upsells:unknown;channel?:"paystack"|"whatsapp"}):Promise<CheckoutOrder&{delivery_method?:string;area?:string;address?:string;notes?:string}>;
 export function startPayment(order:CheckoutOrder):Promise<{authorization_url:string;access_code:string;reference:string}>;
 export function verifyAndRecord(reference:string):Promise<{state:'invalid'|'failed'|'pending'|'paid';reference?:string;amount?:number;channel?:string;recorded?:boolean}>;
 export function validSignature(raw:string,signature:string|null):boolean;
 export function loadUpsells():Promise<Upsell[]>;
+export const WHATSAPP_NUMBER:string;
+export function whatsappOrderMessage(o:CheckoutOrder&{delivery_method?:string;area?:string;address?:string;notes?:string}):string;
+export function whatsappOrderUrl(o:CheckoutOrder&{delivery_method?:string;area?:string;address?:string;notes?:string}):string;

@@ -655,3 +655,4 @@ body:has(.magies-sz){overflow-x:clip}
 .ups-table tr.is-off{opacity:.55}
 .ups-warn{display:block;color:#b45309;font-weight:700;font-size:12px}
 .ups-del{color:#D82820;padding:6px;border-radius:8px}.ups-del:hover{background:#fff1f0}
+.magies-order-wa{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 16px;border-radius:12px;background:#1fa855;color:#fff!important;font-weight:800;width:max-content}

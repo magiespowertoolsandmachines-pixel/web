@@ -23,13 +23,25 @@ async function rpc(name,args,key){
   return json;
 }
 
-/** Create a pending order. items: [{slug,qty}], customer: {name,phone,email,delivery_method,area,address,notes}, upsells: [id]. */
-export async function createOrder({items,customer,upsells}){
+/** Create a pending order. items: [{slug,qty}], customer: {name,phone,email,delivery_method,area,address,notes}, upsells: [id],
+ * channel: 'paystack' (pay online) or 'whatsapp' (order saved, finished in a WhatsApp chat). */
+export async function createOrder({items,customer,upsells,channel='paystack'}){
   const clean=(Array.isArray(items)?items:[]).slice(0,30).map(x=>({slug:String(x?.slug||'').slice(0,120),qty:Math.max(1,Math.min(99,Math.floor(Number(x?.qty)||1)))})).filter(x=>/^[a-z0-9-]+$/.test(x.slug));
   const c=customer&&typeof customer==='object'?customer:{};
   const pick=(k,n)=>String(c[k]??'').slice(0,n);
-  return rpc('create_checkout_order',{p_items:clean,p_customer:{name:pick('name',80),phone:pick('phone',20),email:pick('email',120),delivery_method:pick('delivery_method',12),area:pick('area',120),address:pick('address',300),notes:pick('notes',500)},p_upsells:(Array.isArray(upsells)?upsells:[]).slice(0,6).map(String).filter(x=>/^[0-9a-f-]{36}$/.test(x))},projectPublishableKey);
+  return rpc('create_checkout_order',{p_items:clean,p_customer:{name:pick('name',80),phone:pick('phone',20),email:pick('email',120),delivery_method:pick('delivery_method',12),area:pick('area',120),address:pick('address',300),notes:pick('notes',500)},p_upsells:(Array.isArray(upsells)?upsells:[]).slice(0,6).map(String).filter(x=>/^[0-9a-f-]{36}$/.test(x)),p_channel:channel==='whatsapp'?'whatsapp':'paystack'},projectPublishableKey);
 }
+
+export const WHATSAPP_NUMBER='254728901605';
+/** The WhatsApp message for an order saved with channel 'whatsapp': reference, items, total and delivery details. */
+export function whatsappOrderMessage(o){
+  const ksh=n=>'KSh '+Math.round(Number(n)).toLocaleString('en-KE');
+  const lines=(o.lines||[]).map((l,i)=>`${i+1}. ${l.name} x ${l.qty}: ${ksh(l.unit*l.qty)}${l.upsell?' (checkout offer)':''}`);
+  const where=o.delivery_method==='pickup'?'Pickup at your River Road shop':`Deliver to: ${o.area}${o.address?', '+o.address:''}`;
+  return ['Hello Magies, I would like to place this order.','',`Order: ${o.reference}`,...lines,`Total: ${ksh(o.amount)}`,'',`Name: ${o.name}`,`Phone: +${o.phone}`,where,o.notes?`Note: ${o.notes}`:'','','Please confirm availability and how to pay.'].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n').trim();
+}
+export function whatsappOrderUrl(o){return 'https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(whatsappOrderMessage(o))}
+
 
 async function paystack(path,init={}){
   const r=await fetch(PAYSTACK+path,{...init,headers:{Authorization:'Bearer '+secretKey(),'Content-Type':'application/json',...(init.headers||{})},cache:'no-store'});

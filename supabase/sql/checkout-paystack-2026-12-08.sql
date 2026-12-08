@@ -75,8 +75,10 @@ create or replace function public.ke_phone(p text) returns text language sql imm
   from (select regexp_replace(coalesce(p,''), '[^0-9]', '', 'g') d) x
 $$;
 
+-- (Updated the same day: p_channel adds "Checkout via WhatsApp" orders.)
 -- Create a website order. Called by the storefront server (anon key is enough): prices come from the products table.
-create or replace function public.create_checkout_order(p_items jsonb, p_customer jsonb, p_upsells jsonb default '[]'::jsonb)
+drop function if exists public.create_checkout_order(jsonb,jsonb,jsonb);
+create or replace function public.create_checkout_order(p_items jsonb, p_customer jsonb, p_upsells jsonb default '[]'::jsonb, p_channel text default 'paystack')
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare
   v_name text := btrim(coalesce(p_customer->>'name',''));
@@ -93,6 +95,7 @@ begin
   if length(v_name) < 2 or length(v_name) > 80 then raise exception 'Please enter your full name'; end if;
   if v_phone is null then raise exception 'Please enter a valid Kenyan phone number'; end if;
   if v_email is not null and v_email !~ '^[^@\s]+@[^@\s]+\.[a-z]{2,}$' then raise exception 'Please check your email address'; end if;
+  if p_channel not in ('paystack','whatsapp') then raise exception 'Unknown checkout channel'; end if;
   if v_method not in ('delivery','pickup') then raise exception 'Choose delivery or pickup'; end if;
   if v_method = 'delivery' and length(v_area) < 2 then raise exception 'Please enter your town or area for delivery'; end if;
   if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 or jsonb_array_length(p_items) > 30 then raise exception 'Your cart is empty'; end if;
@@ -105,7 +108,7 @@ begin
   if v_customer is null then insert into customers(name,email,phone) values (v_name,v_email,v_phone) returning id into v_customer;
   else update customers set name = v_name, email = coalesce(v_email, email) where id = v_customer; end if;
   insert into orders(customer_id, reference, status, total, customer_name, phone, email, delivery_method, delivery_area, delivery_address, notes, source)
-    values (v_customer, v_ref, 'pending', 0, v_name, v_phone, v_email, v_method, v_area, v_address, v_notes, 'website-checkout') returning id into v_order;
+    values (v_customer, v_ref, 'pending', 0, v_name, v_phone, v_email, v_method, v_area, v_address, v_notes, case when p_channel = 'whatsapp' then 'whatsapp-checkout' else 'website-checkout' end) returning id into v_order;
 
   for it in select * from jsonb_array_elements(p_items) loop
     q := least(greatest(coalesce((it->>'qty')::int,1),1),99);
@@ -124,7 +127,7 @@ begin
   for up in select * from jsonb_array_elements(coalesce(p_upsells,'[]'::jsonb)) loop
     select cu.id, cu.discount_percent, p.id pid, p.name, p.slug, p.price, p.sale_price into u
       from checkout_upsells cu join products p on p.id = cu.product_id
-      where cu.id = (up#>>'{}')::uuid and cu.active and p.published and not p.is_demo
+      where cu.id::text = (up#>>'{}') and cu.active and p.published and not p.is_demo
         and (cu.trigger_type = 'always' or (cu.trigger_type = 'category' and cu.trigger_category_id = any(cart_cats))
              or (cu.trigger_type = 'product' and cu.trigger_product_id = any(cart_ids)));
     if u.id is null or u.pid = any(cart_ids) then continue; end if;
@@ -139,11 +142,14 @@ begin
   end loop;
 
   update orders set subtotal = v_sub, discount_total = v_disc, total = v_sub where id = v_order;
-  insert into payments(order_id, reference, method, status, amount, gateway) values (v_order, v_ref, 'paystack', 'pending', v_sub, 'paystack');
-  return jsonb_build_object('reference', v_ref, 'amount', v_sub, 'email', v_email, 'phone', v_phone, 'name', v_name, 'lines', v_lines);
+  if p_channel = 'paystack' then
+    insert into payments(order_id, reference, method, status, amount, gateway) values (v_order, v_ref, 'paystack', 'pending', v_sub, 'paystack');
+  end if;
+  return jsonb_build_object('reference', v_ref, 'amount', v_sub, 'email', v_email, 'phone', v_phone, 'name', v_name, 'lines', v_lines,
+    'delivery_method', v_method, 'area', v_area, 'address', v_address, 'notes', v_notes, 'channel', p_channel);
 end $$;
-revoke all on function public.create_checkout_order(jsonb,jsonb,jsonb) from public;
-grant execute on function public.create_checkout_order(jsonb,jsonb,jsonb) to anon, authenticated;
+revoke all on function public.create_checkout_order(jsonb,jsonb,jsonb,text) from public;
+grant execute on function public.create_checkout_order(jsonb,jsonb,jsonb,text) to anon, authenticated;
 
 -- Mark an order paid after the storefront server has verified the payment with Paystack. Service role only.
 create or replace function public.confirm_checkout_payment(p_reference text, p_amount numeric, p_channel text, p_paid_at timestamptz, p_gateway jsonb)
