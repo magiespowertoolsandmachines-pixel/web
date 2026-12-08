@@ -416,8 +416,8 @@
 @media(max-width:640px){.shop-card{border-radius:18px;padding:7px;border-width:2px}.shop-card-media{border-radius:13px;border-width:2px}.shop-card-body h3{font-size:15px}.shop-ribbon{font-size:10.5px;padding:5px 16px 5px 10px;top:8px;left:8px}.shop-card .shop-badge{width:40px;height:40px;font-size:11px}.shop-card .shop-btn{min-height:40px;font-size:13px}.shop-card .shop-cart-add,.shop-card .shop-wa{width:40px;height:40px;min-height:40px}}
 /* "Explore All Categories" button — opens on hover / focus (Sellzy style, Magies teal) */
 .cat-explore{position:relative;flex:none;align-self:center;padding:6px 0}
-.cat-explore-btn{display:flex;align-items:center;gap:10px;background:#006b70;color:#fff;font-weight:700;font-size:15.5px;padding:12px 20px;border-radius:10px;box-shadow:0 4px 12px #0b1f2240;white-space:nowrap;transition:background .2s}
-.cat-explore:hover .cat-explore-btn,.cat-explore:focus-within .cat-explore-btn{background:#12353a}
+.cat-explore-btn{display:flex;align-items:center;gap:10px;background:#D82820;color:#fff;font-weight:700;font-size:15.5px;padding:12px 20px;border-radius:10px;box-shadow:0 4px 12px #0b1f2240;white-space:nowrap;transition:background .2s}
+.cat-explore:hover .cat-explore-btn,.cat-explore:focus-within .cat-explore-btn{background:#b31f19}
 .cat-explore-caret{transition:transform .25s}
 .cat-explore:hover .cat-explore-caret,.cat-explore:focus-within .cat-explore-caret{transform:rotate(180deg)}
 .cat-explore>.store-menu{display:block;top:calc(100% + 2px);border-radius:12px;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .25s,transform .25s,visibility .25s;max-height:70vh;overflow:auto}
