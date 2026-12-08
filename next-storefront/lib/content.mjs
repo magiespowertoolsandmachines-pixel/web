@@ -1,5 +1,5 @@
 const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const roots=new Set(['about','contact','faqs','editorial-guidelines','privacy-policy','terms-and-conditions','store-locations','delivery-payments','returns-refunds','returns-warranty','warranty-policy','blog','knowledge-centre','glossary','resources','calculators','electricity-consumption-calculator','manuals','manuals-datasheets']);
+const roots=new Set(['about','contact','editorial-guidelines','privacy-policy','terms-and-conditions','store-locations','delivery-payments','returns-refunds','returns-warranty','warranty-policy','blog','knowledge-centre','glossary','resources','calculators','electricity-consumption-calculator','manuals','manuals-datasheets']);
 const hubs={blog:['blog','article'], 'knowledge-centre':['article','blog','glossary'],glossary:['glossary'],resources:['resource'], 'store-locations':['location'],manuals:['resource'],'manuals-datasheets':['resource']};
 export function allowedSlug(slug){return typeof slug==='string'&&roots.has(slug)}
 export function allowedSegments(parts){return Array.isArray(parts)&&parts.every(p=>typeof p==='string'&&slugPattern.test(p))&&(parts.length===1?allowedSlug(parts[0]):parts.length===2&&Object.hasOwn(hubs,parts[0]))}

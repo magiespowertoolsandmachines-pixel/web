@@ -18,12 +18,7 @@ const entries={
     "description": "Our River Road, Nairobi business location.",
     "body": "Magies Power Tools & Machines is located on River Road in Nairobi, Kenya.\n## Opening hours\nThe business reports that it is open daily. Specific opening and closing times and the building or shop number have not yet been supplied.\n## Company records\nThis page identifies our business location. Additional verified locations will be added when available."
   },
-  "faqs": {
-    "title": "Frequently Asked Questions",
-    "group": "Customer resources",
-    "description": "Answers to common questions about Magies and its website.",
-    "body": "## Where is Magies based?\nRiver Road, Nairobi, Kenya.\n## When is the business open?\nThe business reports daily opening. Specific opening and closing times have not yet been confirmed.\n## How do I manage my website account?\nUse My Account to register, sign in, request an email code or magic link, and recover your password.\n## Are product details and stock guaranteed?\nNo. Stock, model specifications and warranty information must be confirmed in the relevant records.\n## How do I report an account or website issue?\nUse the Contact Us page for general support. Do not share passwords or verification codes.\n## Where can I read your policies?\nSee the privacy, delivery, returns, warranty and terms pages for the current information and any details awaiting confirmation."
-  },
+  
   "delivery-payments": {
     "title": "Delivery and Payment Policy",
     "group": "Customer resources",

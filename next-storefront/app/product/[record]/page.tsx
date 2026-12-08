@@ -13,7 +13,7 @@ const related=all.filter(x=>x.slug!==p.slug&&x.category?.slug===p.category?.slug
 const blocks=richBlocks(p.description).filter((b,i)=>!(i===0&&b.kind==='p'&&(b.text??'').trim()===p.shortDescription.trim()));const price=p.salePrice??p.price;
 const ld=[{'@context':'https://schema.org','@type':'Product',name:p.name,description:p.shortDescription||undefined,image:p.images.length?p.images:undefined,sku:undefined,brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,category:p.category?.name,offers:price>0?{'@type':'Offer',priceCurrency:'KES',price,availability:'https://schema.org/InStock',url:site+'/product/'+p.slug+'/',seller:{'@type':'Organization',name:'Magies Power Tools & Machines'}}:undefined},
  {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:site+'/'},{'@type':'ListItem',position:2,name:'Shop',item:site+'/shop/'},...(p.category?[{'@type':'ListItem',position:3,name:p.category.name,item:site+'/product-category/'+p.category.slug+'/'}]:[]),{'@type':'ListItem',position:p.category?4:3,name:p.name}]},
- ...(p.faqs.length?[{'@context':'https://schema.org','@type':'FAQPage',mainEntity:p.faqs.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))}]:[])];
+ ];
 return <div className="page-block">
   <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)}/>
   <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/shop/">Shop</Link> / {p.category&&<><Link href={'/product-category/'+p.category.slug+'/'}>{p.category.name}</Link> / </>}{p.name}</nav>
@@ -40,7 +40,7 @@ return <div className="page-block">
     {p.applications.length>0&&<><h2>Uses of the {p.name.split(' – ')[0]}</h2><ul className="pdp-uses">{p.applications.map(a=><li key={a}>{a}</li>)}</ul></>}
     {p.warranty&&<><h2>Warranty</h2><p>{p.warranty}</p></>}
     {p.delivery&&<><h2>Delivery and payment</h2><p>{p.delivery}</p></>}
-    {p.faqs.length>0&&<><h2>Frequently asked questions</h2><div className="pdp-faqs">{p.faqs.map(f=><details key={f.question}><summary><h3>{f.question}</h3></summary><p>{f.answer}</p></details>)}</div></>}
+    
   </section>
   {related.length>0&&<section className="home-block"><div className="home-head"><h2>You may also like</h2><Link href={p.category?'/product-category/'+p.category.slug+'/':'/shop/'}>More {p.category?.name||'products'} →</Link></div><ProductGrid products={related}/></section>}
 </div>}

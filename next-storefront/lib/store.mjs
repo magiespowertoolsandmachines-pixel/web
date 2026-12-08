@@ -52,12 +52,12 @@ export function toProduct(row){
     metaTitle:String(row.meta_title||''),metaDescription:String(row.meta_description||''),
     specs:row.specifications&&typeof row.specifications==='object'&&!Array.isArray(row.specifications)?Object.entries(row.specifications).filter(([k,v])=>typeof v==='string'&&k&&v).slice(0,30):[],
     applications:lines(row.applications).slice(0,12),
-    faqs:Array.isArray(row.faqs)?row.faqs.filter(f=>f&&typeof f.question==='string'&&typeof f.answer==='string'&&f.question.trim()&&f.answer.trim()).slice(0,20):[]};
+    faqs:[]};
 }
 // Used only if Supabase cannot be reached, so the storefront never renders empty.
 export function fallbackProducts(){return cleaningRecords.map(r=>({slug:r.slug,name:r.name,price:r.price,salePrice:null,percent:null,stock:0,image:null,images:[],imageAlt:r.name,shortDescription:r.capacity+' litre wet and dry vacuum cleaner',description:'',features:['Wet and dry cleaning',r.capacity+' litre tank','EDON brand'],brand:'EDON',category:{name:'Vacuum Cleaners',slug:'vacuum-cleaners'},featured:false,bestSeller:false,newArrival:false,createdAt:'',brandSlug:'edon',warranty:'',delivery:'',metaTitle:'',metaDescription:'',specs:[],applications:[],faqs:[]}))}
 const listColumns='slug,name,price,sale_price,stock,image_url,image_alt,gallery,short_description,features,featured,verified_best_seller,new_arrival,created_at,published,is_demo,category:categories(name,slug),brand:brands(name)';
-const productColumns=listColumns+',description,warranty_text,delivery_text,meta_title,meta_description,specifications,applications,faqs';
+const productColumns=listColumns+',description,warranty_text,delivery_text,meta_title,meta_description,specifications,applications';
 // Catalogue listings use light columns; a single product page loads its full record.
 export async function loadProducts(env=process.env,request=fetch){
   try{const rows=await read('products',{select:listColumns,published:'eq.true',is_demo:'eq.false',order:'created_at.desc',limit:'1000'},env,request);return rows.map(toProduct).filter(Boolean)}

@@ -1,5 +1,5 @@
 import Link from 'next/link';import {categoryTree,loadCategories,storeContact,whatsappLink} from '../lib/store.mjs';import {StoreIcon} from './StoreIcon';
-const care=[['Contact us','/contact/'],['Delivery & payment','/delivery-payments/'],['Returns & refunds','/returns-refunds/'],['Warranty policy','/warranty-policy/'],['FAQs','/faqs/'],['My account','/account/']];
+const care=[['Contact us','/contact/'],['Delivery & payment','/delivery-payments/'],['Returns & refunds','/returns-refunds/'],['Warranty policy','/warranty-policy/'],['My account','/account/']];
 const quick=[['Hot Deals','/hot-deals/'],["Today's Deals",'/todays-deals/'],['New Arrivals','/new-arrivals/'],['Shop by Brand','/brands/'],['About Magies','/about/'],['Knowledge centre','/knowledge-centre/']];
 const Chev=()=><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6"/></svg>;
 function Col({title,links}:{title:string;links:[string,string][]}){return <div className="sf-col"><h2>{title}</h2><ul>{links.map(([l,u])=><li key={u}><Link href={u}><Chev/>{l}</Link></li>)}</ul></div>}
