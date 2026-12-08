@@ -259,7 +259,14 @@
 .magies-ta-actions{display:flex;justify-content:flex-start;gap:10px;margin-top:22px;flex-direction:row}
 .magies-ta-cancel{color:var(--sz-red)!important;border-color:#f3c4c0!important;background:#fde9e7!important}
 /* Rich text editor */
-.magies-rte{border:1px solid var(--sz-line);border-radius:12px;background:var(--card);overflow:hidden}
+/* Keep formatting controls and their link/image inputs visible beneath the sticky admin header. */
+body:has(.magies-sz){overflow-x:clip}
+.magies-rte{border:1px solid var(--sz-line);border-radius:12px;background:var(--card);min-width:0;overflow:visible}
+.magies-rte-sticky{position:sticky;top:0;z-index:5;background:#f5fafa;border-radius:11px 11px 0 0;box-shadow:0 2px 5px #12353a12}
+.magies-sz .magies-rte-sticky{top:72px}
+.magies-rte-sticky .magies-rte-toolbar{border-radius:11px 11px 0 0}
+.dark .magies-rte-sticky,.dark .magies-rte-pop{background:#12292e}
+@media(max-width:640px){.magies-rte-pop input{min-width:0;flex-basis:140px}}
 .magies-rte-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:8px;border-bottom:1px solid var(--sz-line);background:#f5fafa}
 .magies-rte-toolbar button{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:#3d585b;transition:background .15s,color .15s}
 .magies-rte-toolbar button:hover:not(:disabled){background:#e3f4f4;color:var(--sz-teal-dark)}
@@ -269,7 +276,7 @@
 .magies-rte-pop{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--sz-line);background:#f5fafa}
 .magies-rte-pop input{flex:1;min-width:180px;border:1px solid var(--sz-line);border-radius:8px;padding:7px 10px;font-size:14px;background:var(--card)}
 .magies-rte-pop button{width:34px;border-radius:8px;display:grid;place-items:center;background:#e3f4f4;color:var(--sz-teal-dark)}
-.magies-rte-content{min-height:220px;max-height:560px;overflow-y:auto;padding:14px 16px;outline:none;line-height:1.65;font-size:15px}
+.magies-rte-content{min-height:220px;padding:14px 16px;outline:none;line-height:1.65;font-size:15px;overflow-wrap:anywhere;scroll-margin-top:160px}
 .magies-rte-content:focus-visible{box-shadow:inset 0 0 0 2px #0098a055}
 .magies-rte-content>*+*{margin-top:.6em}
 .magies-rte-content h1{font-size:1.6em;font-weight:800}.magies-rte-content h2{font-size:1.35em;font-weight:800}.magies-rte-content h3{font-size:1.15em;font-weight:700}
