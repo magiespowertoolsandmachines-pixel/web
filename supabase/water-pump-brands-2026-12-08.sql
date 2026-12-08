@@ -1,0 +1,8 @@
+-- Water pump brands from the logo preparation kit (2026-12-08). Logos were not included in the kit;
+-- upload them per brand in Admin → Brands → Brand logo. Brands get a public page only once a product uses them.
+-- Added: Dayliff, Grundfos, Pedrollo, DAB, Wilo, Davey, KSB, Rovatti Pompe, Flowserve, Franklin Electric, Ebara,
+-- Lowara, Speroni, SHIMGE, C.R.I., Varuna, Unitech, LEO, CNP, Tsurumi, Shiyuan, Honda, Koshin, Daishin, Tiger,
+-- RATO, Jialing, LORENTZ, Shakti, SunCulture, Futurepump — each with a description, SEO title
+-- ("<Brand> <Water/Solar/Petrol> Pumps in Kenya – Prices") and meta description.
+-- Already present (kept): Aico, Total, Ingco, DERA, K-Max, Premier, USK, Astramilano, Hisaki.
+-- Products were linked by brand name in the product title (Dayliff Submersible Well Pump DSD 3/7 → Dayliff).
