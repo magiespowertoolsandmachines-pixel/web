@@ -324,3 +324,5 @@
 .pdp-details .pdp-list{list-style:disc;padding-left:1.4em;display:grid;gap:6px;margin:10px 0}.pdp-details .pdp-ol{list-style:decimal}
 .pdp-details a{color:#0098A0;text-decoration:underline}.pdp-details code{background:#eef4f4;border-radius:5px;padding:1px 5px;font-size:.92em}
 .pdp-inline-img{max-width:100%;height:auto;border-radius:12px;margin:12px 0}
+.shop-card .shop-btn{transition:background-color .2s,border-color .2s,color .2s}
+.shop-card:hover .shop-btn,.shop-card:focus-within .shop-btn{background:#D82820;border-color:#D82820;color:#fff}
