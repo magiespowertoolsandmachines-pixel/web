@@ -17,7 +17,7 @@ function urlset(entries,images=false){return '<?xml version="1.0" encoding="UTF-
 /** Product URLs that should be indexed (exported for tests and the SEO audit). */
 export function indexableProducts(products){return products.filter(p=>!p.noindex&&(!p.canonicalUrl||p.canonicalUrl.replace(/^https?:\/\/(www\.)?/,'')===abs('/product/'+p.slug+'/').replace(/^https?:\/\/(www\.)?/,'')))}
 export function indexableCategories(categories,products){return categories.filter(c=>!c.noindex&&!HIDDEN_CATEGORIES.has(c.slug)&&productsInCategory(products,categories,c.slug).length>0)}
-export function indexableBrands(products,brands){const off=new Set(brands.filter(b=>b.noindex).map(b=>b.slug));return brandList(products).filter(b=>!off.has(b.slug))}
+export function indexableBrands(products,brands){const off=new Set(brands.filter(b=>b.noindex||!b.description).map(b=>b.slug));return brandList(products).filter(b=>!off.has(b.slug))}
 export function indexablePages(pages){return pages.filter(p=>!p.noindex&&routeFor(p)&&canonicalMetadata(p)===abs(routeFor(p)))}
 
 export async function sitemapIndex(){const parts=await Promise.all(SITEMAPS.map(async n=>{const xml=await sitemap(n)??'';const last=[...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m=>m[1]).sort().at(-1);return '<sitemap><loc>'+esc(SITE+'/sitemaps/'+n+'.xml')+'</loc>'+(last?'<lastmod>'+last+'</lastmod>':'')+'</sitemap>'}));return '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+parts.join('\n')+'\n</sitemapindex>\n'}

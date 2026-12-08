@@ -636,3 +636,5 @@ html,body{overflow-x:clip}
 .pdp-family a,.pdp-family span{padding:7px 14px;border-radius:999px;border:2px solid #d7e7e8;font-weight:700;font-size:14px}.pdp-family a:hover{border-color:#0098A0;color:#006b70}.pdp-family span[aria-current]{border-color:#0098A0;background:#0098A0;color:#fff}
 .pdp-more{margin-top:18px;font-size:14px;color:#475569}.pdp-more a{color:#006b70;font-weight:700;text-decoration:underline}
 @media(prefers-color-scheme:dark){.home-intro p,.pdp-more{color:#cbd5e1}.home-intro h1{color:#9fe3e6}}
+.brand-head{display:flex;align-items:center;gap:16px}.brand-head img{width:88px;height:88px;object-fit:contain;background:#fff;border:1px solid var(--stroke);border-radius:16px;padding:8px}
+.brand-tile-img.is-logo{display:grid;place-items:center;background:#fff}.brand-tile-img.is-logo img{max-width:80%;max-height:80%;object-fit:contain}

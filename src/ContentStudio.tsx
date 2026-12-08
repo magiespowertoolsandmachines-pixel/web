@@ -80,7 +80,7 @@ function Detail({mode,id,go}:{mode:Mode;id:string;go:Go}){const [p,setP]=useStat
     </article></div>}
 
 function Editor({mode,id,done}:{mode:Mode;id:string|null;done:(id:string|null)=>void}){
-  const [p,setP]=useState<Partial<Post>>({title:'',slug:'',body:'',summary:'',cover_image:'',published:true,noindex:mode==='blog',content_type:mode==='blog'?'blog':'page',parent_slug:mode==='blog'?'blog':null,topic_cluster:'',tags:[],author_name:'Magies Team',meta_title:'',meta_description:''});
+  const [p,setP]=useState<Partial<Post>>({title:'',slug:'',body:'',summary:'',cover_image:'',published:true,noindex:false,content_type:mode==='blog'?'blog':'page',parent_slug:mode==='blog'?'blog':null,topic_cluster:'',tags:[],author_name:'Magies Team',meta_title:'',meta_description:''});
   const [ready,setReady]=useState(!id),[error,setError]=useState(''),[busy,setBusy]=useState(false),[slugTouched,setSlugTouched]=useState(!!id),[cats,setCats]=useState<string[]>([]),[parents,setParents]=useState<{slug:string;title:string}[]>([]),[catPick,setCatPick]=useState(''),[tagIn,setTagIn]=useState(''),[file,setFile]=useState<File|null>(null),[preview,setPreview]=useState(''),[drag,setDrag]=useState(false),[pubDate,setPubDate]=useState(new Date().toISOString().slice(0,10));
   const fileRef=useRef<HTMLInputElement>(null);
   useEffect(()=>{if(!db)return;void db.from('pages').select('topic_cluster,slug,title,content_type').limit(1000).then(r=>{const d=(r.data??[]) as Post[];setCats(Array.from(new Set(d.map(x=>x.topic_cluster||'').filter(Boolean))).sort());setParents(d.filter(x=>['hub','page'].includes(x.content_type)).map(x=>({slug:x.slug,title:x.title})).sort((a,b)=>a.title.localeCompare(b.title)))});

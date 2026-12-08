@@ -56,3 +56,19 @@ The audit crawls the site and its sitemaps. It reports:
 - indexable pages missing from the sitemaps
 
 It exits non-zero when broken links or bad sitemap entries are found.
+
+## Admin: automatic but editable fields
+- **SEO title, meta description and image alt text:** the automatic value appears in grey as you type the product name and price. Leave the field blank to keep the automatic value, or type to override it. A character counter shows the length.
+- **URL slug:** filled in from the name for new records. Changing it later adds a 301 redirect from the old address automatically.
+- **Database defaults:** a trigger fills in a blank slug, internal product ID (SKU, `MAG-…`) and image alt text. SKUs are unique.
+- **Required before publishing a product:** name, category, description, price and a featured image. A product missing any of them can still be saved as a Draft.
+- **Categories and brands:** a description is required. The brand logo is optional (upload or paste a URL).
+- **Indexing:** new products, categories, brands, pages and blog posts are indexable by default. Tick "Exclude from search indexing" to hide one.
+
+## llms.txt
+`/llms.txt` is a plain-Markdown guide to the site for AI assistants. It lists:
+- the shop, deals and category pages
+- brands that have products
+- the policy pages and guides
+
+It is generated from live data every hour.
