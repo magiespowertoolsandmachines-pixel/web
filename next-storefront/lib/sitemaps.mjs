@@ -20,14 +20,14 @@ export function indexableCategories(categories,products){return categories.filte
 export function indexableBrands(products,brands){const off=new Set(brands.filter(b=>b.noindex||!b.description).map(b=>b.slug));return brandList(products).filter(b=>!off.has(b.slug))}
 export function indexablePages(pages){return pages.filter(p=>!p.noindex&&routeFor(p)&&canonicalMetadata(p)===abs(routeFor(p)))}
 
-export async function sitemapIndex(){const parts=await Promise.all(SITEMAPS.map(async n=>{const xml=await sitemap(n)??'';const last=[...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m=>m[1]).sort().at(-1);return '<sitemap><loc>'+esc(SITE+'/sitemaps/'+n+'.xml')+'</loc>'+(last?'<lastmod>'+last+'</lastmod>':'')+'</sitemap>'}));return '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+parts.join('\n')+'\n</sitemapindex>\n'}
+export async function sitemapIndex(){const parts=await Promise.all(SITEMAPS.map(async n=>{const xml=await sitemap(n)??'';if(!xml.includes('<url>'))return '';const last=[...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m=>m[1]).sort().at(-1);return '<sitemap><loc>'+esc(SITE+'/sitemaps/'+n+'.xml')+'</loc>'+(last?'<lastmod>'+last+'</lastmod>':'')+'</sitemap>'}));return '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+parts.filter(Boolean).join('\n')+'\n</sitemapindex>\n'}
 
 export async function sitemap(name){
   if(!INDEXABLE)return urlset([]);
   if(name==='products'){const ps=indexableProducts(await loadProducts());return urlset(ps.map(p=>({path:'/product/'+p.slug+'/',lastmod:latest(p.updatedAt,p.createdAt),images:p.images})),true)}
   if(name==='categories'){const [cs,ps]=await Promise.all([loadCategories(),loadProducts()]);return urlset(indexableCategories(cs,ps).map(c=>({path:'/product-category/'+c.slug+'/',lastmod:latest(c.updatedAt,...productsInCategory(ps,cs,c.slug).map(p=>p.updatedAt))})))}
   if(name==='brands'){const [ps,bs]=await Promise.all([loadProducts(),loadBrands()]);return urlset(indexableBrands(ps,bs).map(b=>({path:'/brands/'+b.slug+'/',lastmod:latest(bs.find(x=>x.slug===b.slug)?.updatedAt,...ps.filter(p=>p.brandSlug===b.slug).map(p=>p.updatedAt))})))}
-  if(name==='pages'||name==='blog'){const [pages,ps]=await Promise.all([loadAllPages(),name==='pages'?loadProducts():Promise.resolve([])]);const rows=indexablePages(pages).filter(p=>{const depth=routeFor(p).split('/').filter(Boolean).length;return name==='pages'?depth===1:depth===2});
+  if(name==='pages'||name==='blog'){const [pages,ps]=await Promise.all([loadAllPages(process.env,fetch,{strict:true}),name==='pages'?loadProducts():Promise.resolve([])]);const rows=indexablePages(pages).filter(p=>{const depth=routeFor(p).split('/').filter(Boolean).length;return name==='pages'?depth===1:depth===2});
     const newest=latest(...ps.map(p=>p.updatedAt));const dbPaths=new Set(pages.map(p=>routeFor(p)));const fallback=name==='pages'?companyPages().map(c=>'/'+c.slug+'/').filter(x=>x!=='/returns-warranty/'&&!dbPaths.has(x)&&!pages.some(p=>'/'+p.slug+'/'===x)):[];
     const statics=name==='pages'?[...STATIC_PAGES,...fallback].filter(s=>!rows.some(r=>routeFor(r)===s)).map(path=>({path,lastmod:newest})):[];
     return urlset([...statics,...rows.map(p=>({path:routeFor(p),lastmod:latest(p.modified_at,p.published_at)}))])}
