@@ -186,7 +186,7 @@
 .shop-pagination span[aria-disabled]{opacity:.35;border-color:var(--stroke)}
 .shop-pagination .gap{border:0;min-width:20px;padding:0}
 .page-sub{font-weight:600;opacity:.6;font-size:.7em}
-/* Hero: full-bleed split banner — photo bleeds off the right edge and fades into the teal copy side */
+/* Hero: full-bleed split banner: photo bleeds off the right edge and fades into the teal copy side */
 .hero-slide{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .hero-art{position:absolute;inset:0 0 0 auto;width:56%;margin:0;min-height:0;border:0;border-radius:0;background:#0b5157;overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%)}
@@ -203,7 +203,7 @@
   .hero-badge{right:14px;top:14px;width:68px;height:68px}
 }
 @media(prefers-reduced-motion:reduce){.hero-art .hero-art-photo{transition:none}.hero-slide:hover .hero-art-photo{transform:none}}
-/* Footer — Sellzy-style layout in Magies colours */
+/* Footer: Sellzy-style layout in Magies colours */
 .sf{--sf-bg:#0b5157;--sf-page:#f5f8f8;--sf-line:#ffffff24;--sf-head:#bff0ee;background:linear-gradient(var(--sf-page) 0 56px,var(--sf-bg) 56px);color:#d7ecec;margin-top:40px;position:relative}
 @media(prefers-color-scheme:dark){.sf{--sf-page:#101d20}}
 .sf-notch{position:relative;width:min(900px,calc(100% - 32px));margin:0 auto;background:var(--sf-page);color:#12353a;text-align:center;padding:6px 24px 30px;border-radius:0 0 140px 140px/0 0 100px 100px}
@@ -278,7 +278,7 @@
 @media(prefers-color-scheme:dark){.catx-subs a{background:#16303a;color:#e4f2f2;border-color:#24424b}.catx-group>header>span{background:#16303a;color:#9fe3e6}}
 @media(max-width:1100px){.catx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.catx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.catx-info{padding:10px 12px 12px}.catx-info h3{font-size:15px}.catx-subs{display:none}.catx-group>header{flex-direction:column;align-items:flex-start}.catx-jump{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.catx-jump a{flex:none}.catx-help{padding:20px}}
-/* Customer account — Sellzy-style */
+/* Customer account: Sellzy-style */
 .acct{width:min(1280px,calc(100% - 32px));margin:0 auto;padding:22px 0 10px}
 .acct-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;align-items:start;margin-top:16px}
 .acct-side{position:sticky;top:16px;display:grid;gap:4px;padding:12px;background:var(--surface);border:1px solid var(--stroke);border-radius:16px}
@@ -414,7 +414,7 @@
 .shop-card .shop-btn{border-radius:999px;min-height:46px;font-size:15px;padding:8px 18px}
 .shop-card .shop-cart-add,.shop-card .shop-wa{border-radius:50%;width:46px;min-height:46px;height:46px;flex:none}
 @media(max-width:640px){.shop-card{border-radius:18px;padding:7px;border-width:2px}.shop-card-media{border-radius:13px;border-width:2px}.shop-card-body h3{font-size:15px}.shop-ribbon{font-size:10.5px;padding:5px 16px 5px 10px;top:8px;left:8px}.shop-card .shop-badge{width:40px;height:40px;font-size:11px}.shop-card .shop-btn{min-height:40px;font-size:13px}.shop-card .shop-cart-add,.shop-card .shop-wa{width:40px;height:40px;min-height:40px}}
-/* "Explore All Categories" button — opens on hover / focus (Sellzy style, Magies teal) */
+/* "Explore All Categories" button: opens on hover / focus (Sellzy style, Magies teal) */
 .cat-explore{position:relative;flex:none;align-self:center;padding:6px 0}
 .cat-explore-btn{display:flex;align-items:center;gap:10px;background:#D82820;color:#fff;font-weight:700;font-size:15.5px;padding:12px 20px;border-radius:10px;box-shadow:0 4px 12px #0b1f2240;white-space:nowrap;transition:background .2s}
 .cat-explore:hover .cat-explore-btn,.cat-explore:focus-within .cat-explore-btn{background:#b31f19}

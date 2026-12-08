@@ -24,7 +24,7 @@ export function CartButton(){const items=useCart();const [open,setOpen]=useState
   useEffect(()=>{const o=()=>setOpen(true);window.addEventListener('magies-cart-open',o);return()=>window.removeEventListener('magies-cart-open',o)},[]);
   useEffect(()=>{if(!open)return;const k=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};document.addEventListener('keydown',k);document.body.style.overflow='hidden';return()=>{document.removeEventListener('keydown',k);document.body.style.overflow=''}},[open]);
   const total=items.reduce((n,x)=>n+x.price*x.qty,0);const priced=items.every(x=>x.price>0);
-  const message='Hello Magies, I would like to order:\n'+items.map((x,i)=>`${i+1}. ${x.name} × ${x.qty}${x.price>0?' – '+ksh(x.price*x.qty):''}`).join('\n')+(priced&&items.length?`\nTotal: ${ksh(total)}`:'')+'\nPlease confirm availability and delivery.';
+  const message='Hello Magies, I would like to order:\n'+items.map((x,i)=>`${i+1}. ${x.name} × ${x.qty}${x.price>0?': '+ksh(x.price*x.qty):''}`).join('\n')+(priced&&items.length?`\nTotal: ${ksh(total)}`:'')+'\nPlease confirm availability and delivery.';
   return <>
     <button type="button" className="hdr-widget" onClick={()=>setOpen(true)} aria-label={'Open cart, '+count+' items'}><span className="hdr-circle"><StoreIcon name="cart" size={24}/>{count>0&&<em>{count}</em>}</span><span className="hdr-text"><small>Cart</small><strong>{count}- Items</strong></span></button>
     {open&&<div className="cart-layer" role="dialog" aria-modal="true" aria-label="Shopping cart"><button type="button" className="cart-backdrop" aria-label="Close cart" onClick={()=>setOpen(false)}/>

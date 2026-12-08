@@ -6,7 +6,7 @@ import {abs,breadcrumbLd,clip,ldJson,robotsFor} from '../../../lib/seo.mjs';impo
 type Props={params:Promise<{record:string}>};
 export const revalidate=60;export const dynamicParams=true;
 export function generateStaticParams(){return cleaningRecords.map(r=>({record:r.slug}))}
-const titleFor=(p:StoreProduct)=>p.metaTitle||`${p.name} – Price in Kenya`;
+const titleFor=(p:StoreProduct)=>p.metaTitle||`${p.name} Price in Kenya`;
 const descFor=(p:StoreProduct)=>clip(p.metaDescription||`Buy ${p.name} in Kenya${p.salePrice??p.price?` for KSh ${(p.salePrice??p.price).toLocaleString('en-KE')}`:''} at Magies, River Road Nairobi. ${p.shortDescription} Countrywide delivery and M-Pesa.`);
 const canonicalFor=(p:StoreProduct)=>{const own=abs('/product/'+p.slug+'/');try{const u=new URL(p.canonicalUrl);return u.protocol==='https:'&&/(^|\.)magiespowertoolsandmachines\.co\.ke$/.test(u.hostname)?abs(u.pathname):own}catch{return own}};
 export async function generateMetadata({params}:Props):Promise<Metadata>{const {record}=await params;const p=await loadProduct(record);if(!p)return {title:'Product not found',robots:{index:false,follow:true}};const t=titleFor(p);return {title:{absolute:/magies/i.test(t)||t.length>52?t:t+' | Magies'},description:descFor(p),alternates:{canonical:canonicalFor(p)},robots:robotsFor(p.noindex),openGraph:{type:'website',url:abs('/product/'+p.slug+'/'),title:titleFor(p),description:descFor(p),images:p.image?[{url:p.image,alt:p.imageAlt}]:undefined}}}
@@ -43,10 +43,10 @@ return <div className="page-block">
     </div>
   </article>
   <section className="pdp-details">
-    <h2>{p.name} – product description</h2>
+    <h2>{p.name} product description</h2>
     {blocks.length?<RichText blocks={blocks}/>:(p.description&&<p className="whitespace-pre-line">{p.description}</p>)}
-    {p.specs.length>0&&<><h2>{p.name.split(' – ')[0]} specifications table</h2><table className="pdp-specs"><tbody>{p.specs.map(([k,v])=><tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table></>}
-    {p.applications.length>0&&<><h2>Uses of the {p.name.split(' – ')[0]}</h2><ul className="pdp-uses">{p.applications.map(a=><li key={a}>{a}</li>)}</ul></>}
+    {p.specs.length>0&&<><h2>{p.name} specifications table</h2><table className="pdp-specs"><tbody>{p.specs.map(([k,v])=><tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table></>}
+    {p.applications.length>0&&<><h2>Uses of the {p.name}</h2><ul className="pdp-uses">{p.applications.map(a=><li key={a}>{a}</li>)}</ul></>}
     {p.warranty&&<><h2>Warranty</h2><p>{p.warranty}</p></>}
     {p.delivery&&<><h2>Delivery and payment</h2><p>{p.delivery}</p></>}
     <p className="pdp-more">More from Magies: {p.category&&<><Link href={'/product-category/'+p.category.slug+'/'}>all {p.category.name.toLowerCase()}</Link>{' · '}</>}{p.brand&&<><Link href={'/brands/'+p.brandSlug+'/'}>{p.brand} products</Link>{' · '}</>}<Link href="/delivery-payments/">delivery &amp; payment</Link>{' · '}<Link href="/warranty-policy/">warranty</Link></p>

@@ -224,7 +224,7 @@
 .magies-sz-subitem[aria-current=page]::before{background:#D82820;border-color:#D82820}
 .magies-sz-group-label{padding:6px 12px 6px}
 
-/* ===== Product Add/Edit — TailwindAdmin layout in Magies colours ===== */
+/* ===== Product Add/Edit: TailwindAdmin layout in Magies colours ===== */
 .magies-ta-banner{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;margin-bottom:20px;border-radius:14px;background:linear-gradient(110deg,#e3f4f4,#f3fafa 60%,#fde9e7);border:1px solid var(--sz-line)}
 .magies-ta-banner::after{content:"";position:absolute;right:70px;top:-30px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#0098a026,transparent 70%)}
 .magies-ta-banner h1{font-size:22px;font-weight:800;color:var(--sz-ink)}

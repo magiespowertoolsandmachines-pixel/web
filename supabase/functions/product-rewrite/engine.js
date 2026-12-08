@@ -311,6 +311,22 @@ function beforeYouBuy(type, specs, box, cordless) {
   return uniq(out).slice(0, 8);
 }
 
+
+// The site uses no em or en dashes: convert any that the record or the templates produce.
+export function noDash(t) {
+  if (typeof t !== 'string') return t;
+  return t.replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g, '$1-$2')
+    .replace(/\s+[\u2013\u2014]\s+Price in Kenya/g, ' Price in Kenya')
+    .replace(/\s+[\u2013\u2014]\s+we deliver/g, '. We deliver')
+    .replace(/\s+[\u2013\u2014]\s+buy cutting/g, '. Buy cutting')
+    .replace(/\s+[\u2013\u2014]\s+your total head/g, '. Your total head')
+    .replace(/\s+[\u2013\u2014]\s+needs a three-phase/g, ', which needs a three-phase')
+    .replace(/emptying\s+[\u2013\u2014]\s+/g, 'emptying: ')
+    .replace(/(^|\n)[ \t]*[\u2013\u2014][ \t]*/g, '$1- ')
+    .replace(/\s*[\u2013\u2014]\s*/g, ', ')
+    .replace(/,\s*,/g, ',');
+}
+
 export function rewriteProduct(p) {
   const brand = p.brand ? String(p.brand) : '';
   const out = { specs: {}, features: [], box: [], uses: [], lead: [], prose: [] };
@@ -381,5 +397,6 @@ export function rewriteProduct(p) {
   if (!model) missing.push('model number');
   if (Object.keys(specsOut).filter(k => !['Brand', 'Model'].includes(k)).length < 3) missing.push('technical specifications');
   if (!brand) missing.push('brand');
-  return { name, meta_title: title, meta_description: meta, short_description: clip(summary, 320), description, specifications: specsOut, image_alt: alt, model_number: model, missing, words: description.split(/\s+/).length, type: info.type };
+  const specsClean = Object.fromEntries(Object.entries(specsOut).map(([k, v]) => [noDash(k), noDash(v)]));
+  return { name: noDash(name), meta_title: noDash(title), meta_description: noDash(meta), short_description: noDash(clip(summary, 320)), description: noDash(description), specifications: specsClean, image_alt: noDash(alt), model_number: model, missing, words: description.split(/\s+/).length, type: info.type };
 }

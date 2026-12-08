@@ -42,6 +42,6 @@ export function RichTextEditor({name,value,label='Description',placeholder='Star
     </div>
     {pop&&<div className="magies-rte-pop"><input autoFocus aria-label={pop.kind==='link'?'Link address':'Image address (https)'} placeholder={pop.kind==='link'?'https://… or /product/…':'https://…/photo.jpg'} value={pop.value} onChange={e=>setPop({...pop,value:e.target.value})} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();applyPop()}if(e.key==='Escape')setPop(null)}}/>{pop.kind==='image'&&<input aria-label="Image description" placeholder="Describe the image" value={pop.alt} onChange={e=>setPop({...pop,alt:e.target.value})}/>}<button type="button" onClick={applyPop} aria-label="Apply"><Check size={16}/></button><button type="button" onClick={()=>setPop(null)} aria-label="Cancel"><X size={16}/></button></div>}
     <EditorContent editor={editor}/>
-    <div className="magies-rte-output"><button type="button" onClick={()=>setShowOutput(v=>!v)} aria-expanded={showOutput}>Output</button>{showOutput&&<pre>{md||'—'}</pre>}</div>
+    <div className="magies-rte-output"><button type="button" onClick={()=>setShowOutput(v=>!v)} aria-expanded={showOutput}>Output</button>{showOutput&&<pre>{md||'-'}</pre>}</div>
   </div>
 }

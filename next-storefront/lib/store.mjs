@@ -97,7 +97,7 @@ export function todaysDeals(products){return products.filter(p=>p.salePrice!=nul
 // Admin-picked new arrivals first, then the most recently added products.
 export function newArrivals(products,limit=60){return [...products].sort((a,b)=>(Number(b.newArrival)-Number(a.newArrival))||String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,limit)}
 export function brandList(products){const m=new Map();for(const p of products){if(!p.brand)continue;const k=p.brandSlug;const e=m.get(k)||{name:p.brand,slug:k,count:0,image:null};e.count++;if(!e.image&&p.image)e.image=p.image;m.set(k,e)}return [...m.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name))}
-// Brand records (descriptions, SEO fields) — brand pages themselves are driven by products.
+// Brand records (descriptions, SEO fields): brand pages themselves are driven by products.
 export function toBrand(row){return row&&typeof row.name==='string'&&slugPattern.test(String(row.slug??''))?{name:row.name,slug:String(row.slug),description:String(row.description||''),metaTitle:String(row.meta_title||''),metaDescription:String(row.meta_description||''),noindex:row.noindex===true,image:approvedImage(row.image_url)||null,updatedAt:String(row.updated_at||row.created_at||'')}:null}
 export async function loadBrands(env=process.env,request=fetch){try{const rows=await read('brands',{select:'name,slug,description,meta_title,meta_description,noindex,image_url,updated_at,created_at',order:'name.asc',limit:'300'},env,request);return rows.map(toBrand).filter(Boolean)}catch{return []}}
 // Enabled 301 redirects managed in the admin and created automatically when a slug changes.

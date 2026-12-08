@@ -3,7 +3,7 @@ import {HeroSlider,TabbedProducts} from '../components/HomeInteractive';import {
 import type {Metadata} from 'next';import {abs,ldJson,organizationLd,websiteLd,robotsFor} from '../lib/seo.mjs';
 import {brandList,categoryTree,homeTabs,loadCategories,loadProducts,productsInCategory,storeContact,storePromises,whatsappLink} from '../lib/store.mjs';
 export const revalidate=60;
-export const metadata:Metadata={title:{absolute:'Magies Power Tools & Machines | Power Tools & Machines in Kenya'},description:'Shop genuine power tools, welding machines, water pumps, generators, weighing scales and business machines at Magies, River Road Nairobi. Countrywide delivery and M-Pesa.',alternates:{canonical:'/'},robots:robotsFor(),openGraph:{type:'website',url:abs('/'),title:'Magies Power Tools & Machines – Power Tools & Machines in Kenya',description:'Genuine power tools, welders, pumps and machines from River Road, Nairobi. Countrywide delivery and M-Pesa.'}};
+export const metadata:Metadata={title:{absolute:'Magies Power Tools & Machines | Power Tools & Machines in Kenya'},description:'Shop genuine power tools, welding machines, water pumps, generators, weighing scales and business machines at Magies, River Road Nairobi. Countrywide delivery and M-Pesa.',alternates:{canonical:'/'},robots:robotsFor(),openGraph:{type:'website',url:abs('/'),title:'Magies Power Tools & Machines | Power Tools & Machines in Kenya',description:'Genuine power tools, welders, pumps and machines from River Road, Nairobi. Countrywide delivery and M-Pesa.'}};
 
 const jobs=[
   {title:'Construction',text:'Drills, breakers & saws',slug:'drills',icon:'hammer'},
@@ -35,7 +35,7 @@ export default async function Home(){
       </div>
     </section>
 
-    <section className="home-intro"><h1>Power tools &amp; machines in Kenya</h1><p><strong>Magies Power Tools &amp; Machines</strong> is a tools and equipment shop on River Road, Nairobi. We sell genuine drills, grinders, saws, welding machines, water pumps, generators, weighing scales and machines for salons, butcheries and farms — with prices in Kenya shillings, countrywide delivery and M-Pesa payment.</p></section>
+    <section className="home-intro"><h1>Power tools &amp; machines in Kenya</h1><p><strong>Magies Power Tools &amp; Machines</strong> is a tools and equipment shop on River Road, Nairobi. We sell genuine drills, grinders, saws, welding machines, water pumps, generators, weighing scales and machines for salons, butcheries and farms, with prices in Kenya shillings, countrywide delivery and M-Pesa payment.</p></section>
 
     <section className="trust-strip" aria-label="Why buy from Magies">{storePromises.map(p=><div key={p.title}><span><StoreIcon name={p.icon} size={26}/></span><div><strong>{p.title}</strong><small>{p.text}</small></div></div>)}</section>
 
@@ -55,7 +55,7 @@ export default async function Home(){
 
     <section className="home-block"><div className="home-head"><h2>Discover more</h2><Link href="/shop/">Shop all →</Link></div><ProductGrid products={products.slice(0,10)}/></section>
 
-    <section id="help" className="help-cta"><div><h2>Not sure which tool you need?</h2><p>Tell us about your project — construction, welding, cleaning, salon, butchery or farming — and we&apos;ll recommend the right machine and give you a price.</p></div><div className="help-actions"><a href={storeContact.phoneHref} className="help-call"><StoreIcon name="call" size={20}/>Call {storeContact.phone}</a><a href={whatsappLink('Hello Magies, I need help choosing a tool for my project.')} target="_blank" rel="noopener noreferrer" className="help-wa"><StoreIcon name="chat" size={20}/>Chat on WhatsApp</a></div></section>
+    <section id="help" className="help-cta"><div><h2>Not sure which tool you need?</h2><p>Tell us about your project: construction, welding, cleaning, salon, butchery or farming, and we&apos;ll recommend the right machine and give you a price.</p></div><div className="help-actions"><a href={storeContact.phoneHref} className="help-call"><StoreIcon name="call" size={20}/>Call {storeContact.phone}</a><a href={whatsappLink('Hello Magies, I need help choosing a tool for my project.')} target="_blank" rel="noopener noreferrer" className="help-wa"><StoreIcon name="chat" size={20}/>Chat on WhatsApp</a></div></section>
 
     {brands.length>0&&<section className="home-block"><div className="home-head"><h2>Shop by brand</h2><Link href="/brands/">All brands →</Link></div><nav className="chip-row home-brands" aria-label="Brands">{brands.slice(0,16).map(b=><Link key={b.slug} href={'/brands/'+b.slug+'/'}>{b.name}<small>{b.count}</small></Link>)}</nav></section>}
 
