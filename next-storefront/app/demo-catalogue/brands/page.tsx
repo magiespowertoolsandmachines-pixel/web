@@ -1,1 +1,0 @@
-import {SampleCollections} from '../../../components/SampleCollections';export const metadata={title:'Fictional brand collections',robots:{index:false,follow:false}};export default function Page(){return <SampleCollections type="brands"/>}

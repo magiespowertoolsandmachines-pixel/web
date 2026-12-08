@@ -1,1 +1,0 @@
-import type {Demo} from './public-preview.mjs';export function visualFixtures():Demo[];export function samplePrice(row:Demo):{original:number|null;percent:number|null};
