@@ -36,7 +36,7 @@
 ## Environment variables (optional)
 | Variable | Purpose |
 | --- | --- |
-| `GOOGLE_SITE_VERIFICATION` | Search Console HTML-tag verification code (or verify by DNS instead) |
+| `GOOGLE_SITE_VERIFICATION` | Overrides the Search Console HTML-tag code built into app/layout.tsx |
 | `BUSINESS_EMAIL` | Adds the business email to the Organization structured data |
 | `SITE_URL` | Override the canonical host (default `https://www.magiespowertoolsandmachines.co.ke`) |
 | `SEO_NOINDEX=1` | Make a staging copy fully noindex with an empty sitemap |
