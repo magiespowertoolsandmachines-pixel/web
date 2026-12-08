@@ -545,3 +545,6 @@
 .cs-select{padding-right:34px!important}
 .inv-pager select{padding-right:26px!important}
 .cs-slug{width:100%}.cs-slug span{max-width:60%}
+.bulk-bar .bulk-select{appearance:auto;border:0;border-radius:999px;padding:7px 12px;background:#ffffff1f;color:#fff;font-weight:700;font-size:13px;height:auto;cursor:pointer}
+.bulk-bar .bulk-select option{color:#12353a;background:#fff}
+.bulk-bar .bulk-select{background-color:#ffffff1f!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:7px 30px 7px 14px!important;min-height:0!important;height:auto!important;width:auto!important}

@@ -47,7 +47,7 @@ export function toProduct(row){
     stock:Number(row.stock)||0,image:images[0]||null,images,imageAlt:String(row.image_alt||row.name),
     shortDescription:String(row.short_description||''),description:String(row.description||''),
     features:lines(row.features).slice(0,6),brand:row.brand?.name?String(row.brand.name):'',brandSlug:row.brand?.name?brandSlug(String(row.brand.name)):'',category,
-    featured:row.featured===true,bestSeller:row.verified_best_seller===true,createdAt:String(row.created_at||''),
+    featured:row.featured===true,bestSeller:row.verified_best_seller===true,newArrival:row.new_arrival===true,createdAt:String(row.created_at||''),
     warranty:String(row.warranty_text||''),delivery:String(row.delivery_text||''),
     metaTitle:String(row.meta_title||''),metaDescription:String(row.meta_description||''),
     specs:row.specifications&&typeof row.specifications==='object'&&!Array.isArray(row.specifications)?Object.entries(row.specifications).filter(([k,v])=>typeof v==='string'&&k&&v).slice(0,30):[],
@@ -55,8 +55,8 @@ export function toProduct(row){
     faqs:Array.isArray(row.faqs)?row.faqs.filter(f=>f&&typeof f.question==='string'&&typeof f.answer==='string'&&f.question.trim()&&f.answer.trim()).slice(0,20):[]};
 }
 // Used only if Supabase cannot be reached, so the storefront never renders empty.
-export function fallbackProducts(){return cleaningRecords.map(r=>({slug:r.slug,name:r.name,price:r.price,salePrice:null,percent:null,stock:0,image:null,images:[],imageAlt:r.name,shortDescription:r.capacity+' litre wet and dry vacuum cleaner',description:'',features:['Wet and dry cleaning',r.capacity+' litre tank','EDON brand'],brand:'EDON',category:{name:'Vacuum Cleaners',slug:'vacuum-cleaners'},featured:false,bestSeller:false,createdAt:'',brandSlug:'edon',warranty:'',delivery:'',metaTitle:'',metaDescription:'',specs:[],applications:[],faqs:[]}))}
-const listColumns='slug,name,price,sale_price,stock,image_url,image_alt,gallery,short_description,features,featured,verified_best_seller,created_at,published,is_demo,category:categories(name,slug),brand:brands(name)';
+export function fallbackProducts(){return cleaningRecords.map(r=>({slug:r.slug,name:r.name,price:r.price,salePrice:null,percent:null,stock:0,image:null,images:[],imageAlt:r.name,shortDescription:r.capacity+' litre wet and dry vacuum cleaner',description:'',features:['Wet and dry cleaning',r.capacity+' litre tank','EDON brand'],brand:'EDON',category:{name:'Vacuum Cleaners',slug:'vacuum-cleaners'},featured:false,bestSeller:false,newArrival:false,createdAt:'',brandSlug:'edon',warranty:'',delivery:'',metaTitle:'',metaDescription:'',specs:[],applications:[],faqs:[]}))}
+const listColumns='slug,name,price,sale_price,stock,image_url,image_alt,gallery,short_description,features,featured,verified_best_seller,new_arrival,created_at,published,is_demo,category:categories(name,slug),brand:brands(name)';
 const productColumns=listColumns+',description,warranty_text,delivery_text,meta_title,meta_description,specifications,applications,faqs';
 // Catalogue listings use light columns; a single product page loads its full record.
 export async function loadProducts(env=process.env,request=fetch){
@@ -87,11 +87,13 @@ export function productsInCategory(products,categories,slug){
 // Featured / best sellers fall back to the newest products until staff flag some.
 export function homeTabs(products){
   const featured=products.filter(p=>p.featured),best=products.filter(p=>p.bestSeller);
-  return [{label:'Featured',rows:featured.length?featured:products},{label:'Best sellers',rows:best.length?best:products},{label:'New arrivals',rows:products}];
+  const fresh=products.filter(p=>p.newArrival);
+  return [{label:'Featured',rows:featured.length?featured:products},{label:'Best sellers',rows:best.length?best:products},{label:'New arrivals',rows:fresh.length?fresh:newArrivals(products,12)}];
 }
 
 // Merchandising lists for the main menu.
 export function hotDeals(products){return products.filter(p=>p.percent&&p.percent>=20).sort((a,b)=>b.percent-a.percent)}
 export function todaysDeals(products){return products.filter(p=>p.salePrice!=null).sort((a,b)=>(b.price-(b.salePrice??b.price))-(a.price-(a.salePrice??a.price)))}
-export function newArrivals(products,limit=60){return [...products].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,limit)}
+// Admin-picked new arrivals first, then the most recently added products.
+export function newArrivals(products,limit=60){return [...products].sort((a,b)=>(Number(b.newArrival)-Number(a.newArrival))||String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,limit)}
 export function brandList(products){const m=new Map();for(const p of products){if(!p.brand)continue;const k=p.brandSlug;const e=m.get(k)||{name:p.brand,slug:k,count:0,image:null};e.count++;if(!e.image&&p.image)e.image=p.image;m.set(k,e)}return [...m.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name))}
