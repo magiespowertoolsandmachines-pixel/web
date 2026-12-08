@@ -47,7 +47,7 @@ export function toProduct(row){
     stock:Number(row.stock)||0,image:images[0]||null,images,imageAlt:String(row.image_alt||row.name),
     shortDescription:String(row.short_description||''),description:String(row.description||''),
     features:lines(row.features).slice(0,6),brand:row.brand?.name?String(row.brand.name):'',brandSlug:row.brand?.name?brandSlug(String(row.brand.name)):'',category,
-    featured:row.featured===true,bestSeller:row.verified_best_seller===true,newArrival:row.new_arrival===true,createdAt:String(row.created_at||''),
+    featured:row.featured===true,bestSeller:row.verified_best_seller===true,newArrival:row.new_arrival===true,promoLabel:typeof row.promo_label==='string'?row.promo_label.trim().slice(0,24):'',createdAt:String(row.created_at||''),
     warranty:String(row.warranty_text||''),delivery:String(row.delivery_text||''),
     metaTitle:String(row.meta_title||''),metaDescription:String(row.meta_description||''),
     specs:row.specifications&&typeof row.specifications==='object'&&!Array.isArray(row.specifications)?Object.entries(row.specifications).filter(([k,v])=>typeof v==='string'&&k&&v).slice(0,30):[],
@@ -55,8 +55,8 @@ export function toProduct(row){
     faqs:[]};
 }
 // Used only if Supabase cannot be reached, so the storefront never renders empty.
-export function fallbackProducts(){return cleaningRecords.map(r=>({slug:r.slug,name:r.name,price:r.price,salePrice:null,percent:null,stock:0,image:null,images:[],imageAlt:r.name,shortDescription:r.capacity+' litre wet and dry vacuum cleaner',description:'',features:['Wet and dry cleaning',r.capacity+' litre tank','EDON brand'],brand:'EDON',category:{name:'Vacuum Cleaners',slug:'vacuum-cleaners'},featured:false,bestSeller:false,newArrival:false,createdAt:'',brandSlug:'edon',warranty:'',delivery:'',metaTitle:'',metaDescription:'',specs:[],applications:[],faqs:[]}))}
-const listColumns='slug,name,price,sale_price,stock,image_url,image_alt,gallery,short_description,features,featured,verified_best_seller,new_arrival,created_at,published,is_demo,category:categories(name,slug),brand:brands(name)';
+export function fallbackProducts(){return cleaningRecords.map(r=>({slug:r.slug,name:r.name,price:r.price,salePrice:null,percent:null,stock:0,image:null,images:[],imageAlt:r.name,shortDescription:r.capacity+' litre wet and dry vacuum cleaner',description:'',features:['Wet and dry cleaning',r.capacity+' litre tank','EDON brand'],brand:'EDON',category:{name:'Vacuum Cleaners',slug:'vacuum-cleaners'},featured:false,bestSeller:false,newArrival:false,promoLabel:'',createdAt:'',brandSlug:'edon',warranty:'',delivery:'',metaTitle:'',metaDescription:'',specs:[],applications:[],faqs:[]}))}
+const listColumns='slug,name,price,sale_price,stock,image_url,image_alt,gallery,short_description,features,featured,verified_best_seller,new_arrival,promo_label,created_at,published,is_demo,category:categories(name,slug),brand:brands(name)';
 const productColumns=listColumns+',description,warranty_text,delivery_text,meta_title,meta_description,specifications,applications';
 // Catalogue listings use light columns; a single product page loads its full record.
 export async function loadProducts(env=process.env,request=fetch){

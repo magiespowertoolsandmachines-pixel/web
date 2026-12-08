@@ -23,7 +23,7 @@ return <div className="page-block">
       {p.images.length>1&&<div className="pdp-thumbs">{p.images.slice(1,6).map((src,i)=><a key={src} href={src} target="_blank" rel="noopener noreferrer" className="pdp-thumb"><Image src={src} alt={p.imageAlt+' photo '+(i+2)} fill sizes="120px" className="pdp-photo"/></a>)}</div>}
     </div>
     <div className="pdp-summary">
-      {p.brand&&<span className="shop-card-cat">{p.brand}</span>}
+      {(p.brand||p.promoLabel||p.bestSeller||p.newArrival)&&<div className="pdp-tags">{p.brand&&<span className="shop-card-cat">{p.brand}</span>}{p.bestSeller&&<span className="pdp-tag">Bestseller</span>}{p.newArrival&&<span className="pdp-tag">New</span>}{p.promoLabel&&<span className="pdp-tag is-promo"><StoreIcon name="weld" size={14}/>{p.promoLabel}</span>}</div>}
       <h1>{p.name}</h1>
       <PriceLine product={p} large/>
       <p className={p.stock>0?'shop-stock':'shop-stock shop-stock-ask'}><span/>{p.stock>0?'In stock':'Ask for availability'}</p>

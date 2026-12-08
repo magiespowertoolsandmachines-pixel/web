@@ -557,3 +557,4 @@
 .cat-pick-list button.is-current{font-weight:800}
 .cat-pick-none{padding:10px;color:#6b8285;font-weight:500}
 .cs-soft:disabled{opacity:.5;cursor:not-allowed}
+.magies-promo-preview{display:flex}.magies-promo-preview span{background:#FFC107;color:#12353a;font-size:12px;font-weight:800;padding:4px 10px;border-radius:6px;box-shadow:0 2px 6px #12353a26}

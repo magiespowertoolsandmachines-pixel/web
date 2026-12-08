@@ -604,3 +604,26 @@
 .store-mega .mm-groups li a{display:flex;padding:7px 8px;border-radius:10px}
 .store-mega .mm-brands li a{display:flex;padding:7px 0;border-radius:0}
 html,body{overflow-x:clip}
+/* Ribbons: all red. Staff sales label: yellow tag on the photo. */
+.shop-ribbon,.shop-ribbon.is-new,.shop-ribbon.is-feat{background:#D82820}
+.shop-promo{position:absolute;left:10px;bottom:10px;z-index:3;display:inline-flex;align-items:center;gap:5px;max-width:calc(100% - 20px);background:#FFC107;color:#12353a;font-size:12px;font-weight:800;letter-spacing:.02em;padding:5px 10px;border-radius:999px;box-shadow:0 4px 10px #12353a33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-promo svg{color:#D82820;flex:none}
+.pdp-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pdp-tag{display:inline-flex;align-items:center;gap:5px;background:#D82820;color:#fff;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:4px 10px;border-radius:6px}
+.pdp-tag.is-promo{background:#FFC107;color:#12353a;text-transform:none;letter-spacing:0;font-size:13px}.pdp-tag.is-promo svg{color:#D82820}
+@media(max-width:640px){.shop-promo{left:7px;bottom:7px;font-size:10.5px;padding:4px 8px}}
+.info-shell{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;align-items:start}
+.info-main .content-article{max-width:none}
+.info-side{position:sticky;top:16px;display:grid;gap:16px}
+.info-side nav{background:var(--surface);border:1px solid var(--stroke);border-radius:18px;padding:12px}
+.info-side nav>p{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#D82820;padding:6px 10px 8px}
+.info-side nav a{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;font-weight:600;font-size:14.5px}
+.info-side nav a svg{color:#0098A0}.info-side nav a:hover{background:#f0f8f8;color:#006b70}
+.info-side nav a[aria-current=page]{background:#0098A0;color:#fff}.info-side nav a[aria-current=page] svg{color:#fff}
+.info-help{background:linear-gradient(155deg,#0098A0,#006b70);color:#fff;border-radius:18px;padding:18px;display:grid;gap:8px}
+.info-help strong{font-size:18px}.info-help p{font-size:13.5px;opacity:.9}
+.info-help a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:999px;font-weight:800;font-size:14px}
+.info-wa{background:#FFC107;color:#12353a}.info-call{background:#ffffff1f;color:#fff}
+@media(prefers-color-scheme:dark){.info-side nav a:hover{background:#1d3a40}}
+@media(max-width:900px){.info-shell{grid-template-columns:1fr}.info-side{position:static;order:2}.info-side nav ul{display:grid;grid-template-columns:1fr 1fr;gap:2px}}
+@media(max-width:480px){.info-side nav ul{grid-template-columns:1fr}}
