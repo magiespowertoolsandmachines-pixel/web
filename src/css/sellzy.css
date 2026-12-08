@@ -585,9 +585,16 @@
   background:#fff;
   border-color:#fff;
 }
-.magies-sz .magies-sz-sidebar .magies-sz-item[aria-current=page]:hover,
-.magies-sz .magies-sz-sidebar .magies-sz-subitem[aria-current=page]:hover {
-  background:var(--secondary-emphasis)!important;
+/* Red hover for all admin navigation items, including collapsed and nested menus. */
+.magies-sz .magies-sz-sidebar .magies-sz-item:is(:hover,:focus-visible),
+.magies-sz .magies-sz-sidebar .magies-sz-subitem:is(:hover,:focus-visible),
+.magies-sz .magies-sz-sidebar .magies-sz-item:not([aria-current=page]):hover {
+  background:var(--secondary)!important;
+  color:#fff!important;
+}
+.magies-sz .magies-sz-sidebar .magies-sz-subitem:is(:hover,:focus-visible)::before {
+  background:#fff;
+  border-color:#fff;
 }
 .magies-sz .magies-sz-header {border-top:3px solid var(--primary);}
 .magies-sz .magies-sz-tabs button[aria-current=page] {
