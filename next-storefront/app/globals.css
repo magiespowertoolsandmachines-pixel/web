@@ -426,3 +426,23 @@
 @media(prefers-reduced-motion:reduce){.cat-explore>.store-menu,.cat-explore-caret{transition:none}}
 @media(max-width:1100px){.cat-explore-btn{font-size:14px;padding:10px 14px}.cat-explore-btn span{max-width:9ch;overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:640px){.cat-explore-btn span{display:none}}
+/* Product page: photo fills its box; Buy now + Add to cart row */
+.pdp-media{position:relative;overflow:hidden;border-radius:18px}
+.pdp-media .pdp-photo{object-fit:cover;object-position:center}
+.pdp-thumb .pdp-photo{object-fit:cover}
+.pdp-buyrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.pdp-buyrow .pdp-cart{margin-bottom:0}
+.pdp-buy{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:#D82820;color:#fff;font-weight:800;font-size:16px;transition:background .2s}
+.pdp-buy:hover{background:#b31f19}
+@media(max-width:420px){.pdp-buyrow{grid-template-columns:1fr}}
+/* Product card: titles clamp to two lines, main price in red */
+.shop-card-body h3{min-height:2.6em}
+.shop-card-body h3 a{-webkit-line-clamp:2}
+.shop-card .shop-price strong{color:#D82820;text-decoration-color:#D82820}
+/* Yellow restored where it was originally used */
+.hdr-circle{background:#FFC107;color:#12353a}.hdr-widget:hover .hdr-circle{background:#ffb000}
+.shop-cart-add{background:#FFC107;color:#12353a}.shop-cart-add:hover{background:#12353a;color:#fff}.shop-cart-add.is-done{background:#0098A0;color:#fff}
+.pdp-cart{background:#FFC107;color:#12353a}.pdp-cart:hover{background:#12353a;color:#fff}
+.hero-kicker,.reference-banner-button{background:#ffb000;color:#17272a}
+.hero-copy h1 em,.hero-copy h2 em{color:#ffd36b}
+.shop-stock-ask{color:#8a5a00}.shop-stock-ask span{background:#ffb000}

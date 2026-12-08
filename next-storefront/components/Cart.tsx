@@ -11,13 +11,15 @@ function write(items:CartItem[]){cache=items;try{localStorage.setItem(KEY,JSON.s
 function subscribe(cb:()=>void){const on=(e:StorageEvent)=>{if(e.key===KEY){cache=null;cb()}};window.addEventListener(EVT,cb);window.addEventListener('storage',on);return()=>{window.removeEventListener(EVT,cb);window.removeEventListener('storage',on)}}
 const empty:CartItem[]=[];
 export function useCart(){return useSyncExternalStore(subscribe,read,()=>empty)}
-export function addToCart(item:Omit<CartItem,'qty'>,qty=1){const items=[...read()];const i=items.findIndex(x=>x.slug===item.slug);if(i>=0)items[i]={...items[i],qty:Math.min(99,items[i].qty+qty)};else items.push({...item,qty});write(items);window.dispatchEvent(new CustomEvent('magies-cart-open'))}
+export function addToCart(item:Omit<CartItem,'qty'>,qty=1,open=false){const items=[...read()];const i=items.findIndex(x=>x.slug===item.slug);if(i>=0)items[i]={...items[i],qty:Math.min(99,items[i].qty+qty)};else items.push({...item,qty});write(items);if(open)window.dispatchEvent(new CustomEvent('magies-cart-open'))}
 function setQty(slug:string,qty:number){write(read().map(x=>x.slug===slug?{...x,qty:Math.max(1,Math.min(99,qty))}:x))}
 function remove(slug:string){write(read().filter(x=>x.slug!==slug))}
 const ksh=(n:number)=>'KSh '+Math.round(n).toLocaleString('en-KE');
 export function AddToCart({item,variant='icon'}:{item:Omit<CartItem,'qty'>;variant?:'icon'|'full'}){const [done,setDone]=useState(false);useEffect(()=>{if(!done)return;const t=setTimeout(()=>setDone(false),1600);return()=>clearTimeout(t)},[done]);
   const click=()=>{addToCart(item);setDone(true)};
   return variant==='full'?<button type="button" className="pdp-cart" onClick={click}><StoreIcon name="cart" size={21}/>{done?'Added to cart ✓':'Add to cart'}</button>:<button type="button" className={'shop-cart-add'+(done?' is-done':'')} onClick={click} aria-label={'Add '+item.name+' to cart'} title="Add to cart"><StoreIcon name={done?'arrow-right':'cart'} size={20}/></button>}
+// Buy now: add the item and open the cart straight away, ready to order.
+export function BuyNow({item}:{item:Omit<CartItem,'qty'>}){return <button type="button" className="pdp-buy" onClick={()=>{const already=read().some(x=>x.slug===item.slug);if(!already)addToCart(item,1,true);else window.dispatchEvent(new CustomEvent('magies-cart-open'))}}>Buy now</button>}
 export function CartButton(){const items=useCart();const [open,setOpen]=useState(false);const count=items.reduce((n,x)=>n+x.qty,0);
   useEffect(()=>{const o=()=>setOpen(true);window.addEventListener('magies-cart-open',o);return()=>window.removeEventListener('magies-cart-open',o)},[]);
   useEffect(()=>{if(!open)return;const k=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};document.addEventListener('keydown',k);document.body.style.overflow='hidden';return()=>{document.removeEventListener('keydown',k);document.body.style.overflow=''}},[open]);

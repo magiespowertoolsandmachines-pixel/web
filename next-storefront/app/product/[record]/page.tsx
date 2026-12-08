@@ -1,6 +1,6 @@
 import Link from 'next/link';import Image from 'next/image';import {notFound} from 'next/navigation';import type {Metadata} from 'next';
 import {PriceLine,ProductGrid} from '../../../components/ProductCard';import {StoreIcon} from '../../../components/StoreIcon';
-import {cleaningRecords} from '../../../lib/cleaning-catalogue.mjs';import {RichText,richBlocks} from '../../../components/RichText';import {AddToCart} from '../../../components/Cart';
+import {cleaningRecords} from '../../../lib/cleaning-catalogue.mjs';import {RichText,richBlocks} from '../../../components/RichText';import {AddToCart,BuyNow} from '../../../components/Cart';
 import {loadProduct,loadProducts,productWhatsappLink,storeContact,storePromises} from '../../../lib/store.mjs';
 type Props={params:Promise<{record:string}>};
 export const revalidate=60;export const dynamicParams=true;
@@ -19,8 +19,8 @@ return <div className="page-block">
   <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/shop/">Shop</Link> / {p.category&&<><Link href={'/product-category/'+p.category.slug+'/'}>{p.category.name}</Link> / </>}{p.name}</nav>
   <article className="pdp">
     <div className="grid gap-3 content-start">
-      <div className="pdp-media">{p.percent?<span className="shop-badge">−{p.percent}%</span>:null}{p.image?<><Image src={p.image} alt={p.imageAlt} fill priority sizes="(max-width: 800px) 92vw, 600px" className="object-contain p-4"/></>:<div className="shop-card-noimage"><StoreIcon name="box" size={64}/><span>Photo coming soon</span></div>}</div>
-      {p.images.length>1&&<div className="pdp-thumbs">{p.images.slice(1,6).map((src,i)=><a key={src} href={src} target="_blank" rel="noopener noreferrer" className="pdp-thumb"><Image src={src} alt={p.imageAlt+' photo '+(i+2)} fill sizes="120px" className="object-contain p-1"/></a>)}</div>}
+      <div className="pdp-media">{p.percent?<span className="shop-badge">−{p.percent}%</span>:null}{p.image?<><Image src={p.image} alt={p.imageAlt} fill priority sizes="(max-width: 800px) 92vw, 600px" className="pdp-photo"/></>:<div className="shop-card-noimage"><StoreIcon name="box" size={64}/><span>Photo coming soon</span></div>}</div>
+      {p.images.length>1&&<div className="pdp-thumbs">{p.images.slice(1,6).map((src,i)=><a key={src} href={src} target="_blank" rel="noopener noreferrer" className="pdp-thumb"><Image src={src} alt={p.imageAlt+' photo '+(i+2)} fill sizes="120px" className="pdp-photo"/></a>)}</div>}
     </div>
     <div className="pdp-summary">
       {p.brand&&<span className="shop-card-cat">{p.brand}</span>}
@@ -29,7 +29,7 @@ return <div className="page-block">
       <p className={p.stock>0?'shop-stock':'shop-stock shop-stock-ask'}><span/>{p.stock>0?'In stock':'Ask for availability'}</p>
       {p.shortDescription&&<p className="pdp-lead">{p.shortDescription}</p>}
       {p.specs.length>0&&<ul className="pdp-features">{p.specs.filter(([k])=>k!=='Price in Kenya').slice(0,5).map(([k,v])=><li key={k}><StoreIcon name="shield" size={16}/><span><strong>{k}:</strong> {v}</span></li>)}</ul>}
-      <AddToCart variant="full" item={{slug:p.slug,name:p.name,price:p.salePrice??p.price,image:p.image}}/><a href={productWhatsappLink(p)} target="_blank" rel="noopener noreferrer" className="pdp-wa"><StoreIcon name="chat" size={22}/>Order on WhatsApp</a>
+      <div className="pdp-buyrow"><BuyNow item={{slug:p.slug,name:p.name,price:p.salePrice??p.price,image:p.image}}/><AddToCart variant="full" item={{slug:p.slug,name:p.name,price:p.salePrice??p.price,image:p.image}}/></div><a href={productWhatsappLink(p)} target="_blank" rel="noopener noreferrer" className="pdp-wa"><StoreIcon name="chat" size={22}/>Order on WhatsApp</a>
       <a href={storeContact.phoneHref} className="pdp-call"><StoreIcon name="call" size={20}/>Call {storeContact.phone}</a>
       <div className="pdp-promises">{storePromises.slice(0,3).map(s=><div key={s.title}><StoreIcon name={s.icon} size={20}/><span><strong>{s.title}</strong><small>{s.text}</small></span></div>)}</div>
     </div>
