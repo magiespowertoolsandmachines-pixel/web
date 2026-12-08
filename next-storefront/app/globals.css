@@ -638,3 +638,13 @@ html,body{overflow-x:clip}
 @media(prefers-color-scheme:dark){.home-intro p,.pdp-more{color:#cbd5e1}.home-intro h1{color:#9fe3e6}}
 .brand-head{display:flex;align-items:center;gap:16px}.brand-head img{width:88px;height:88px;object-fit:contain;background:#fff;border:1px solid var(--stroke);border-radius:16px;padding:8px}
 .brand-tile-img.is-logo{display:grid;place-items:center;background:#fff}.brand-tile-img.is-logo img{max-width:80%;max-height:80%;object-fit:contain}
+
+/* Floating Call / WhatsApp bar on blog and guide pages */
+.cfloat{position:fixed;left:0;right:0;bottom:0;z-index:85;display:flex;align-items:center;gap:12px;padding:10px max(16px,calc((100vw - 1180px)/2)) calc(10px + env(safe-area-inset-bottom));background:#f1f5f5;border-top:1px solid var(--stroke,#dfe7e8);box-shadow:0 -8px 24px #12353a24}
+.cfloat a{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;font-weight:800;font-size:1rem;color:#fff;text-decoration:none;white-space:nowrap}
+.cfloat-call{background:#0098A0}.cfloat-call:hover{background:#006b70}
+.cfloat-wa{background:#1fa855}.cfloat-wa:hover{background:#178a45}
+.cfloat-x{flex:none;display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:6px;background:#12353a;color:#fff;cursor:pointer}
+.cfloat-space{height:76px}
+@media(max-width:640px){.cfloat{bottom:calc(68px + env(safe-area-inset-bottom));padding:8px 10px;gap:8px}.cfloat a{min-height:44px;font-size:.92rem}.cfloat-space{height:64px}}
+@media print{.cfloat,.cfloat-space{display:none!important}}

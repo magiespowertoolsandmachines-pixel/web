@@ -1,9 +1,9 @@
-import Link from 'next/link';import {ApprovedImage} from './ApprovedImage';import {type Page,routeFor} from '../lib/content.mjs';import {RichText,richBlocks} from './RichText';import {abs,breadcrumbLd,clip,ldJson} from '../lib/seo.mjs';
+import Link from 'next/link';import {ApprovedImage} from './ApprovedImage';import {type Page,routeFor} from '../lib/content.mjs';import {RichText,richBlocks} from './RichText';import {autoLink,type LinkTarget} from '../lib/autolink.mjs';import {abs,breadcrumbLd,clip,ldJson} from '../lib/seo.mjs';
 const HUBS:Record<string,string>={blog:'Blog','knowledge-centre':'Knowledge centre',glossary:'Glossary',resources:'Resources','store-locations':'Store locations',manuals:'Manuals','manuals-datasheets':'Manuals & data sheets'};
 const PAGE_TYPE:Record<string,string>={about:'AboutPage',contact:'ContactPage','store-locations':'ContactPage'};
 // Content pages and blog posts: Markdown from the admin rich-text editor (same renderer as product pages).
-export function ContentArticle({page}:{page:Page}){
-  const blocks=richBlocks(page.body),headings=blocks.filter(b=>b.kind==='h2'||b.kind==='h3');
+export function ContentArticle({page,links}:{page:Page;links?:LinkTarget[]}){
+  const path0=routeFor(page)??'/'+page.slug+'/';const blocks=links?.length?autoLink(richBlocks(page.body),links,{max:8,exclude:[path0],avoid:[page.title]}):richBlocks(page.body),headings=blocks.filter(b=>b.kind==='h2'||b.kind==='h3');
   const path=routeFor(page)??'/'+page.slug+'/';const parts=path.split('/').filter(Boolean);const hub=parts.length===2?parts[0]:null;
   const trail:[string,string?][]=[['Home','/'],...(hub?[[HUBS[hub]??hub,'/'+hub+'/'] as [string,string]]:[]),[page.title]];
   const isPost=Boolean(hub)&&['blog','article'].includes(String(page.content_type??''));

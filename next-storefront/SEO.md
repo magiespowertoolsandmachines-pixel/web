@@ -72,3 +72,15 @@ It exits non-zero when broken links or bad sitemap entries are found.
 - the policy pages and guides
 
 It is generated from live data every hour.
+
+## Automatic internal links (lib/autolink.mjs)
+Product descriptions (max 3) and blog / knowledge-centre articles (max 8) get in-text links to category pages, brand pages and the electricity calculator. Rules, following Google's link best practices:
+- The anchor is wording already in the sentence; nothing is inserted or keyword-stuffed.
+- Each target is linked once per page, at the first natural mention, and at most one automatic link per paragraph or list item, so links are spaced out with context.
+- About one link per 150 words, capped per page type; never in headings, existing links, the page's own name, or to the page itself.
+- Product pages never auto-link their own category or brand (the breadcrumb and "More from Magies" links already do).
+- Only indexable categories with products and brands with descriptions are targets; ambiguous words (for example the brand "Total", single words like "drill") are never linked.
+Plus the structural links: breadcrumbs, mega menu, category and brand grids, product families, "You may also like", and the "Shop the tools in this article" block on blog posts. Run `npm run seo:audit -- <url>` to check broken links and orphan pages.
+
+## Floating Call / WhatsApp bar (components/ContactFloat.tsx)
+Shown on blog posts and the blog, knowledge-centre and glossary hubs. Call dials +254 728 901605; WhatsApp opens a chat with the page title and URL already in the message. Visitors can close it for the session.
