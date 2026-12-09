@@ -68,6 +68,11 @@ export async function loadProduct(slug,env=process.env,request=fetch){
   try{const rows=await read('products',{select:productColumns,slug:'eq.'+slug,published:'eq.true',is_demo:'eq.false',limit:'1'},env,request);return rows.map(toProduct).filter(Boolean)[0]||null}
   catch{return fallbackProducts().find(p=>p.slug===slug)||null}
 }
+// Google Merchant feed: every published product with its full record and database id (a stable feed id under 50 characters).
+export async function loadFeedProducts(env=process.env,request=fetch){
+  const rows=await read('products',{select:productColumns+',id',published:'eq.true',is_demo:'eq.false',order:'created_at.desc',limit:'5000'},env,request);
+  return rows.map(r=>{const p=toProduct(r);return p&&typeof r.id==='string'?{...p,id:r.id}:null}).filter(Boolean);
+}
 export function toCategory(row){return row&&slugPattern.test(String(row.slug))&&typeof row.name==='string'?{id:String(row.id),name:row.name,slug:row.slug,parentId:row.parent_id?String(row.parent_id):null,description:String(row.description||''),nav:row.show_in_navigation!==false,noindex:row.noindex===true,metaTitle:String(row.meta_title||''),metaDescription:String(row.meta_description||''),updatedAt:String(row.updated_at||row.created_at||'')}:null}
 export async function loadCategories(env=process.env,request=fetch){
   try{const rows=await read('categories',{select:'id,name,slug,parent_id,description,show_in_navigation,noindex,meta_title,meta_description,updated_at,created_at',order:'name.asc',limit:'300'},env,request);return rows.map(toCategory).filter(Boolean)}

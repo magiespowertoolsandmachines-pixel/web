@@ -12,6 +12,7 @@ export function toProduct(row:Record<string,any>):StoreProduct|null;
 export function fallbackProducts():StoreProduct[];
 export function loadProducts(env?:Env,request?:typeof fetch):Promise<StoreProduct[]>;
 export function loadProduct(slug:string,env?:Env,request?:typeof fetch):Promise<StoreProduct|null>;
+export function loadFeedProducts(env?:Env,request?:typeof fetch):Promise<(StoreProduct&{id:string})[]>;
 export function toCategory(row:Record<string,any>):StoreCategory|null;
 export function loadCategories(env?:Env,request?:typeof fetch):Promise<StoreCategory[]>;
 export function categoryTree(categories:StoreCategory[]):CategoryNode[];

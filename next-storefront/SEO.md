@@ -92,3 +92,14 @@ Hosting environment variables (never commit them):
 - `SUPABASE_SERVICE_ROLE_KEY`: from Supabase, Project Settings, API keys (secret key). Used only to mark orders paid.
 In Paystack, set the Webhook URL to https://www.magiespowertoolsandmachines.co.ke/api/paystack/webhook/ and the Callback URL to https://www.magiespowertoolsandmachines.co.ke/checkout/complete/.
 Checkout via WhatsApp is always available next to the Pay button: the order is saved (source "whatsapp-checkout", not paid) and WhatsApp opens on +254 728 901605 with the order reference, items, total and delivery details written out; the shopper lands on /checkout/sent/. Without PAYSTACK_SECRET_KEY only the WhatsApp option shows. Orders from both appear in the admin under Sales, Orders, with their items. Upsells are managed under Sales, Checkout upsells.
+
+## Google Merchant Center feed
+
+- URL: `https://www.magiespowertoolsandmachines.co.ke/feeds/google-merchant.xml` (RSS 2.0, `g:` namespace).
+- Built live from Supabase on each request (`lib/merchant-feed.mjs`, route `app/feeds/google-merchant.xml/route.ts`), so new, repriced and unpublished products follow automatically on Google's scheduled fetch.
+- `g:id` is the product's database UUID, so it never changes when a product is renamed.
+- Products are left out when Google would reject them: price 0, no image, or noindex.
+- Descriptions are converted to plain text. Lines with phone numbers or WhatsApp ordering text are removed, because Google treats them as promotional.
+- Brand + model number gives `identifier_exists=yes`, otherwise `no`. Add GTIN barcodes in the admin to improve matching.
+- If Supabase is unreachable the route returns 503 (not an empty feed), so Google keeps the last good copy instead of delisting everything.
+- In Merchant Center: Products → Add product source → "Add products from a file" → "Enter a link to your file", paste the URL, and set a daily fetch. Shipping (Kenya) and returns are set in Merchant Center settings.
