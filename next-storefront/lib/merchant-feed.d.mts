@@ -1,5 +1,6 @@
 import type {StoreProduct,StoreCategory} from './store.mjs';
 type FeedProduct=StoreProduct&{id:string};
+export const SHIPPING:{country:string;service:string;price:number};
 export function esc(value:unknown):string;
 export function plainText(markdown:string):string;
 export function clip(text:string,max:number):string;

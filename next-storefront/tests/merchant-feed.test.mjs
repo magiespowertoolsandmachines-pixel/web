@@ -5,7 +5,7 @@ const cats=[{id:'1',name:'Power Tools',slug:'power-tools',parentId:null},{id:'2'
 test('feed has required Google fields',()=>{
   const {xml,count}=buildMerchantFeed([base],{site:'https://shop.test',title:'Shop',categories:cats});
   assert.equal(count,1);
-  for(const tag of ['<g:id>0b6c1f3e-1111-4222-8333-944455556666</g:id>','<g:link>https://shop.test/product/bosch-drill/</g:link>','<g:price>8500.00 KES</g:price>','<g:sale_price>7900.00 KES</g:sale_price>','<g:availability>in_stock</g:availability>','<g:condition>new</g:condition>','<g:brand>Bosch</g:brand>','<g:mpn>GSB13RE</g:mpn>','<g:identifier_exists>yes</g:identifier_exists>','<g:product_type>Power Tools &gt; Drills</g:product_type>','<g:additional_image_link>https://x/storage/b.jpg</g:additional_image_link>','Impact Drill &amp; Driver'])assert.ok(xml.includes(tag),tag);
+  for(const tag of ['<g:id>0b6c1f3e-1111-4222-8333-944455556666</g:id>','<g:link>https://shop.test/product/bosch-drill/</g:link>','<g:price>8500.00 KES</g:price>','<g:sale_price>7900.00 KES</g:sale_price>','<g:availability>in_stock</g:availability>','<g:condition>new</g:condition>','<g:brand>Bosch</g:brand>','<g:mpn>GSB13RE</g:mpn>','<g:identifier_exists>yes</g:identifier_exists>','<g:product_type>Power Tools &gt; Drills</g:product_type>','<g:additional_image_link>https://x/storage/b.jpg</g:additional_image_link>','Impact Drill &amp; Driver','<g:country>KE</g:country>','<g:price>1000.00 KES</g:price>'])assert.ok(xml.includes(tag),tag);
   assert.ok(xml.startsWith('<?xml')&&xml.includes('xmlns:g="http://base.google.com/ns/1.0"'));
 });
 test('no brand or mpn means identifier_exists no',()=>{

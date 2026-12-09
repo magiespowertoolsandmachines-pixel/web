@@ -1,4 +1,5 @@
 import Link from 'next/link';import {categoryTree,loadCategories,storeContact,whatsappLink} from '../lib/store.mjs';import {StoreIcon} from './StoreIcon';
+const payments=[['visa','Visa'],['mastercard','Mastercard'],['amex','American Express'],['mpesa','M-Pesa']];
 const care=[['Contact us','/contact/'],['Delivery & payment','/delivery-payments/'],['Returns & refunds','/returns-refunds/'],['Warranty policy','/warranty-policy/'],['My account','/account/']];
 const quick=[['Hot Deals','/hot-deals/'],["Today's Deals",'/todays-deals/'],['New Arrivals','/new-arrivals/'],['Shop by Brand','/brands/'],['About Magies','/about/'],['Blog','/blog/']];
 const Chev=()=><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6"/></svg>;
@@ -9,7 +10,7 @@ export async function StoreFooter(){const all=categoryTree(await loadCategories(
   <div className="store-wrap sf-grid">
     <div className="sf-brand"><Link href="/" className="sf-logo" aria-label="Magies Power Tools & Machines home"><img src="/brand/magies-logo-white.webp" alt="Magies Power Tools & Machines" width={220} height={82} loading="lazy" decoding="async"/></Link><p>Genuine power tools, water pumps, welding machines and equipment from River Road, Nairobi, delivered to every county in Kenya.</p>
       <div className="sf-social"><a href={whatsappLink()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><StoreIcon name="chat" size={18}/></a><a href={storeContact.phoneHref} aria-label="Call us"><StoreIcon name="call" size={18}/></a><Link href="/store-locations/" aria-label="Find our shop"><StoreIcon name="pin" size={18}/></Link></div>
-      <p className="sf-pay-label">We accept:</p><div className="sf-pay"><span className="sf-mpesa">M-PESA</span><span>Countrywide delivery</span><span>Warranty</span></div></div>
+      <p className="sf-pay-label">We accept:</p><ul className="sf-pay" aria-label="Payment methods we accept">{payments.map(([file,name])=><li key={file}><img src={'/payments/'+file+'.webp'} alt={name} width={110} height={47} loading="lazy" decoding="async"/></li>)}</ul></div>
     <Col title="Shop" links={[...tree.map(c=>[c.name,'/product-category/'+c.slug+'/'] as [string,string]),['All categories','/categories/']]}/>
     <Col title="Customer care" links={care as [string,string][]}/>
     <Col title="Quick links" links={quick as [string,string][]}/>

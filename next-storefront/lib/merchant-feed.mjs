@@ -52,6 +52,10 @@ export function feedSkipReason(p){
   return null;
 }
 
+// Delivery: free in Nairobi CBD, otherwise Bolt/Uber or G4S from KSh 1,000 paid by the customer.
+// Google needs one price for the country and must never show less than the customer pays, so the
+// feed states the lowest paid delivery fee (owner-confirmed, December 2026).
+export const SHIPPING={country:'KE',service:'Bolt, Uber or G4S courier',price:1000};
 export function feedItem(p,{site,categories=[]}){
   const link=site+'/product/'+p.slug+'/';
   const title=clip(p.name,150);
@@ -80,7 +84,8 @@ export function feedItem(p,{site,categories=[]}){
     ...(p.salePrice?[['g:custom_label_1','on sale']]:[]),
     ...(p.newArrival?[['g:custom_label_2','new arrival']]:[]),
   ];
-  return '<item>\n'+tags.map(([k,v])=>`  <${k}>${esc(v)}</${k}>`).join('\n')+'\n</item>';
+  const shipping=`  <g:shipping>\n    <g:country>${SHIPPING.country}</g:country>\n    <g:service>${esc(SHIPPING.service)}</g:service>\n    <g:price>${money(SHIPPING.price)}</g:price>\n  </g:shipping>`;
+  return '<item>\n'+tags.map(([k,v])=>`  <${k}>${esc(v)}</${k}>`).join('\n')+'\n'+shipping+'\n</item>';
 }
 
 export function buildMerchantFeed(products,{site,title,categories=[]}){
