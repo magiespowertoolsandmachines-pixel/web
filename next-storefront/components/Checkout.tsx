@@ -95,7 +95,7 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
           {d.delivery_method==='delivery'?<>
             <Field label="Town or area" error={touched?errors.area:''}><input name="area" autoComplete="address-level2" value={d.area} onChange={e=>set('area',e.target.value)} placeholder="e.g. Ruiru, Kisumu CBD, Eldoret" required/></Field>
             <Field label="Building, street or landmark (optional)"><input name="address" autoComplete="street-address" value={d.address} onChange={e=>set('address',e.target.value)} placeholder="e.g. Opposite Total petrol station"/></Field>
-            <p className="co-note"><StoreIcon name="info" size={16}/>Delivery cost depends on your location and the item size. We call you with the cost before dispatch, and you pay it to the rider or courier.</p>
+            <p className="co-note"><StoreIcon name="info" size={16}/>Free delivery within Nairobi CBD. Elsewhere in Nairobi we send it by Bolt or Uber, and upcountry by G4S courier; you pay that fee, and we confirm it before dispatch.</p>
           </>:<p className="co-note"><StoreIcon name="pin" size={16}/>We call you when your order is ready. Bring your order number.</p>}
           <details className="co-more"><summary>Add a note to your order</summary><textarea name="notes" rows={2} value={d.notes} onChange={e=>set('notes',e.target.value)} placeholder="Anything we should know"/></details>
         </div>

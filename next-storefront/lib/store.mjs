@@ -12,7 +12,7 @@ export const storeContact=Object.freeze({
   email:'magiespowertoolsandmachines@gmail.com',emailHref:'mailto:magiespowertoolsandmachines@gmail.com'
 });
 export const storePromises=Object.freeze([
-  {title:'Countrywide delivery',text:'We deliver to every county in Kenya',icon:'truck'},
+  {title:'Free CBD delivery',text:'Free in Nairobi CBD, G4S to every county',icon:'truck'},
   {title:'Pay with M-Pesa',text:'Fast, simple mobile payment',icon:'phone'},
   {title:'Warranty on products',text:'Genuine machines, backed by warranty',icon:'shield'},
   {title:'WhatsApp support',text:'Chat with us before you buy',icon:'chat'}
