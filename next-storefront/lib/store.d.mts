@@ -2,7 +2,7 @@ export type StoreProduct={slug:string;name:string;price:number;salePrice:number|
 export type StoreCategory={id:string;name:string;slug:string;parentId:string|null;description:string;nav:boolean;noindex:boolean;metaTitle:string;metaDescription:string;updatedAt:string};
 export type CategoryNode=StoreCategory&{children:StoreCategory[]};
 type Env=Record<string,string|undefined>;
-export const storeContact:{readonly phone:string;readonly phoneHref:string;readonly whatsapp:string;readonly whatsappNumber:string;readonly address:string;readonly hours:string};
+export const storeContact:{readonly phone:string;readonly phoneHref:string;readonly whatsapp:string;readonly whatsappNumber:string;readonly address:string;readonly hours:string;readonly email:string;readonly emailHref:string};
 export const storePromises:readonly {title:string;text:string;icon:'truck'|'phone'|'shield'|'chat'}[];
 export function whatsappLink(message?:string):string;
 export function productWhatsappLink(product:Pick<StoreProduct,'name'|'price'|'salePrice'>):string;

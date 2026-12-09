@@ -17,7 +17,8 @@ export async function StoreFooter(){const all=categoryTree(await loadCategories(
       <li><span><StoreIcon name="pin" size={17}/></span><Link href="/store-locations/">{storeContact.address}</Link></li>
       <li><span><StoreIcon name="call" size={17}/></span><a href={storeContact.phoneHref}>Call us: {storeContact.phone}</a></li>
       <li><span><StoreIcon name="chat" size={17}/></span><a href={whatsappLink()} target="_blank" rel="noopener noreferrer">WhatsApp: {storeContact.whatsapp}</a></li>
-      <li><span><StoreIcon name="clock" size={17}/></span>{storeContact.hours}</li>
+      <li><span><StoreIcon name="mail" size={17}/></span><a href={storeContact.emailHref}>{storeContact.email}</a></li>
+      <li><span><StoreIcon name="clock" size={17}/></span>{storeContact.hours} (closed Sunday)</li>
     </ul></div>
   </div>
   <div className="sf-base"><p>© {new Date().getFullYear()} Magies Power Tools &amp; Machines · <Link href="/privacy-policy/">Privacy</Link> · <Link href="/terms-and-conditions/">Terms</Link></p><a href="#" className="sf-top" aria-label="Back to top">↑</a></div>

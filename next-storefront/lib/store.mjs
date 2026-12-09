@@ -8,7 +8,8 @@ import {cleaningRecords} from './cleaning-catalogue.mjs';
 export const storeContact=Object.freeze({
   phone:'+254 728 901605',phoneHref:'tel:+254728901605',
   whatsapp:'+254 728 901605',whatsappNumber:'254728901605',
-  address:'River Road, Nairobi, Kenya',hours:'Open daily'
+  address:'River Road, Nairobi, Kenya',hours:'Mon to Sat, 8am to 5pm',
+  email:'magiespowertoolsandmachines@gmail.com',emailHref:'mailto:magiespowertoolsandmachines@gmail.com'
 });
 export const storePromises=Object.freeze([
   {title:'Countrywide delivery',text:'We deliver to every county in Kenya',icon:'truck'},
