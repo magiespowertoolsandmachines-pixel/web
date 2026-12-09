@@ -763,3 +763,4 @@ html,body{overflow-x:clip}
 .co-or{display:flex;align-items:center;gap:10px;margin:2px 0 10px;color:#7a9396;font-size:13px;font-weight:700}.co-or::before,.co-or::after{content:"";flex:1;height:1px;background:#dfe7e8}
 .co-sticky-wa{flex:none;display:grid;place-items:center;width:52px;height:50px;border:0;border-radius:14px;background:#1fa855;color:#fff}
 @media(max-width:900px){.co-sum .co-wa-checkout{display:none}.co-sum .co-or{display:none}.co-sticky .co-wa-checkout{flex:1;min-height:50px;width:auto}}
+button.shop-btn{border:0;cursor:pointer;font-family:inherit}button.shop-btn:hover{background:#006b70}button.shop-btn:disabled{opacity:.75;cursor:progress}
