@@ -47,7 +47,7 @@ export default async function Home(){
       <div className="job-grid">{jobs.filter(j=>categories.some(c=>c.slug===j.slug)).map(j=><Link key={j.slug} href={'/product-category/'+j.slug+'/'} className="job-tile"><span><StoreIcon name={j.icon} size={30}/></span><strong>{j.title}</strong><small>{j.text}</small></Link>)}</div>
     </section>
 
-    {deals.length>0&&<section className="home-block"><div className="home-head"><h2>Today&apos;s deals</h2><Link href="/shop/">View all →</Link></div><ProductGrid products={deals.slice(0,10)}/></section>}
+    {deals.length>0&&<section className="home-block"><div className="home-head"><h2>Today&apos;s deals</h2><Link href="/shop/">View all →</Link></div><ProductGrid products={deals.slice(0,8)}/></section>}
 
     <section className="home-block"><div className="home-head"><h2>Browse categories</h2><Link href="/categories/">View all →</Link></div>
       <div className="cat-grid">{tree.slice(0,18).map(c=><Link key={c.slug} href={'/product-category/'+c.slug+'/'} className="cat-tile"><span><StoreIcon name={categoryIcon(c.slug)} size={28}/></span><strong>{c.name}</strong></Link>)}</div>
