@@ -236,7 +236,7 @@
 .store-nav-row>.store-mega{flex:1 1 auto;min-width:0}
 .store-nav-row>.store-nav-call{flex:none;margin-left:auto}
 .mega-panel{max-width:calc(100vw - 32px)}
-@media(max-width:1320px){.store-nav-row>.store-nav-call{display:none}}
+@media(max-width:1440px){.store-nav-row>.store-nav-call{display:none}}
 @media(max-width:1180px){.mega-top{padding:15px 8px;font-size:13.5px}.store-mega>ul{gap:0}}
 @media(max-width:1060px){.mega-top{padding:15px 6px;font-size:13px}.mega-caret{display:none}}
 @media(max-width:900px){.store-mega{overflow-x:auto;scrollbar-width:none}.store-mega::-webkit-scrollbar{display:none}}
