@@ -53,7 +53,7 @@ export default async function Home(){
       <div className="cat-grid">{tree.slice(0,18).map(c=><Link key={c.slug} href={'/product-category/'+c.slug+'/'} className="cat-tile"><span><StoreIcon name={categoryIcon(c.slug)} size={28}/></span><strong>{c.name}</strong></Link>)}</div>
     </section>
 
-    <section className="home-block"><div className="home-head"><h2>Discover more</h2><Link href="/shop/">Shop all →</Link></div><ProductGrid products={products.slice(0,10)}/></section>
+    <section className="home-block"><div className="home-head"><h2>Discover more</h2><Link href="/shop/">Shop all →</Link></div><ProductGrid products={products.slice(0,8)}/></section>
 
     <section id="help" className="help-cta"><div><h2>Not sure which tool you need?</h2><p>Tell us about your project: construction, welding, cleaning, salon, butchery or farming, and we&apos;ll recommend the right machine and give you a price.</p></div><div className="help-actions"><a href={storeContact.phoneHref} className="help-call"><StoreIcon name="call" size={20}/>Call {storeContact.phone}</a><a href={whatsappLink('Hello Magies, I need help choosing a tool for my project.')} target="_blank" rel="noopener noreferrer" className="help-wa"><StoreIcon name="chat" size={20}/>Chat on WhatsApp</a></div></section>
 
