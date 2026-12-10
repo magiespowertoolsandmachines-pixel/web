@@ -58,11 +58,12 @@ function linkText(text, target, avoid = []) {
  */
 export function autoLink(blocks, targets, { max = 6, exclude = [], avoid = [] } = {}) {
   if (!Array.isArray(blocks) || !targets?.length) return blocks;
-  const words = blocks.reduce((n, b) => n + String(b.text ?? (b.items || []).join(' ')).split(/\s+/).filter(Boolean).length, 0);
+  const textOf = b => b.text ?? [...(b.items || []), ...(b.rows || []).flat()].join('\n');
+  const words = blocks.reduce((n, b) => n + String(textOf(b)).split(/\s+/).filter(Boolean).length, 0);
   let budget = Math.min(max, Math.max(1, Math.floor(words / 150) + 1));
   const skip = new Set(exclude.map(h => String(h).replace(/\/?$/, '/')));
   // A target already linked by hand in the body counts as used.
-  const body = blocks.map(b => b.text ?? (b.items || []).join('\n')).join('\n');
+  const body = blocks.map(textOf).join('\n');
   for (const t of targets) if (body.includes('](' + t.href + ')') || body.includes('](' + t.href.replace(/\/$/, '') + ')')) skip.add(t.href);
   const pool = targets.filter(t => !skip.has(t.href));
   const linkOne = text => {
@@ -78,6 +79,8 @@ export function autoLink(blocks, targets, { max = 6, exclude = [], avoid = [] } 
     if (budget <= 0) return b;
     if (b.kind === 'p') return { ...b, text: linkOne(b.text) };
     if (b.kind === 'ul' || b.kind === 'ol') return { ...b, items: b.items.map(linkOne) };
+    // Table body cells can carry a link (one per cell); header cells are labels and stay plain.
+    if (b.kind === 'table') return { ...b, rows: b.rows.map(r => r.map(linkOne)) };
     return b;
   });
 }

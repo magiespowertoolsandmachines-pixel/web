@@ -1,20 +1,49 @@
 import {useLayoutEffect,useRef,useState} from 'react';
 import {useEditor,EditorContent,type Editor} from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
+import BoldMark from '@tiptap/extension-bold';
+import ItalicMark from '@tiptap/extension-italic';
+import StrikeMark from '@tiptap/extension-strike';
 import Underline from '@tiptap/extension-underline';
 import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
+import Table from '@tiptap/extension-table';
+import TableRow from '@tiptap/extension-table-row';
+import TableHeader from '@tiptap/extension-table-header';
+import TableCell from '@tiptap/extension-table-cell';
+import {Extension} from '@tiptap/core';
+import {Plugin} from '@tiptap/pm/state';
 import {Markdown} from 'tiptap-markdown';
-import {Bold,Italic,Underline as UnderlineIcon,Heading1,Heading2,Heading3,List,ListOrdered,Link2,ImagePlus,Code,Undo2,Redo2,Check,X} from 'src/icons';
+import {Bold,Italic,Underline as UnderlineIcon,Heading1,Heading2,Heading3,List,ListOrdered,Link2,ImagePlus,Code,Undo2,Redo2,Check,X,TableInsert,RowInsert,ColumnInsert,RowDelete,ColumnDelete,TableDelete} from 'src/icons';
 
 // Rich text editor (TailwindAdmin style). Content is stored as Markdown so the
 // storefront renderer and existing product descriptions keep working.
 type Pop={kind:'link'|'image';value:string;alt:string}|null;
+// tiptap-markdown 0.8 trims "enclosing whitespace" with offsets meant for an older
+// prosemirror-markdown; with the current one it deleted the opening ** of bold text at the
+// start of list items and table cells ("- **Key.**" was saved as "- Key.**"). Plain
+// delimiters without that option round-trip exactly.
+const mdMark=(open:string,close:string)=>({addStorage(){return {markdown:{serialize:{open,close,mixable:true},parse:{}}}}});
+const BoldExt=BoldMark.extend(mdMark('**','**')),ItalicExt=ItalicMark.extend(mdMark('*','*')),StrikeExt=StrikeMark.extend(mdMark('~~','~~'));
+// Tables are saved as Markdown pipe tables, which need: a header first row, plain
+// header/body cells, one paragraph per cell and no merged cells. Pasted tables (from
+// Word, Google Docs, ChatGPT or websites) are normalised to that shape automatically.
+const SimpleCell=TableCell.extend({content:'paragraph',addAttributes(){return {colspan:{default:1},rowspan:{default:1},colwidth:{default:null}}}});
+const SimpleHeader=TableHeader.extend({content:'paragraph',addAttributes(){return {colspan:{default:1},rowspan:{default:1},colwidth:{default:null}}}});
+const TableShape=Extension.create({name:'tableShape',addProseMirrorPlugins(){return [new Plugin({appendTransaction:(trs,_old,state)=>{
+  if(!trs.some(t=>t.docChanged))return null;const {tableHeader,tableCell}=state.schema.nodes;let tr=state.tr,changed=false;
+  state.doc.descendants((table,pos)=>{if(table.type.name!=='table')return true;
+    table.forEach((row,rowOffset,r)=>{row.forEach((cell,cellOffset)=>{const want=r===0?tableHeader:tableCell;const at=pos+1+rowOffset+1+cellOffset;
+      const attrs={...cell.attrs,colspan:1,rowspan:1};
+      if(cell.type!==want||cell.attrs.colspan!==1||cell.attrs.rowspan!==1){tr=tr.setNodeMarkup(tr.mapping.map(at),want,attrs);changed=true}})});
+    return false});
+  return changed?tr:null}})]}});
+
 function markdownOf(editor:Editor|null){return editor?((editor.storage as {markdown?:{getMarkdown:()=>string}}).markdown?.getMarkdown()??''):''}
 export function RichTextEditor({name,value,label='Description',placeholder='Start typing...',onChange}:{name:string;value:unknown;label?:string;placeholder?:string;onChange?:(markdown:string)=>void}){
   const [md,setMd]=useState(String(value??''));const [pop,setPop]=useState<Pop>(null);const [showOutput,setShowOutput]=useState(false);
-  const editor=useEditor({extensions:[StarterKit.configure({heading:{levels:[1,2,3]}}),Underline,Link.configure({openOnClick:false,autolink:true,protocols:['https','http','mailto','tel']}),Image.configure({inline:false}),Placeholder.configure({placeholder}),Markdown.configure({html:true,tightLists:true,linkify:true,breaks:false,transformPastedText:true})],
+  const editor=useEditor({extensions:[StarterKit.configure({heading:{levels:[1,2,3]},bold:false,italic:false,strike:false}),BoldExt,ItalicExt,StrikeExt,Underline,Link.configure({openOnClick:false,autolink:true,protocols:['https','http','mailto','tel']}),Image.configure({inline:false}),Table.configure({resizable:false,HTMLAttributes:{class:'magies-rte-table'}}),TableRow,SimpleHeader,SimpleCell,TableShape,Placeholder.configure({placeholder}),Markdown.configure({html:true,tightLists:true,linkify:true,breaks:false,transformPastedText:true})],
     content:String(value??''),editorProps:{attributes:{'aria-label':label,class:'magies-rte-content'}},onUpdate:({editor})=>{const m=markdownOf(editor);setMd(m);onChange?.(m)}});
   const toolbarSlot=useRef<HTMLDivElement>(null),toolbar=useRef<HTMLDivElement>(null);
   // CSS sticky can be defeated by an ancestor's overflow or nested scroll area.
@@ -75,6 +104,15 @@ export function RichTextEditor({name,value,label='Description',placeholder='Star
       {b('Link',editor.isActive('link'),()=>setPop({kind:'link',value:String(editor.getAttributes('link').href??''),alt:''}),<Link2 size={16}/>)}
       {b('Image from URL',false,()=>setPop({kind:'image',value:'',alt:''}),<ImagePlus size={16}/>)}
       {b('Code',editor.isActive('code'),()=>c().toggleCode().run(),<Code size={16}/>)}
+      <span className="magies-rte-sep"/>
+      {b('Insert table',false,()=>c().insertTable({rows:3,cols:3,withHeaderRow:true}).run(),<TableInsert size={16}/>,editor.isActive('table'))}
+      {editor.isActive('table')&&<>
+        {b('Add row below',false,()=>c().addRowAfter().run(),<RowInsert size={16}/>)}
+        {b('Add column right',false,()=>c().addColumnAfter().run(),<ColumnInsert size={16}/>)}
+        {b('Delete row',false,()=>c().deleteRow().run(),<RowDelete size={16}/>)}
+        {b('Delete column',false,()=>c().deleteColumn().run(),<ColumnDelete size={16}/>)}
+        {b('Delete table',false,()=>c().deleteTable().run(),<TableDelete size={16}/>)}
+      </>}
       <span className="magies-rte-sep"/>
       {b('Undo',false,()=>c().undo().run(),<Undo2 size={16}/>,!editor.can().undo())}
       {b('Redo',false,()=>c().redo().run(),<Redo2 size={16}/>,!editor.can().redo())}

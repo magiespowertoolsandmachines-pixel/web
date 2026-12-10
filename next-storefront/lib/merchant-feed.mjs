@@ -12,6 +12,8 @@ export function esc(value){
 export function plainText(markdown){
   return String(markdown??'')
     .replace(/!\[[^\]]*\]\([^)]*\)/g,'')
+    .replace(/^[ \t]*\|?[ \t]*:?-{3,}.*$/gm,'')
+    .replace(/^[ \t]*\|(.*)\|[ \t]*$/gm,(_,r)=>r.split(/(?<!\\)\|/).map(c=>c.trim()).filter(Boolean).join(', '))
     .replace(/\[([^\]]+)\]\([^)]*\)/g,'$1')
     .replace(/^#{1,6}\s*(.+?)\s*$/gm,(_,h)=>/[?:.!]$/.test(h)?h:h+':')
     .replace(/^\s*[-*•]\s+/gm,'• ')

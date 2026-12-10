@@ -7,7 +7,7 @@ import {abs,breadcrumbLd,ldJson} from '../lib/seo.mjs';
 // Blog index: a featured latest post, a card grid and crawlable pagination (/blog/page/2/).
 export const BLOG_PER_PAGE=12;
 type Post=Page;
-const plain=(s:string)=>s.replace(/^#{1,6}\s+.*$/gm,'').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/^#{1,6}\s+/gm,'').replace(/[*_`>|]/g,'').replace(/\s+/g,' ').trim();
+const plain=(s:string)=>s.replace(/^[ \t]*\|?[ \t]*:?-{3,}.*$/gm,'').replace(/^#{1,6}\s+.*$/gm,'').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/^#{1,6}\s+/gm,'').replace(/[*_`>|]/g,'').replace(/\s+/g,' ').trim();
 function excerpt(p:Post,n=170){const t=plain(String(p.summary||p.meta_description||p.body||''));return t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t}
 const minutes=(p:Post)=>Math.max(1,Math.round(String(p.body||'').split(/\s+/).length/200));
 const dateOf=(p:Post)=>{const d=p.published_at||p.modified_at;return d?new Date(d).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Nairobi'}):''};

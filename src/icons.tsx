@@ -1,7 +1,7 @@
 // Admin icons: Hugeicons stroke-rounded set (same family as the Sellzy storefront template).
 // Exposes the names the admin already used so every screen switches over in one place.
 import {HugeiconsIcon} from '@hugeicons/react';
-import {GiftIcon,Delete02Icon,Add01Icon,Album02Icon,AlertCircleIcon,ArrowDown01Icon,ArrowLeft01Icon,ArrowLeft02Icon,ArrowRight01Icon,ArrowRight02Icon,ArrowUpRight01Icon,Calendar03Icon,CallIcon,Cancel01Icon,CancelCircleIcon,Chatting01Icon,CheckListIcon,CheckmarkCircle02Icon,Clock01Icon,CloudUploadIcon,CustomerSupportIcon,DashboardSquare01Icon,Database01Icon,DeliveryTruck02Icon,Download04Icon,File01Icon,Globe02Icon,Heading01Icon,Heading02Icon,Heading03Icon,HelpCircleIcon,HierarchySquare02Icon,Home01Icon,Image01Icon,ImageAdd01Icon,Layers01Icon,LeftToRightListBulletIcon,LeftToRightListNumberIcon,Link01Icon,Logout03Icon,Mail02Icon,Menu01Icon,Message01Icon,Moon02Icon,Note01Icon,PackageIcon,PencilEdit02Icon,Plug01Icon,Redo02Icon,Refresh01Icon,Search01Icon,SecurityCheckIcon,Settings02Icon,ShoppingCart02Icon,SourceCodeIcon,Sun03Icon,Tag01Icon,Task01Icon,TextBoldIcon,TextItalicIcon,TextUnderlineIcon,Tick02Icon,Undo02Icon,UserCircleIcon,UserMultipleIcon,ViewIcon,ViewOffSlashIcon,Wallet01Icon,WarehouseIcon,WorkHistoryIcon} from '@hugeicons/core-free-icons';
+import {TableIcon,RowInsertIcon,ColumnInsertIcon,RowDeleteIcon,ColumnDeleteIcon,GiftIcon,Delete02Icon,Add01Icon,Album02Icon,AlertCircleIcon,ArrowDown01Icon,ArrowLeft01Icon,ArrowLeft02Icon,ArrowRight01Icon,ArrowRight02Icon,ArrowUpRight01Icon,Calendar03Icon,CallIcon,Cancel01Icon,CancelCircleIcon,Chatting01Icon,CheckListIcon,CheckmarkCircle02Icon,Clock01Icon,CloudUploadIcon,CustomerSupportIcon,DashboardSquare01Icon,Database01Icon,DeliveryTruck02Icon,Download04Icon,File01Icon,Globe02Icon,Heading01Icon,Heading02Icon,Heading03Icon,HelpCircleIcon,HierarchySquare02Icon,Home01Icon,Image01Icon,ImageAdd01Icon,Layers01Icon,LeftToRightListBulletIcon,LeftToRightListNumberIcon,Link01Icon,Logout03Icon,Mail02Icon,Menu01Icon,Message01Icon,Moon02Icon,Note01Icon,PackageIcon,PencilEdit02Icon,Plug01Icon,Redo02Icon,Refresh01Icon,Search01Icon,SecurityCheckIcon,Settings02Icon,ShoppingCart02Icon,SourceCodeIcon,Sun03Icon,Tag01Icon,Task01Icon,TextBoldIcon,TextItalicIcon,TextUnderlineIcon,Tick02Icon,Undo02Icon,UserCircleIcon,UserMultipleIcon,ViewIcon,ViewOffSlashIcon,Wallet01Icon,WarehouseIcon,WorkHistoryIcon} from '@hugeicons/core-free-icons';
 import type {CSSProperties,ReactElement} from 'react';
 export type IconProps={size?:number|string;strokeWidth?:number;className?:string;color?:string;style?:CSSProperties;'aria-hidden'?:boolean|'true'|'false';'aria-label'?:string};
 export type LucideIcon=(p:IconProps)=>ReactElement;
@@ -57,6 +57,12 @@ export const Phone=make(CallIcon);
 export const Plug=make(Plug01Icon);
 export const Plus=make(Add01Icon);
 export const Redo2=make(Redo02Icon);
+export const TableInsert=make(TableIcon);
+export const RowInsert=make(RowInsertIcon);
+export const ColumnInsert=make(ColumnInsertIcon);
+export const RowDelete=make(RowDeleteIcon);
+export const ColumnDelete=make(ColumnDeleteIcon);
+export const TableDelete=make(Delete02Icon);
 export const RefreshCw=make(Refresh01Icon);
 export const Search=make(Search01Icon);
 export const Settings=make(Settings02Icon);
