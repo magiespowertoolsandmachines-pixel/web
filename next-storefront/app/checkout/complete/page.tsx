@@ -1,4 +1,4 @@
-import type {Metadata} from 'next';import Link from 'next/link';import {verifyAndRecord} from '../../../lib/checkout.mjs';import {ClearCart} from '../../../components/Checkout';import {StoreIcon} from '../../../components/StoreIcon';
+import type {Metadata} from 'next';import Link from 'next/link';import {verifyAndRecord} from '../../../lib/checkout.mjs';import {ClearCart} from '../../../components/Checkout';import {StoreIcon} from '../../../components/StoreIcon';import {CustomerReviewsOptIn} from '../../../components/CustomerReviewsOptIn';
 export const metadata:Metadata={title:'Order status',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
 type Props={searchParams:Promise<{reference?:string;trxref?:string}>};
@@ -8,7 +8,7 @@ export default async function Complete({searchParams}:Props){
   let r:Awaited<ReturnType<typeof verifyAndRecord>>={state:'invalid'};
   try{r=await verifyAndRecord(reference)}catch{r={state:'pending',reference}}
   const ksh=(n:number)=>'KSh '+Math.round(n).toLocaleString('en-KE');
-  if(r.state==='paid')return <main className="co-done"><ClearCart/><div className="co-done-card">
+  if(r.state==='paid')return <main className="co-done"><ClearCart/><CustomerReviewsOptIn reference={reference} email={r.email} paidAt={r.paidAt} deliveryMethod={r.deliveryMethod}/><div className="co-done-card">
     <span className="co-done-icon is-ok"><StoreIcon name="check" size={34}/></span><h1>Thank you, your order is paid</h1>
     <p className="co-done-ref">Order <strong>{reference}</strong>{r.amount?<> · {ksh(r.amount)} paid{r.channel==='mobile_money'?' with M-Pesa':r.channel==='card'?' by card':''}</>:null}</p>
     <ol className="co-next"><li><strong>We call you</strong> on your phone within working hours to confirm delivery or pickup.</li><li><strong>We pack and dispatch</strong>: Nairobi orders usually arrive the same or next day, upcountry in 1-3 working days.</li><li><strong>Keep your order number</strong>: it is your receipt and warranty reference.</li></ol>

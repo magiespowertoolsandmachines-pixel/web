@@ -56,7 +56,7 @@ export async function startPayment(order){
   return paystack('/transaction/initialize',{method:'POST',body:JSON.stringify({
     email,amount:Math.round(Number(order.amount)*100),currency:'KES',reference:order.reference,
     callback_url:siteOrigin()+'/checkout/complete/',channels:['mobile_money','card'],
-    metadata:{order_reference:order.reference,phone:order.phone,name:order.name,cancel_action:siteOrigin()+'/checkout/',
+    metadata:{order_reference:order.reference,phone:order.phone,name:order.name,delivery_method:order.delivery_method||'delivery',cancel_action:siteOrigin()+'/checkout/',
       custom_fields:[{display_name:'Order',variable_name:'order',value:order.reference},{display_name:'Phone',variable_name:'phone',value:order.phone}]}
   })});
 }
@@ -74,7 +74,8 @@ export async function verifyAndRecord(reference){
         card:tx.authorization?.card_type?{type:tx.authorization.card_type,last4:tx.authorization.last4,bank:tx.authorization.bank}:undefined}},serviceKey());recorded=true}
     catch(e){console.error('[checkout] could not record payment',reference,e?.message)}
   }else console.error('[checkout] SUPABASE_SERVICE_ROLE_KEY is not set: payment',reference,'was verified but not recorded');
-  return {state:'paid',reference,amount:tx.amount/100,channel:tx.channel,recorded};
+  return {state:'paid',reference,amount:tx.amount/100,channel:tx.channel,recorded,
+    email:String(tx.customer?.email||''),paidAt:tx.paid_at||null,deliveryMethod:tx.metadata?.delivery_method==='pickup'?'pickup':'delivery'};
 }
 
 /** Check the x-paystack-signature header of a webhook. */
