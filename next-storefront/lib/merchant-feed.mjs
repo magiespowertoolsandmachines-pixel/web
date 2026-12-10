@@ -78,7 +78,8 @@ export function feedItem(p,{site,categories=[]}){
     ...(p.brand?[['g:brand',p.brand]]:[]),
     ...(gtin?[['g:gtin',gtin]]:[]),
     ...(mpn?[['g:mpn',clip(mpn,70)]]:[]),
-    ['g:identifier_exists',gtin||(p.brand&&mpn)?'yes':'no'],
+    // No identifier_exists: missing GTIN/MPN here means the shop does not hold them, not that the
+    // manufacturer never assigned any, so the attribute is left out (owner instruction, Dec 2026).
     ...(type?[['g:product_type',clip(type,750)]]:[]),
     ...(p.bestSeller?[['g:custom_label_0','bestseller']]:[]),
     ...(p.salePrice?[['g:custom_label_1','on sale']]:[]),
