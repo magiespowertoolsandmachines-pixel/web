@@ -4,6 +4,10 @@ import {cleaningRecords} from '../../../lib/cleaning-catalogue.mjs';import {Rich
 import {familyMembers,loadCategories,loadProduct,loadProducts,productWhatsappLink,storeContact,storePromises,type StoreProduct} from '../../../lib/store.mjs';
 import {SHIPPING} from '../../../lib/merchant-feed.mjs';import {abs,breadcrumbLd,clip,ldJson,robotsFor} from '../../../lib/seo.mjs';import {redirectOr404} from '../../../lib/redirects';
 type Props={params:Promise<{record:string}>};
+function listingSku(value: unknown) {
+  return typeof value === 'string' && value && !/[\s\x00-\x1f\x7f-\x9f\ufffe\uffff]/u.test(value) ? value : undefined;
+}
+
 export const revalidate=60;export const dynamicParams=true;
 export function generateStaticParams(){return cleaningRecords.map(r=>({record:r.slug}))}
 // Same delivery fee as the Merchant Center feed (SHIPPING) and the 7 day exchange window in /returns-refunds/.
@@ -23,10 +27,10 @@ const related=pool.filter(x=>x.category?.slug===p.category?.slug).concat(pool.fi
 const blocks=autoLink(richBlocks(p.description).filter((b,i)=>!(i===0&&b.kind==='p'&&(b.text??'').trim()===p.shortDescription.trim())),linkTo,{max:3,exclude:[p.category?'/product-category/'+p.category.slug+'/':'',p.brandSlug?'/brands/'+p.brandSlug+'/':''].filter(Boolean),avoid:[p.name]});const price=p.salePrice??p.price;
 const url=abs('/product/'+p.slug+'/');const family=familyMembers(all,p).filter(x=>x.slug!==p.slug);
 const offer=price>0?{'@type':'Offer',url,priceCurrency:'KES',price,...(p.salePrice!=null&&p.salePrice<p.price?{priceSpecification:[{'@type':'UnitPriceSpecification',price:p.salePrice,priceCurrency:'KES'},{'@type':'UnitPriceSpecification',priceType:'https://schema.org/StrikethroughPrice',price:p.price,priceCurrency:'KES'}]}:{}),itemCondition:'https://schema.org/NewCondition',availability:p.stock>0?'https://schema.org/InStock':'https://schema.org/OutOfStock',seller:{'@id':abs('/#organization')},shippingDetails:shippingLd,hasMerchantReturnPolicy:returnLd}:undefined;
-const productLd:Record<string,unknown>={'@context':'https://schema.org','@type':'Product','@id':url+'#product',url,name:p.name,description:clip(p.shortDescription||p.description,500)||undefined,image:p.images.length?p.images:undefined,sku:p.sku||p.slug,mpn:p.mpn||undefined,gtin:/^\d{8,14}$/.test(p.gtin)?p.gtin:undefined,brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,category:p.category?.name,offers:offer,
+const productLd:Record<string,unknown>={'@context':'https://schema.org','@type':'Product','@id':url+'#product',url,name:p.name,description:clip(p.shortDescription||p.description,500)||undefined,image:p.images.length?p.images:undefined,sku:listingSku(p.sku),mpn:p.mpn||undefined,gtin:/^\d{8,14}$/.test(p.gtin)?p.gtin:undefined,brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,category:p.category?.name,offers:offer,
   ...(p.specs.length?{additionalProperty:p.specs.slice(0,20).map(([k,v])=>({'@type':'PropertyValue',name:k,value:v}))}:{}),
   ...(p.family&&family.length?{isVariantOf:{'@id':abs('/product/'+[p,...family].sort((a,b)=>a.slug.localeCompare(b.slug))[0].slug+'/')+'#group'}}:{})};
-const groupLd=p.family&&family.length?{'@context':'https://schema.org','@type':'ProductGroup','@id':abs('/product/'+[p,...family].sort((a,b)=>a.slug.localeCompare(b.slug))[0].slug+'/')+'#group',name:p.family,productGroupID:p.family.toLowerCase().replace(/[^a-z0-9]+/g,'-'),brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,variesBy:'https://schema.org/additionalProperty',hasVariant:[p,...family].map(v=>({'@type':'Product',url:abs('/product/'+v.slug+'/'),name:v.name,sku:v.sku||v.slug}))}:null;
+const groupLd=p.family&&family.length?{'@context':'https://schema.org','@type':'ProductGroup','@id':abs('/product/'+[p,...family].sort((a,b)=>a.slug.localeCompare(b.slug))[0].slug+'/')+'#group',name:p.family,productGroupID:p.family.toLowerCase().replace(/[^a-z0-9]+/g,'-'),brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,variesBy:'https://schema.org/additionalProperty',hasVariant:[p,...family].map(v=>({'@type':'Product',url:abs('/product/'+v.slug+'/'),name:v.name,sku:listingSku(v.sku)}))}:null;
 const crumbs:[string,string?][]=[['Home','/'],['Shop','/shop/'],...(parentCat?[[parentCat.name,'/product-category/'+parentCat.slug+'/'] as [string,string]]:[]),...(p.category?[[p.category.name,'/product-category/'+p.category.slug+'/'] as [string,string]]:[]),[p.name]];
 const ld=[productLd,breadcrumbLd(crumbs),...(groupLd?[groupLd]:[])];
 return <div className="page-block">
