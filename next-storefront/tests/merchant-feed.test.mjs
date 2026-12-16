@@ -27,3 +27,22 @@ test('feed text drops phone numbers and orphaned headings',()=>{
   const t=plainText('Good drill.\n## How do I buy it?\nOrder on WhatsApp at +254 728 901605.\n## Specs\n- 650 W');
   assert.equal(t,'Good drill.\nSpecs:\n• 650 W');
 });
+
+test('specifications enrich the feed without guessing size or changing product copy',()=>{
+  const product={...base,specs:[['Chuck','SDS Plus'],['Voltage','220–240 V'],['Weight','N/A'],['Brand','Bosch'],['Material','Steel & brass'],['Contact','WhatsApp 0712345678']]};
+  const {xml}=buildMerchantFeed([product],{site:'https://example.org',title:'Tools'});
+  const description=xml.match(/<g:description>([\s\S]*?)<\/g:description>/)[1];
+  assert.match(description,/Intro line/);
+  assert.match(description,/Voltage: 220–240 V · Chuck: SDS Plus/);
+  assert.match(description,/Material: Steel &amp; brass/);
+  assert.doesNotMatch(description,/Chuck size|Weight|Contact|Brand:/);
+  assert.equal(product.description,base.description);
+});
+test('length limit keeps measured values and avoids repeated labelled details',()=>{
+  const product={...base,description:'Weight: 4 kg. '+'Long text. '.repeat(600),specs:[['Weight','4 kg'],['Chuck size','13 mm'],['Voltage','20 V']]};
+  const {xml}=buildMerchantFeed([product],{site:'https://example.org',title:'Tools'});
+  const description=xml.match(/<g:description>([\s\S]*?)<\/g:description>/)[1];
+  assert.ok(description.length<=5000);
+  assert.equal(description.match(/Weight: 4 kg/g).length,1);
+  assert.match(description,/Voltage: 20 V · Chuck size: 13 mm/);
+});
