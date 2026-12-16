@@ -8,3 +8,6 @@ export function money(amount:number):string;
 export function feedSkipReason(p:FeedProduct):string|null;
 export function feedItem(p:FeedProduct,opts:{site:string;categories?:StoreCategory[]}):string;
 export function buildMerchantFeed(products:FeedProduct[],opts:{site:string;title:string;categories?:StoreCategory[]}):{xml:string;count:number;skipped:number};
+
+export function specificationDetails(specs:StoreProduct['specs'],copy?:string):string[];
+export function detailedDescription(copy:string,specs:StoreProduct['specs'],max?:number):string;

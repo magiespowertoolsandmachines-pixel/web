@@ -33,6 +33,50 @@ export function clip(text,max){
   return t.slice(0,max-1).replace(/\s+\S*$/,'').replace(/[\s,;:.]+$/,'')+'…';
 }
 
+// Keep the original copy intact. Prefer measured attributes over brand/model metadata.
+function formatVoltage(text){
+  // Separate combined mains ratings without changing either range.
+  return text.replace(/\b(\d{2,3})\s*[-–]\s*(\d{2,3})\s*V(?:\s*[~/,]\s*|\s+)(50|60)(?:\s*([/-])\s*(60))?\s*Hz\b/gi,
+    (_,low,high,hz,sep,end)=>low+'-'+high+' V, '+hz+(end?sep+end:'')+' Hz');
+}
+
+export function specificationDetails(specs=[],copy=''){
+  const order=['voltage','weight','net weight','chuck size','chuck type','chuck','power'];
+  const normalize=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
+  const existing=normalize(formatVoltage(copy));
+  const seen=new Set();
+  const details=[];
+  for(const [key,value] of specs){
+    const k=String(key??'').trim(),v=String(value??'').trim();
+    const label=normalize(k);
+    if(!k||!v||/^(brand|model|sku|gtin|mpn)$/.test(label)||/^(?:n\/?a|none|null|unknown|tbd|not specified|[-–—]+)$/i.test(v))continue;
+    if(/https?:|www\.|whatsapp|wa\.me|@|(?:\+?254|\b0)[17]\d{2}\s?\d{3}\s?\d{3}/i.test(k+' '+v))continue;
+    const line=k+': '+formatVoltage(v);
+    if(seen.has(label)||existing.includes(normalize(line)))continue;
+    seen.add(label);
+    const rank=order.indexOf(label);
+    details.push({line,rank:rank<0?order.length:rank});
+  }
+  return details.sort((a,b)=>a.rank-b.rank).map(d=>d.line);
+}
+
+export function detailedDescription(copy,specs,max=5000){
+  copy=formatVoltage(copy);
+  const lines=specificationDetails(specs,copy);
+  if(!lines.length)return clip(copy,max);
+  const prefix='Technical specifications: ';
+  const selected=[];
+  let remaining=max-prefix.length-2-Math.min(copy.length,Math.floor(max/2));
+  for(const line of lines){
+    if(line.length+3>remaining)continue;
+    selected.push(line);
+    remaining-=line.length+3;
+  }
+  if(!selected.length)return clip(copy,max);
+  const block=prefix+selected.join(' · ');
+  return [clip(copy,max-block.length-1),block].filter(Boolean).join('\n');
+}
+
 export function money(amount){return Number(amount).toFixed(2)+' KES'}
 
 function categoryPath(product,categories){
@@ -61,7 +105,7 @@ export const SHIPPING={country:'KE',service:'Bolt, Uber or G4S courier',price:10
 export function feedItem(p,{site,categories=[]}){
   const link=site+'/product/'+p.slug+'/';
   const title=clip(p.name,150);
-  const description=clip(plainText(p.description)||p.shortDescription||p.name,5000);
+  const description=detailedDescription(plainText(p.description)||plainText(p.shortDescription)||p.name,p.specs);
   const extra=p.images.filter(src=>src!==p.image).slice(0,10);
   const mpn=(p.mpn||'').trim();
   const gtin=/^\d{8}$|^\d{12,14}$/.test(p.gtin)?p.gtin:'';
