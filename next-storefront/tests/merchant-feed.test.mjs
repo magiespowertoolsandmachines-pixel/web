@@ -46,3 +46,8 @@ test('length limit keeps measured values and avoids repeated labelled details',(
   assert.equal(description.match(/Weight: 4 kg/g).length,1);
   assert.match(description,/Voltage: 20 V · Chuck size: 13 mm/);
 });
+test('combined mains ratings are readable without duplicate labelled values',()=>{
+  const product={...base,description:'Voltage: 220-240V~50/60Hz',specs:[['Voltage','220-240V~50/60Hz']]};
+  const {xml}=buildMerchantFeed([product],{site:'https://example.org',title:'Tools'});
+  assert.match(xml,/<g:description>Voltage: 220-240 V, 50\/60 Hz<\/g:description>/);
+});

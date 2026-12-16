@@ -34,10 +34,16 @@ export function clip(text,max){
 }
 
 // Keep the original copy intact. Prefer measured attributes over brand/model metadata.
+function formatVoltage(text){
+  // Separate combined mains ratings without changing either range.
+  return text.replace(/\b(\d{2,3})\s*[-–]\s*(\d{2,3})\s*V(?:\s*[~/,]\s*|\s+)(50|60)(?:\s*([/-])\s*(60))?\s*Hz\b/gi,
+    (_,low,high,hz,sep,end)=>low+'-'+high+' V, '+hz+(end?sep+end:'')+' Hz');
+}
+
 export function specificationDetails(specs=[],copy=''){
   const order=['voltage','weight','net weight','chuck size','chuck type','chuck','power'];
   const normalize=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
-  const existing=normalize(copy);
+  const existing=normalize(formatVoltage(copy));
   const seen=new Set();
   const details=[];
   for(const [key,value] of specs){
@@ -45,7 +51,7 @@ export function specificationDetails(specs=[],copy=''){
     const label=normalize(k);
     if(!k||!v||/^(brand|model|sku|gtin|mpn)$/.test(label)||/^(?:n\/?a|none|null|unknown|tbd|not specified|[-–—]+)$/i.test(v))continue;
     if(/https?:|www\.|whatsapp|wa\.me|@|(?:\+?254|\b0)[17]\d{2}\s?\d{3}\s?\d{3}/i.test(k+' '+v))continue;
-    const line=k+': '+v;
+    const line=k+': '+formatVoltage(v);
     if(seen.has(label)||existing.includes(normalize(line)))continue;
     seen.add(label);
     const rank=order.indexOf(label);
@@ -55,6 +61,7 @@ export function specificationDetails(specs=[],copy=''){
 }
 
 export function detailedDescription(copy,specs,max=5000){
+  copy=formatVoltage(copy);
   const lines=specificationDetails(specs,copy);
   if(!lines.length)return clip(copy,max);
   const prefix='Technical specifications: ';
