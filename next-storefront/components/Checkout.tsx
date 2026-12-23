@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useMemo,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import Link from 'next/link';
 import {useCart,clearCart,setCartQty,removeFromCart} from './Cart';
 import {StoreIcon} from './StoreIcon';
@@ -8,6 +8,22 @@ import {StoreIcon} from './StoreIcon';
 // Persuasion stays honest: real savings only, real policies, no fake timers or fake stock counts.
 export type Offer={id:string;slug:string;name:string;image:string|null;price:number;was:number|null;discount:number;pitch:string;trigger:'always'|'category'|'product';triggerSlug:string|null;stock:number};
 type Details={name:string;phone:string;email:string;delivery_method:'delivery'|'pickup';area:string;address:string;notes:string};
+type PopupCallbacks={onSuccess:()=>void;onCancel:()=>void;onError:()=>void};
+type PopupConstructor=new()=>{resumeTransaction:(accessCode:string,callbacks:PopupCallbacks)=>unknown};
+type Attempt={payload:string;reference:string;accessCode:string;url:string};
+let popupLoader:Promise<PopupConstructor>|null=null;
+function loadPaystackPopup():Promise<PopupConstructor>{
+  const browser=window as Window&{PaystackPop?:PopupConstructor};
+  if(browser.PaystackPop)return Promise.resolve(browser.PaystackPop);
+  if(!popupLoader)popupLoader=new Promise<PopupConstructor>((resolve,reject)=>{
+    const script=document.createElement('script');script.src='https://js.paystack.co/v2/inline.js';script.async=true;
+    const fail=()=>{window.clearTimeout(timer);script.remove();reject(new Error('Paystack could not load'))};
+    const timer=window.setTimeout(fail,10000);
+    script.onload=()=>{window.clearTimeout(timer);if(browser.PaystackPop)resolve(browser.PaystackPop);else fail()};
+    script.onerror=fail;document.head.appendChild(script);
+  }).catch(e=>{popupLoader=null;throw e});
+  return popupLoader;
+}
 const KEY='magies-checkout-details';const WA='254728901605';
 const ksh=(n:number)=>'KSh '+Math.round(n).toLocaleString('en-KE');
 const blank:Details={name:'',phone:'',email:'',delivery_method:'delivery',area:'',address:'',notes:''};
@@ -32,6 +48,7 @@ export function WhatsappSent(){
 export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<string,string>;ready:boolean}){
   const items=useCart();
   const [d,setD]=useState<Details>(blank);const [loaded,setLoaded]=useState(false);
+  const attemptRef=useRef<Attempt|null>(null);const payingRef=useRef(false);const [paymentAttempt,setPaymentAttempt]=useState<Attempt|null>(null);
   const [picked,setPicked]=useState<string[]>([]);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [touched,setTouched]=useState(false);
   useEffect(()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')setD({...blank,...s,notes:''})}catch{}setLoaded(true)},[]);
   useEffect(()=>{if(!loaded)return;try{const {notes:_n,...keep}=d;void _n;localStorage.setItem(KEY,JSON.stringify(keep))}catch{}},[d,loaded]);
@@ -61,16 +78,33 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
       if(w&&!w.closed){w.location.href=j.url;window.location.assign('/checkout/sent/')}else window.location.assign(j.url);
     }catch{w?.close();setError('No connection. Check your internet and try again.');setBusy(false)}}
 
-  async function pay(e:React.FormEvent){e.preventDefault();setTouched(true);setError('');
+  async function pay(e:React.FormEvent){e.preventDefault();if(payingRef.current||busy)return;setTouched(true);setError('');
     if(!valid){const first=document.querySelector('.co-field.has-error input') as HTMLInputElement|null;first?.focus();return}
     if(!priced.length){setError('Your cart has no items with an online price. Please order on WhatsApp.');return}
-    setBusy(true);
-    try{const r=await fetch('/api/checkout/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:priced.map(x=>({slug:x.slug,qty:x.qty})),customer:d,upsells:chosen.map(o=>o.id)})});
-      const j=await r.json().catch(()=>({}));
-      if(!r.ok||!j.url){setError(j.error||'We could not start the payment. Please try again.');setBusy(false);return}
-      try{sessionStorage.setItem('magies-last-order',j.reference)}catch{}
-      window.location.assign(j.url);
-    }catch{setError('No connection. Check your internet and try again.');setBusy(false)}}
+    payingRef.current=true;setBusy(true);
+    const release=()=>{payingRef.current=false;setBusy(false)};
+    const payload=JSON.stringify({items:priced.map(x=>({slug:x.slug,qty:x.qty})),customer:d,upsells:chosen.map(o=>o.id)});
+    let attempt=attemptRef.current;
+    try{
+      if(!attempt||attempt.payload!==payload){
+        attemptRef.current=null;setPaymentAttempt(null);
+        const r=await fetch('/api/checkout/',{method:'POST',headers:{'Content-Type':'application/json'},body:payload});
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok||typeof j.accessCode!=='string'||!j.accessCode||typeof j.reference!=='string'||typeof j.url!=='string'||!j.url.startsWith('https://checkout.paystack.com/')){setError(j.error||'We could not start the payment. Please try again.');release();return}
+        attempt={payload,reference:j.reference,accessCode:j.accessCode,url:j.url};
+        attemptRef.current=attempt;setPaymentAttempt(attempt);
+        try{sessionStorage.setItem('magies-last-order',attempt.reference)}catch{}
+      }
+      const current=attempt;
+      try{
+        const Popup=await loadPaystackPopup();
+        new Popup().resumeTransaction(current.accessCode,{
+          onSuccess:()=>{window.location.assign('/checkout/complete/?reference='+encodeURIComponent(current.reference))},
+          onCancel:()=>{setError('Payment window closed. Your order is saved. Check payment status if you already approved a payment, or reopen the same checkout.');release()},
+          onError:()=>{setError('Paystack could not open the payment window. Use the secure payment link below or try again.');release()}
+        });
+      }catch{setError('Paystack could not open the payment window. Use the secure payment link below or try again.');release()}
+    }catch{setError('No connection. Check your internet and try again.');release()}}
 
   if(!items.length)return <main className="co-page"><div className="co-empty"><StoreIcon name="cart" size={56}/><h1>Your cart is empty</h1><p>Add a tool or machine to your cart, then come back here to pay with M-Pesa or card.</p><Link className="co-btn-pay" href="/shop/">Shop all products</Link></div></main>;
 
@@ -125,7 +159,8 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
           {unpriced.length>0&&<p className="co-note">Items marked "price on request" are not charged here. We confirm their price with you on WhatsApp.</p>}
           <dl className="co-totals"><div><dt>Subtotal</dt><dd>{ksh(subtotal+extras)}</dd></div>{saved>0&&<div className="co-save"><dt>You save today</dt><dd>{ksh(saved)}</dd></div>}<div><dt>{d.delivery_method==='pickup'?'Pickup at River Road':'Delivery'}</dt><dd>{d.delivery_method==='pickup'?'Free':'Confirmed by phone'}</dd></div><div className="co-total"><dt>Pay now</dt><dd>{ksh(total)}</dd></div></dl>
           {error&&<p className="co-error" role="alert">{error}</p>}
-          {ready&&<button type="submit" className="co-btn-pay" disabled={busy}>{busy?'Please wait...':<><StoreIcon name="secure" size={20}/>Pay {ksh(total)} securely</>}</button>}
+          {paymentAttempt&&error&&!busy&&<p className="co-note"><Link href={'/checkout/complete/?reference='+encodeURIComponent(paymentAttempt.reference)}>Check payment status</Link>{paymentAttempt.payload===JSON.stringify({items:priced.map(x=>({slug:x.slug,qty:x.qty})),customer:d,upsells:chosen.map(o=>o.id)})&&<> · <a href={paymentAttempt.url}>Open secure Paystack checkout</a></>}</p>}
+          {ready&&<button type="submit" className="co-btn-pay" disabled={busy}>{busy?'Please wait...':<><StoreIcon name="secure" size={20}/>Pay now · {ksh(total)}</>}</button>}
           {ready&&<p className="co-paywith">M-Pesa · Visa · Mastercard, processed by Paystack. We never see your PIN or card number.</p>}
           {ready&&<div className="co-or"><span>or</span></div>}
           <button type="button" className="co-btn-wa co-wa-checkout" disabled={busy} onClick={()=>void viaWhatsapp()}><StoreIcon name="chat" size={20}/>{busy&&!ready?'Please wait...':'Checkout via WhatsApp'}</button>
@@ -133,7 +168,7 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
           <ul className="co-trust"><li><StoreIcon name="shield" size={18}/>Genuine products with brand warranty</li><li><StoreIcon name="returns" size={18}/>Wrong or faulty item? Report it within 7 days</li><li><StoreIcon name="pin" size={18}/>Real shop on River Road, Nairobi</li><li><StoreIcon name="call" size={18}/>Questions? Call <a href="tel:+254728901605">0728 901 605</a></li></ul>
         </div>
       </aside>
-      <div className="co-sticky" aria-hidden={busy}><span><small>Pay now</small><strong>{ksh(total)}</strong></span>{ready?<><button type="submit" className="co-btn-pay" disabled={busy}>{busy?'Please wait...':'Pay securely'}</button><button type="button" className="co-sticky-wa" disabled={busy} onClick={()=>void viaWhatsapp()} aria-label="Checkout via WhatsApp"><StoreIcon name="chat" size={24}/></button></>:<button type="button" className="co-btn-wa co-wa-checkout" disabled={busy} onClick={()=>void viaWhatsapp()}><StoreIcon name="chat" size={20}/>Checkout via WhatsApp</button>}</div>
+      <div className="co-sticky" aria-hidden={busy}><span><small>Pay now</small><strong>{ksh(total)}</strong></span>{ready?<><button type="submit" className="co-btn-pay" disabled={busy}>{busy?'Please wait...':'Pay now'}</button><button type="button" className="co-sticky-wa" disabled={busy} onClick={()=>void viaWhatsapp()} aria-label="Checkout via WhatsApp"><StoreIcon name="chat" size={24}/></button></>:<button type="button" className="co-btn-wa co-wa-checkout" disabled={busy} onClick={()=>void viaWhatsapp()}><StoreIcon name="chat" size={20}/>Checkout via WhatsApp</button>}</div>
     </form>
   </main>;
 }
