@@ -10,6 +10,7 @@ RUN VITE_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL" VITE_SUPABASE_PUBLISHABLE_KEY=
 WORKDIR /app/next-storefront
 RUN npm install --no-audit --no-fund
 RUN mkdir -p public/admin-static && cp -a /app/dist-admin/. public/admin-static/
+ARG SEO_NOINDEX=0
 RUN MAGIES_CONTAINER_BUILD=1 NEXT_PUBLIC_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL" NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" npm run build
 
 FROM node:22-bookworm-slim AS runtime
