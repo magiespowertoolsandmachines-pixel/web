@@ -160,7 +160,8 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
           <dl className="co-totals"><div><dt>Subtotal</dt><dd>{ksh(subtotal+extras)}</dd></div>{saved>0&&<div className="co-save"><dt>You save today</dt><dd>{ksh(saved)}</dd></div>}<div><dt>{d.delivery_method==='pickup'?'Pickup at River Road':'Delivery'}</dt><dd>{d.delivery_method==='pickup'?'Free':'Confirmed by phone'}</dd></div><div className="co-total"><dt>Pay now</dt><dd>{ksh(total)}</dd></div></dl>
           {error&&<p className="co-error" role="alert">{error}</p>}
           {paymentAttempt&&error&&!busy&&<p className="co-note"><Link href={'/checkout/complete/?reference='+encodeURIComponent(paymentAttempt.reference)}>Check payment status</Link>{paymentAttempt.payload===JSON.stringify({items:priced.map(x=>({slug:x.slug,qty:x.qty})),customer:d,upsells:chosen.map(o=>o.id)})&&<> · <a href={paymentAttempt.url}>Open secure Paystack checkout</a></>}</p>}
-          {ready&&<button type="submit" className="co-btn-pay" disabled={busy}>{busy?'Please wait...':<><StoreIcon name="secure" size={20}/>Pay now · {ksh(total)}</>}</button>}
+          <button type="submit" className="co-btn-pay" disabled={busy||!ready||total<=0}>{busy?'Please wait...':<><StoreIcon name="secure" size={20}/>Pay now · {ksh(total)}</>}</button>
+          {!ready&&<p className="co-note" role="status">Online payment is temporarily unavailable. Please check back or order via WhatsApp.</p>}
           {ready&&<p className="co-paywith">M-Pesa · Visa · Mastercard, processed by Paystack. We never see your PIN or card number.</p>}
           {ready&&<div className="co-or"><span>or</span></div>}
           <button type="button" className="co-btn-wa co-wa-checkout" disabled={busy} onClick={()=>void viaWhatsapp()}><StoreIcon name="chat" size={20}/>{busy&&!ready?'Please wait...':'Checkout via WhatsApp'}</button>
@@ -168,7 +169,7 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
           <ul className="co-trust"><li><StoreIcon name="shield" size={18}/>Genuine products with brand warranty</li><li><StoreIcon name="returns" size={18}/>Wrong or faulty item? Report it within 7 days</li><li><StoreIcon name="pin" size={18}/>Real shop on River Road, Nairobi</li><li><StoreIcon name="call" size={18}/>Questions? Call <a href="tel:+254728901605">0728 901 605</a></li></ul>
         </div>
       </aside>
-      <div className="co-sticky" aria-hidden={busy}><span><small>Pay now</small><strong>{ksh(total)}</strong></span>{ready?<><button type="submit" className="co-btn-pay" disabled={busy}>{busy?'Please wait...':'Pay now'}</button><button type="button" className="co-sticky-wa" disabled={busy} onClick={()=>void viaWhatsapp()} aria-label="Checkout via WhatsApp"><StoreIcon name="chat" size={24}/></button></>:<button type="button" className="co-btn-wa co-wa-checkout" disabled={busy} onClick={()=>void viaWhatsapp()}><StoreIcon name="chat" size={20}/>Checkout via WhatsApp</button>}</div>
+      <div className="co-sticky" aria-hidden={busy}><span><small>Pay now</small><strong>{ksh(total)}</strong></span><><button type="submit" className="co-btn-pay" disabled={busy||!ready||total<=0}>{busy?'Please wait...':'Pay now'}</button><button type="button" className="co-btn-wa co-wa-checkout" disabled={busy} onClick={()=>void viaWhatsapp()}><StoreIcon name="chat" size={20}/>Checkout via WhatsApp</button></></div>
     </form>
   </main>;
 }
