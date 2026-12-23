@@ -19,7 +19,11 @@ async function rpc(name,args,key){
   const headers={apikey:key,'Content-Type':'application/json'};if(key.startsWith('eyJ'))headers.Authorization='Bearer '+key;
   const r=await fetch(projectUrl+'/rest/v1/rpc/'+name,{method:'POST',headers,body:JSON.stringify(args),cache:'no-store'});
   const text=await r.text();let json=null;try{json=JSON.parse(text)}catch{}
-  if(!r.ok)throw new CheckoutError(json?.message&&!/permission|function|schema/i.test(json.message)?json.message:'We could not create your order. Please try again or WhatsApp us on +254 728 901605.');
+  if(!r.ok){
+    console.error('[checkout] Supabase request failed',{operation:name,httpStatus:r.status});
+    if(r.status===401||r.status===403||/invalid (?:api )?key/i.test(String(json?.message||'')))throw new CheckoutError('Order service authentication failed (Supabase). Please contact the store.');
+    throw new CheckoutError(json?.message&&!/permission|function|schema/i.test(json.message)?json.message:'We could not create your order. Please try again or WhatsApp us on +254 728 901605.');
+  }
   return json;
 }
 
@@ -46,7 +50,11 @@ export function whatsappOrderUrl(o){return 'https://wa.me/'+WHATSAPP_NUMBER+'?te
 async function paystack(path,init={}){
   const r=await fetch(PAYSTACK+path,{...init,headers:{Authorization:'Bearer '+secretKey(),'Content-Type':'application/json',...(init.headers||{})},cache:'no-store'});
   const json=await r.json().catch(()=>null);
-  if(!r.ok||!json?.status)throw new CheckoutError(json?.message||'Payment service unavailable');
+  if(!r.ok||!json?.status){
+    console.error('[checkout] Paystack request failed',{operation:path.startsWith('/transaction/verify/')?'verify':'initialize',httpStatus:r.status});
+    if(r.status===401||r.status===403||/invalid key/i.test(String(json?.message||'')))throw new CheckoutError('Payment service authentication failed (Paystack). Please contact the store.');
+    throw new CheckoutError(json?.message||'Payment service unavailable');
+  }
   return json.data;
 }
 
