@@ -11,8 +11,6 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-latest
-    env:
-      SEO_NOINDEX: '1'
     defaults:
       run:
         working-directory: next-storefront
@@ -23,13 +21,13 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm test
-      - run: npm run build
+      - run: SEO_NOINDEX=1 npm run build
       - run: node scripts/budget.mjs
       - run: node scripts/legacy-route-report.mjs
       - name: Verify preview routes
         run: |
           set -x
-          npm run start -- --port 3100 > /tmp/magies-next.log 2>&1 &
+          SEO_NOINDEX=1 npm run start -- --port 3100 > /tmp/magies-next.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:3100/ > /tmp/magies-home.html && break; sleep 1; done
           grep -q 'Magies Power Tools' /tmp/magies-home.html
           grep -q 'Popular products' /tmp/magies-home.html
@@ -52,7 +50,7 @@ jobs:
           curl -fsS 'http://localhost:3100/search/?q=test' | grep -F 'found' > /dev/null
           curl -fsS http://localhost:3100/electricity-consumption-calculator/ | grep -F 'Electricity consumption calculator' > /dev/null
           curl -fsS http://localhost:3100/sitemap.xml | grep -F '<sitemapindex' > /dev/null
-          ! curl -fsS http://localhost:3100/sitemap.xml | grep -F '<loc>' > /dev/null
+          if curl -fsS http://localhost:3100/sitemap.xml | grep -F '<loc>' > /dev/null; then exit 1; fi
           curl -fsS 'http://localhost:3100/reference-library/?q=test' | grep -F 'Reference library' > /dev/null
           curl -fsS http://localhost:3100/robots.txt | grep -F 'Disallow: /' > /dev/null
           curl -fsSI http://localhost:3100/ | grep -iF 'x-robots-tag: noindex, nofollow' > /dev/null
