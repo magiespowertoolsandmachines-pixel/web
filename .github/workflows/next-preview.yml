@@ -38,7 +38,7 @@ jobs:
           grep -q 'Weighing Scales' /tmp/magies-home.html
           curl -fsS http://localhost:3100/product-category/weighing-scales/ | grep -F 'Weighing Scales' > /dev/null
           curl -fsS http://localhost:3100/categories/ | grep -F 'Salon Items' > /dev/null
-          curl -fsS http://localhost:3100/about/ | grep -F 'About Us' > /dev/null
+          curl -fsS http://localhost:3100/about/ | grep -F 'About Magies Power Tools' > /dev/null
           curl -fsS http://localhost:3100/contact/ | grep -F 'Contact Us' > /dev/null
           curl -fsS http://localhost:3100/privacy-policy/ | grep -F 'Data Protection Act' > /dev/null
           grep -q 'wa.me/254728901605' /tmp/magies-home.html
