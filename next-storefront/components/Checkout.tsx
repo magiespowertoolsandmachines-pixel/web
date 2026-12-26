@@ -9,9 +9,11 @@ import {StoreIcon} from './StoreIcon';
 export type Offer={id:string;slug:string;name:string;image:string|null;price:number;was:number|null;discount:number;pitch:string;trigger:'always'|'category'|'product';triggerSlug:string|null;stock:number};
 type Details={name:string;phone:string;email:string;delivery_method:'delivery'|'pickup';area:string;address:string;notes:string};
 type PopupCallbacks={onSuccess:()=>void;onCancel:()=>void;onError:()=>void;onLoad:(response:{accessCode?:string})=>void};
-type PopupOptions={key:string;email:string;amount:number;currency:string;reference:string;phone:string;channels:string[]};
+type PopupOptions={key:string;email:string;amount:number;currency:string;reference:string;phone:string;channels:string[];metadata?:Record<string,unknown>};
 type PopupConstructor=new()=>{newTransaction:(options:PopupOptions&PopupCallbacks)=>unknown;resumeTransaction:(accessCode:string,callbacks:PopupCallbacks)=>unknown};
-type Attempt={payload:string;reference:string;popup:PopupOptions;accessCode?:string};
+type Attempt={payload:string;reference:string;popup?:PopupOptions;accessCode?:string};
+const codeOk=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_-]+$/.test(v);
+const popupOk=(p:PopupOptions|undefined,reference:string)=>!!p&&/^pk_(live|test)_[A-Za-z0-9]+$/.test(p.key)&&p.reference===reference&&p.currency==='KES'&&Number.isSafeInteger(p.amount)&&p.amount>0;
 let popupLoader:Promise<PopupConstructor>|null=null;
 function loadPaystackPopup():Promise<PopupConstructor>{
   const browser=window as Window&{PaystackPop?:PopupConstructor};
@@ -91,8 +93,8 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
         attemptRef.current=null;setPaymentAttempt(null);
         const r=await fetch('/api/checkout/',{method:'POST',headers:{'Content-Type':'application/json'},body:payload});
         const j=await r.json().catch(()=>({}));
-        if(!r.ok||typeof j.reference!=='string'||!j.popup||!/^pk_(live|test)_[A-Za-z0-9]+$/.test(j.popup.key)||j.popup.reference!==j.reference||j.popup.currency!=='KES'||!Number.isSafeInteger(j.popup.amount)||j.popup.amount<=0){setError(j.error||'We could not start the payment. Please try again.');release();return}
-        attempt={payload,reference:j.reference,popup:j.popup};
+        if(!r.ok||typeof j.reference!=='string'||!(codeOk(j.accessCode)||popupOk(j.popup,j.reference))){setError(j.error||'We could not start the payment. Please try again.');release();return}
+        attempt={payload,reference:j.reference,popup:j.popup,accessCode:codeOk(j.accessCode)?j.accessCode:undefined};
         attemptRef.current=attempt;setPaymentAttempt(attempt);
         try{sessionStorage.setItem('magies-last-order',attempt.reference)}catch{}
       }
@@ -101,13 +103,14 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
         const Popup=await loadPaystackPopup();
         const popup=new Popup();
         const callbacks:PopupCallbacks={
-          onLoad:response=>{if(typeof response?.accessCode==='string'&&/^[A-Za-z0-9_-]+$/.test(response.accessCode)){current.accessCode=response.accessCode;setPaymentAttempt({...current})}},
+          onLoad:response=>{if(codeOk(response?.accessCode)){current.accessCode=response.accessCode;setPaymentAttempt({...current})}},
           onSuccess:()=>{window.location.assign('/checkout/complete/?reference='+encodeURIComponent(current.reference))},
           onCancel:()=>{setError('Payment window closed. Your order is saved. Check payment status before trying again.');release()},
-          onError:()=>{setError('Paystack could not open the payment window. Check payment status or contact the store.');release()}
+          // A reference can be used once: if Paystack never opened it, the next try must start a fresh order.
+          onError:()=>{if(!current.accessCode)attemptRef.current=null;setError('Paystack could not open the payment window. Please try again, or order on WhatsApp.');release()}
         };
         if(current.accessCode)popup.resumeTransaction(current.accessCode,callbacks);
-        else popup.newTransaction({...current.popup,...callbacks});
+        else if(current.popup)popup.newTransaction({...current.popup,...callbacks});
       }catch{setError('Paystack could not open the payment window. Check payment status or try again.');release()}
     }catch{setError('No connection. Check your internet and try again.');release()}}
 
@@ -164,7 +167,7 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
           {unpriced.length>0&&<p className="co-note">Items marked "price on request" are not charged here. We confirm their price with you on WhatsApp.</p>}
           <dl className="co-totals"><div><dt>Subtotal</dt><dd>{ksh(subtotal+extras)}</dd></div>{saved>0&&<div className="co-save"><dt>You save today</dt><dd>{ksh(saved)}</dd></div>}<div><dt>{d.delivery_method==='pickup'?'Pickup at River Road':'Delivery'}</dt><dd>{d.delivery_method==='pickup'?'Free':'Confirmed by phone'}</dd></div><div className="co-total"><dt>Pay now</dt><dd>{ksh(total)}</dd></div></dl>
           {error&&<p className="co-error" role="alert">{error}</p>}
-          {paymentAttempt&&error&&!busy&&<p className="co-note"><Link href={'/checkout/complete/?reference='+encodeURIComponent(paymentAttempt.reference)}>Check payment status</Link></p>}
+          {paymentAttempt&&error&&!busy&&<p className="co-note"><Link href={'/checkout/complete/?reference='+encodeURIComponent(paymentAttempt.reference)}>Check payment status</Link>{paymentAttempt.accessCode&&paymentAttempt.payload===JSON.stringify({items:priced.map(x=>({slug:x.slug,qty:x.qty})),customer:d,upsells:chosen.map(o=>o.id)})&&<> · <a href={'https://checkout.paystack.com/'+paymentAttempt.accessCode}>Open secure Paystack checkout</a></>}</p>}
           <button type="submit" className="co-btn-pay" disabled={busy||!ready||total<=0}>{busy?'Please wait...':<><StoreIcon name="secure" size={20}/>Pay now · {ksh(total)}</>}</button>
           {!ready&&<p className="co-note" role="status">Online payment is temporarily unavailable. Please check back or order via WhatsApp.</p>}
           {ready&&<p className="co-paywith">M-Pesa · Visa · Mastercard, processed by Paystack. We never see your PIN or card number.</p>}

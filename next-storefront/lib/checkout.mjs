@@ -2,6 +2,7 @@
 // start a Paystack payment, verify it, and record it as paid.
 // Keys live in the hosting environment, never in the repository:
 //   PAYSTACK_SECRET_KEY            Paystack secret key (sk_live_... or sk_test_...)
+//   PAYSTACK_PUBLIC_KEY            Paystack public key from the same account and mode (optional: enables the direct popup)
 //   SUPABASE_SERVICE_ROLE_KEY      Supabase secret / service-role key, used only to mark orders paid
 import crypto from 'node:crypto';
 import {projectUrl,projectPublishableKey} from './browser-config.mjs';
@@ -13,7 +14,9 @@ const env=()=>process.env;
 const secretKey=()=>String(env().PAYSTACK_SECRET_KEY||'').trim();
 const publicKey=()=>String(env().PAYSTACK_PUBLIC_KEY||'').trim();
 const serviceKey=()=>env().SUPABASE_SERVICE_ROLE_KEY||env().SUPABASE_SECRET_KEY||'';
-export function checkoutReady(){return /^sk_(live|test)_[A-Za-z0-9]+$/.test(secretKey())&&/^pk_(live|test)_[A-Za-z0-9]+$/.test(publicKey())&&secretKey().split('_')[1]===publicKey().split('_')[1]&&!!serviceKey()}
+export function checkoutReady(){return /^sk_(live|test)_[A-Za-z0-9]+$/.test(secretKey())}
+/** The direct popup also needs a public key in the same mode and the key that reads orders. Without them checkout uses startPayment. */
+export function popupReady(){return checkoutReady()&&/^pk_(live|test)_[A-Za-z0-9]+$/.test(publicKey())&&secretKey().split('_')[1]===publicKey().split('_')[1]&&!!serviceKey()}
 export function siteOrigin(){return (env().SITE_URL||SITE).replace(/\/$/,'')}
 
 async function rpc(name,args,key){
@@ -65,7 +68,7 @@ export async function checkPopupCredentials(){
   await paystack('/transaction?perPage=1');
 }
 export function popupOptions(order){
-  return {key:publicKey(),email:order.email||order.phone+'@customers.magiespowertoolsandmachines.co.ke',amount:Math.round(Number(order.amount)*100),currency:'KES',reference:order.reference,phone:order.phone,channels:['mobile_money','card']};
+  return {key:publicKey(),email:order.email||order.phone+'@customers.magiespowertoolsandmachines.co.ke',amount:Math.round(Number(order.amount)*100),currency:'KES',reference:order.reference,phone:order.phone,channels:['mobile_money','card'],metadata:{order_reference:order.reference,custom_fields:[{display_name:'Order',variable_name:'order',value:order.reference},{display_name:'Phone',variable_name:'phone',value:order.phone}]}};
 }
 async function findPaymentOrder(reference){
   const key=serviceKey();if(!key)throw new CheckoutError('Order verification is unavailable.');
@@ -99,7 +102,11 @@ export async function verifyAndRecord(reference){
   const paid=tx?.status==='success'&&tx.currency==='KES'&&tx.reference===reference&&tx.domain===secretKey().split('_')[1];
   if(!paid)return {state:tx?.status==='abandoned'||tx?.status==='failed'?'failed':'pending',reference};
   const stored=await findPaymentOrder(reference);
-  if(!stored||stored.source!=='website-checkout'||!Number.isSafeInteger(tx.amount)||tx.amount!==Math.round(Number(stored.total)*100))return {state:'pending',reference};
+  if(!stored||stored.source!=='website-checkout'||!Number.isSafeInteger(tx.amount)||tx.amount!==Math.round(Number(stored.total)*100)){
+    // Retrying cannot fix this, so it is logged for staff to check against the Paystack dashboard.
+    console.error('[checkout] payment does not match its order, check it in Paystack',{reference,paid:tx.amount/100,expected:stored?Number(stored.total):null});
+    return {state:'pending',reference,mismatch:true};
+  }
   // Test transactions must never mark production orders as paid.
   if(tx.domain!=='live')return {state:'pending',reference};
   let recorded=false;
