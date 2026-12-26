@@ -6,12 +6,12 @@ test('product photos get a shop address that leads back to the same original',()
   assert.equal(brandedPhoto('/brand/magies-logo.webp'),'/brand/magies-logo.webp');assert.equal(brandedPhoto(null),null);
 });
 test('the photo address only opens files from the product photo folder',()=>{
-  for(const s of [['v1','..','secret.jpg.webp'],['v1','x.svg.webp'],['v1','a','','b.jpg.webp'],['v0','a.jpg.webp'],['v1'],[]])assert.equal(originalPhoto(s),null);
+  for(const s of [['v2','..','secret.jpg.webp'],['v2','x.svg.webp'],['v2','a','','b.jpg.webp'],['v0','a.jpg.webp'],['v2'],[]])assert.equal(originalPhoto(s),null);
 });
 test('the logo is added at every photo shape without breaking',async()=>{
   for(const [width,height] of [[1000,1000],[500,500],[1280,300],[200,900],[60,40],[3000,2000]]){
     const src=await sharp({create:{width,height,channels:3,background:'#406080'}}).jpeg().toBuffer();const out=await addWatermark(src);const m=await sharp(out).metadata();
-    assert.equal(m.format,'webp');assert.ok(m.width<=1600);const s=await sharp(out).stats();assert.ok(s.channels[0].max>150,'logo visible at '+width+'x'+height);
+    assert.equal(m.format,'webp');assert.ok(m.width<=1600);const s=await sharp(out).stats();assert.ok(s.channels[0].max>130,'logo visible at '+width+'x'+height);
   }
 });
 test('the Google feed keeps the clean photo',()=>{

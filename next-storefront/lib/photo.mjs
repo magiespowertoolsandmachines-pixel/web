@@ -4,7 +4,7 @@
 const BUCKET='/storage/v1/object/public/product-images/';
 const HOST='https://uqnwusplfgrziuhmvjwi.supabase.co';
 // Raise the version whenever the logo or its style changes, so browsers and caches fetch new copies.
-export const PHOTO_VERSION='v1';
+export const PHOTO_VERSION='v2';
 const SAFE=/^[a-zA-Z0-9_/-]+\.(?:png|jpe?g|webp)$/i;
 export function brandedPhoto(src){
   if(typeof src!=='string'||!src.startsWith(HOST+BUCKET))return src;
