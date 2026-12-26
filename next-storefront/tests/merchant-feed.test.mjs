@@ -16,6 +16,9 @@ test('products Google would reject are skipped',()=>{
   assert.equal(feedSkipReason({...base,price:0}),'no price');
   assert.equal(feedSkipReason({...base,image:null}),'no image');
   assert.equal(feedSkipReason({...base,noindex:true}),'hidden from search');
+  assert.equal(feedSkipReason({...base,brand:'Makita'}),'brand paperwork needed');
+  assert.equal(feedSkipReason({...base,brand:'DeWalt'}),'brand paperwork needed');
+  assert.equal(feedSkipReason({...base,brand:'Meakida'}),null);
   assert.equal(buildMerchantFeed([base,{...base,image:null}],{site:'s',title:'t'}).skipped,1);
 });
 test('description is plain text and escaped',()=>{

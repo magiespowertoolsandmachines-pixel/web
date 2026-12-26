@@ -1,0 +1,3 @@
+// Google Maps embed of the Magies shop (owner supplied, December 2026).
+const EMBED='https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3988.818817524893!2d36.82750300000001!3d-1.2825141!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182f11d7107f44d5%3A0x2d475d884ebb25fd!2sMagies%20Powertools%20and%20Machines!5e0!3m2!1sen!2ske!4v1798320633015!5m2!1sen!2ske';
+export function ShopMap(){return <iframe src={EMBED} title="Map to the Magies shop on River Road, Nairobi" width={600} height={450} style={{border:0,width:'100%',height:380,borderRadius:16}} allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin"/>}

@@ -88,10 +88,15 @@ function categoryPath(product,categories){
   return names.join(' > ');
 }
 
+// Brands kept out of the Merchant Center feed (owner instruction, 27 December 2026): no authorised
+// distributor paperwork is held. Remove a brand here only once that paperwork exists.
+export const FEED_EXCLUDED_BRANDS=new Set(['makita','dewalt']);
+
 // Reasons a product is left out, so the admin can see why (also used by tests).
 export function feedSkipReason(p){
   if(!p.id)return 'no id';
   if(p.noindex)return 'hidden from search';
+  if(FEED_EXCLUDED_BRANDS.has(String(p.brand??'').trim().toLowerCase()))return 'brand paperwork needed';
   if(p.canonicalUrl&&!p.canonicalUrl.includes('/product/'+p.slug))return 'canonical points elsewhere';
   if(!(p.price>0))return 'no price';
   if(!p.image)return 'no image';

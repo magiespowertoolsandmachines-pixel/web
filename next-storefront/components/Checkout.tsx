@@ -124,7 +124,7 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
           <h2><span className="co-num">2</span>Delivery or pickup</h2>
           <div className="co-choice" role="radiogroup" aria-label="Delivery or pickup">
             <label className={d.delivery_method==='delivery'?'is-on':''}><input type="radio" name="dm" checked={d.delivery_method==='delivery'} onChange={()=>set('delivery_method','delivery')}/><StoreIcon name="truck" size={22}/><span><strong>Deliver to me</strong><small>Any county. Nairobi same or next day.</small></span></label>
-            <label className={d.delivery_method==='pickup'?'is-on':''}><input type="radio" name="dm" checked={d.delivery_method==='pickup'} onChange={()=>set('delivery_method','pickup')}/><StoreIcon name="pin" size={22}/><span><strong>Pick up, free</strong><small>Our shop on River Road, Nairobi.</small></span></label>
+            <label className={d.delivery_method==='pickup'?'is-on':''}><input type="radio" name="dm" checked={d.delivery_method==='pickup'} onChange={()=>set('delivery_method','pickup')}/><StoreIcon name="pin" size={22}/><span><strong>Pick up, free</strong><small>Shop 1, Spiral Heights Towers Guest House, River Road, Nairobi.</small></span></label>
           </div>
           {d.delivery_method==='delivery'?<>
             <Field label="Town or area" error={touched?errors.area:''}><input name="area" autoComplete="address-level2" value={d.area} onChange={e=>set('area',e.target.value)} placeholder="e.g. Ruiru, Kisumu CBD, Eldoret" required/></Field>

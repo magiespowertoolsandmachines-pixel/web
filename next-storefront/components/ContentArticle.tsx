@@ -1,4 +1,4 @@
-import Link from 'next/link';import {ApprovedImage} from './ApprovedImage';import {type Page,routeFor} from '../lib/content.mjs';import {RichText,richBlocks} from './RichText';import {autoLink,type LinkTarget} from '../lib/autolink.mjs';import {abs,breadcrumbLd,clip,ldJson} from '../lib/seo.mjs';
+import Link from 'next/link';import {ApprovedImage} from './ApprovedImage';import {type Page,routeFor} from '../lib/content.mjs';import {ShopMap} from './ShopMap';import {RichText,richBlocks} from './RichText';import {autoLink,type LinkTarget} from '../lib/autolink.mjs';import {abs,breadcrumbLd,clip,ldJson} from '../lib/seo.mjs';
 const HUBS:Record<string,string>={blog:'Blog','knowledge-centre':'Knowledge centre',glossary:'Glossary',resources:'Resources','store-locations':'Store locations',manuals:'Manuals','manuals-datasheets':'Manuals & data sheets'};
 const PAGE_TYPE:Record<string,string>={about:'AboutPage',contact:'ContactPage','store-locations':'ContactPage'};
 // Content pages and blog posts: Markdown from the admin rich-text editor (same renderer as product pages).
@@ -17,4 +17,5 @@ export function ContentArticle({page,links,related=[]}:{page:Page;links?:LinkTar
     {page.author_name&&<p>By {page.author_name}</p>}{page.modified_at&&<p className="text-sm">Updated <time dateTime={page.modified_at}>{page.modified_at.slice(0,10)}</time></p>}
     {headings.length>1&&<nav aria-label="On this page" className="rounded-xl border border-slate-200 dark:border-slate-700 p-4"><strong>On this page</strong>{headings.map(b=><a key={b.id} href={'#'+b.id} className="block underline py-1">{b.text?.replace(/[*_`]/g,'')}</a>)}</nav>}
     <div className="pdp-details content-body">{isPost&&related.length>0&&blocks.length>=8?(()=>{const middle=Math.ceil(blocks.length/2);const next=blocks.findIndex((b,i)=>i>=middle&&(b.kind==='h2'||b.kind==='h3'));const split=next>0?next:middle;return <><RichText blocks={blocks.slice(0,split)} altFallback={page.title}/><aside className="blog-inline-related" aria-label="Related reading"><strong>Read also</strong>{related.slice(0,2).map(p=><Link key={p.slug} href={routeFor(p)!}>{p.title} →</Link>)}</aside><RichText blocks={blocks.slice(split)} altFallback={page.title}/></>})():<RichText blocks={blocks} altFallback={page.title}/>}</div>
+    {(page.slug==='contact'||page.slug==='store-locations')&&<ShopMap/>}
   </article>}
