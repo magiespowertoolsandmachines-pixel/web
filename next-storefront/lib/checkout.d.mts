@@ -2,6 +2,9 @@ export class CheckoutError extends Error{}
 export type CheckoutOrder={reference:string;amount:number;email:string|null;phone:string;name:string;lines:{name:string;qty:number;unit:number;upsell?:boolean}[]};
 export type Upsell={id:string;slug:string;trigger:'always'|'category'|'product';triggerSlug:string|null;pitch:string;discount:number};
 export function checkoutReady():boolean;
+export function checkPopupCredentials():Promise<void>;
+export function checkPopupOrder(order:CheckoutOrder):Promise<void>;
+export function popupOptions(order:CheckoutOrder):{key:string;email:string;amount:number;currency:string;reference:string;phone:string;channels:string[]};
 export function siteOrigin():string;
 export function createOrder(input:{items:unknown;customer:unknown;upsells:unknown;channel?:"paystack"|"whatsapp"}):Promise<CheckoutOrder&{delivery_method?:string;area?:string;address?:string;notes?:string}>;
 export function startPayment(order:CheckoutOrder):Promise<{authorization_url:string;access_code:string;reference:string}>;

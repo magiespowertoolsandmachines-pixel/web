@@ -17,20 +17,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t magies-unified-preview .
+      - run: docker build --build-arg SEO_NOINDEX=1 -t magies-unified-preview .
       - name: Verify public preview and staff entry
         run: |
-          docker run -d --name magies-preview -e PORT=3100 -p 3100:3100 magies-unified-preview
+          set -x
+          docker run -d --name magies-preview -e SEO_NOINDEX=1 -e PORT=3100 -p 3100:3100 magies-unified-preview
           trap 'docker logs magies-preview; docker rm -f magies-preview' EXIT
           for i in $(seq 1 30); do curl -fsS http://localhost:3100/ > /tmp/home.html && break; sleep 1; done
           grep -q 'Popular products' /tmp/home.html
           ! grep -q 'Workshop Storage Box' /tmp/home.html
-          curl -fsS http://localhost:3100/product/edon-wet-dry-vacuum-30l/ | grep -q 'EDON 30L'
+          curl -fsS http://localhost:3100/product/edon-wet-dry-vacuum-30l/ | grep -F 'EDON 30L' > /dev/null
           curl -fsSL http://localhost:3100/admin/ > /tmp/admin.html
           grep -q 'Staff workspace' /tmp/admin.html
           asset=$(grep -oE '/admin-static/assets/[^"]+\.js' /tmp/admin.html | head -1)
           test -n "$asset"
           curl -fsS "http://localhost:3100$asset" -o /tmp/admin.js
           test -s /tmp/admin.js
-          curl -fsS http://localhost:3100/account/ | grep -q 'Loading account'
-          curl -fsSI http://localhost:3100/ | grep -qi 'x-robots-tag: noindex, nofollow'
+          curl -fsS http://localhost:3100/account/ | grep -F 'Loading account' > /dev/null
+          curl -fsSI http://localhost:3100/ | grep -iF 'x-robots-tag: noindex, nofollow' > /dev/null

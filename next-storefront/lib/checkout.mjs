@@ -10,9 +10,10 @@ import {SITE} from './seo.mjs';
 const PAYSTACK='https://api.paystack.co';
 export class CheckoutError extends Error{}
 const env=()=>process.env;
-const secretKey=()=>env().PAYSTACK_SECRET_KEY||'';
+const secretKey=()=>String(env().PAYSTACK_SECRET_KEY||'').trim();
+const publicKey=()=>String(env().PAYSTACK_PUBLIC_KEY||'').trim();
 const serviceKey=()=>env().SUPABASE_SERVICE_ROLE_KEY||env().SUPABASE_SECRET_KEY||'';
-export function checkoutReady(){return /^sk_(live|test)_[A-Za-z0-9]+$/.test(secretKey())}
+export function checkoutReady(){return /^sk_(live|test)_[A-Za-z0-9]+$/.test(secretKey())&&/^pk_(live|test)_[A-Za-z0-9]+$/.test(publicKey())&&secretKey().split('_')[1]===publicKey().split('_')[1]&&!!serviceKey()}
 export function siteOrigin(){return (env().SITE_URL||SITE).replace(/\/$/,'')}
 
 async function rpc(name,args,key){
@@ -51,11 +52,33 @@ async function paystack(path,init={}){
   const r=await fetch(PAYSTACK+path,{...init,headers:{Authorization:'Bearer '+secretKey(),'Content-Type':'application/json',...(init.headers||{})},cache:'no-store'});
   const json=await r.json().catch(()=>null);
   if(!r.ok||!json?.status){
-    console.error('[checkout] Paystack request failed',{operation:path.startsWith('/transaction/verify/')?'verify':'initialize',httpStatus:r.status});
+    console.error('[checkout] Paystack request failed',{operation:path.startsWith('/transaction/verify/')?'verify':path.startsWith('/transaction?')?'credential-check':'initialize',httpStatus:r.status});
     if(r.status===401||r.status===403||/invalid key/i.test(String(json?.message||'')))throw new CheckoutError('Payment service authentication failed (Paystack). Please contact the store.');
     throw new CheckoutError(json?.message||'Payment service unavailable');
   }
   return json.data;
+}
+
+/** Read-only credential check before making a customer payment possible. */
+export async function checkPopupCredentials(){
+  if(!checkoutReady())throw new CheckoutError('Online payment is not configured.');
+  await paystack('/transaction?perPage=1');
+}
+export function popupOptions(order){
+  return {key:publicKey(),email:order.email||order.phone+'@customers.magiespowertoolsandmachines.co.ke',amount:Math.round(Number(order.amount)*100),currency:'KES',reference:order.reference,phone:order.phone,channels:['mobile_money','card']};
+}
+async function findPaymentOrder(reference){
+  const key=serviceKey();if(!key)throw new CheckoutError('Order verification is unavailable.');
+  const url=new URL('/rest/v1/orders',projectUrl);
+  url.searchParams.set('reference','eq.'+reference);url.searchParams.set('select','reference,total,source,delivery_method');url.searchParams.set('limit','1');
+  const headers={apikey:key,Accept:'application/json'};if(key.startsWith('eyJ'))headers.Authorization='Bearer '+key;
+  const r=await fetch(url,{headers,cache:'no-store'});
+  if(!r.ok)throw new CheckoutError('Order verification is unavailable.');
+  const rows=await r.json();return rows?.[0]||null;
+}
+export async function checkPopupOrder(order){
+  const stored=await findPaymentOrder(order.reference);
+  if(!stored||stored.source!=='website-checkout'||Math.round(Number(stored.total)*100)!==Math.round(Number(order.amount)*100))throw new CheckoutError('We could not validate this order.');
 }
 
 /** Start a Paystack payment for an order created by createOrder. Returns {authorization_url, access_code, reference}. */
@@ -73,8 +96,12 @@ export async function startPayment(order){
 export async function verifyAndRecord(reference){
   if(!/^MAG-\d{6}-[A-F0-9]{6}$/.test(String(reference||'')))return {state:'invalid'};
   const tx=await paystack('/transaction/verify/'+encodeURIComponent(reference));
-  const paid=tx?.status==='success'&&tx.currency==='KES';
+  const paid=tx?.status==='success'&&tx.currency==='KES'&&tx.reference===reference&&tx.domain===secretKey().split('_')[1];
   if(!paid)return {state:tx?.status==='abandoned'||tx?.status==='failed'?'failed':'pending',reference};
+  const stored=await findPaymentOrder(reference);
+  if(!stored||stored.source!=='website-checkout'||!Number.isSafeInteger(tx.amount)||tx.amount!==Math.round(Number(stored.total)*100))return {state:'pending',reference};
+  // Test transactions must never mark production orders as paid.
+  if(tx.domain!=='live')return {state:'pending',reference};
   let recorded=false;
   if(serviceKey()){
     try{await rpc('confirm_checkout_payment',{p_reference:reference,p_amount:tx.amount/100,p_channel:tx.channel||'',p_paid_at:tx.paid_at||null,
@@ -82,8 +109,9 @@ export async function verifyAndRecord(reference){
         card:tx.authorization?.card_type?{type:tx.authorization.card_type,last4:tx.authorization.last4,bank:tx.authorization.bank}:undefined}},serviceKey());recorded=true}
     catch(e){console.error('[checkout] could not record payment',reference,e?.message)}
   }else console.error('[checkout] SUPABASE_SERVICE_ROLE_KEY is not set: payment',reference,'was verified but not recorded');
+  if(!recorded)return {state:'pending',reference};
   return {state:'paid',reference,amount:tx.amount/100,channel:tx.channel,recorded,
-    email:String(tx.customer?.email||''),paidAt:tx.paid_at||null,deliveryMethod:tx.metadata?.delivery_method==='pickup'?'pickup':'delivery'};
+    email:String(tx.customer?.email||''),paidAt:tx.paid_at||null,deliveryMethod:stored.delivery_method==='pickup'?'pickup':'delivery'};
 }
 
 /** Check the x-paystack-signature header of a webhook. */
