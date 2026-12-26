@@ -1,4 +1,4 @@
-import Link from 'next/link';import Image from 'next/image';import {notFound} from 'next/navigation';import {StoreIcon} from './StoreIcon';import type {Metadata} from 'next';
+import {brandedPhoto} from '../lib/photo.mjs';import Link from 'next/link';import Image from 'next/image';import {notFound} from 'next/navigation';import {StoreIcon} from './StoreIcon';import type {Metadata} from 'next';
 import {ProductGrid} from './ProductCard';import {abs,breadcrumbLd,itemListLd,ldJson,clip} from '../lib/seo.mjs';import {redirectOr404} from '../lib/redirects';import {Pagination,paged,pagedMeta} from './Pagination';import {ListingPage} from './ListingPage';
 import {loadBrands,brandList,categoryTree,hotDeals,loadCategories,loadProducts,newArrivals,productsInCategory,storeContact,storePromises,todaysDeals,whatsappLink} from '../lib/store.mjs';
 // Shared renderers so /x/ and /x/page/N/ are both static, cached (ISR) pages.
@@ -40,7 +40,7 @@ export async function CategoryPage({slug,page}:{slug:string;page:number}){const 
     <section className="cath-hero"><div className="cath-hero-copy"><nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/categories/">Categories</Link> / {parent&&<><Link href={'/product-category/'+parent.slug+'/'}>{parent.name}</Link> / </>}<span aria-current="page">{c.name}</span></nav>
       <h1>{c.name}{p.page>1?<span className="page-sub">, page {p.page}</span>:null}</h1>{p.page===1&&<p className="cath-intro">{intro}</p>}
       <ul className="cath-facts">{rows.length>0&&<li><strong>{rows.length}</strong> product{rows.length===1?'':'s'}</li>}{from>0&&<li>From <strong>{ksh(from)}</strong></li>}{bestOff>0&&<li className="is-hot">Up to <strong>{bestOff}% off</strong></li>}<li>Countrywide delivery</li></ul></div>
-      {pics.length>0&&<div className={'cath-collage n'+pics.length} aria-hidden="true">{pics.map((r,i)=><span key={r.slug} className={'cath-pic p'+i}><Image src={r.image!} alt={r.imageAlt||r.name} fill sizes="200px" className="cath-pic-img"/></span>)}</div>}
+      {pics.length>0&&<div className={'cath-collage n'+pics.length} aria-hidden="true">{pics.map((r,i)=><span key={r.slug} className={'cath-pic p'+i}><Image src={brandedPhoto(r.image!)} alt={r.imageAlt||r.name} fill sizes="200px" className="cath-pic-img"/></span>)}</div>}
     </section>
     {chips.length>0&&<nav className="cath-chips" aria-label={children.length?'Sub-categories':'Related categories'}><span className="cath-chips-label">{children.length?'Shop by type':'More in '+(parent?.name??'this range')}</span>{chips.map(k=><Link key={k.slug} href={'/product-category/'+k.slug+'/'} aria-current={k.slug===c.slug?'page':undefined}>{k.name}</Link>)}</nav>}
     {related.length>0&&<nav className="cath-chips" aria-label="Related categories"><span className="cath-chips-label">Related categories</span>{related.map(k=><Link key={k.slug} href={'/product-category/'+k.slug+'/'}>{k.name}</Link>)}</nav>}

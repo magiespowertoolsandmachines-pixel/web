@@ -1,4 +1,4 @@
-import Link from 'next/link';import Image from 'next/image';import {AccountMenu} from './AccountMenu';import {CartButton} from './Cart';import {MobileMenu,MegaCloser,MenuOpenButton} from './MobileMenu';
+import {brandedPhoto} from '../lib/photo.mjs';import Link from 'next/link';import Image from 'next/image';import {AccountMenu} from './AccountMenu';import {CartButton} from './Cart';import {MobileMenu,MegaCloser,MenuOpenButton} from './MobileMenu';
 import {categoryTree,loadCategories,loadProducts,priceLabel,storeContact,whatsappLink} from '../lib/store.mjs';import {StoreIcon,categoryIcon} from './StoreIcon';
 // Main menu: highest-demand product categories first (Baymard: top level = product categories).
 // Every panel is plain server-rendered links so Google can crawl the whole catalogue structure.
@@ -10,7 +10,7 @@ function Pick({p,label,href,cta}:{p:P|undefined;label:string;href:string;cta:str
   if(!p)return <Link href={href} className="mm-promo mm-promo-empty"><span className="mm-promo-tag">Magies</span><strong>{cta}</strong><span className="mm-promo-cta">Shop now <StoreIcon name="arrow-right" size={16}/></span></Link>;
   const now=p.salePrice??p.price;
   return <div className="mm-promo"><span className="mm-promo-tag">{label}</span>
-    <Link href={'/product/'+p.slug+'/'} className="mm-promo-media" tabIndex={-1} aria-hidden="true">{p.image&&<Image src={p.image} alt={p.imageAlt||p.name} fill sizes="220px" loading="lazy" className="mm-promo-img"/>}{p.percent?<span className="mm-promo-off">-{p.percent}%</span>:null}</Link>
+    <Link href={'/product/'+p.slug+'/'} className="mm-promo-media" tabIndex={-1} aria-hidden="true">{p.image&&<Image src={brandedPhoto(p.image)} alt={p.imageAlt||p.name} fill sizes="220px" loading="lazy" className="mm-promo-img"/>}{p.percent?<span className="mm-promo-off">-{p.percent}%</span>:null}</Link>
     <Link href={'/product/'+p.slug+'/'} className="mm-promo-name">{p.name}</Link>
     <p className="mm-promo-price"><strong>{priceLabel(now)}</strong>{p.salePrice!=null&&p.salePrice<p.price?<del>{priceLabel(p.price)}</del>:null}</p>
     <Link href={href} className="mm-promo-cta">{cta} <StoreIcon name="arrow-right" size={16}/></Link></div>;

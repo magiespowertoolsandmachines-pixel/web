@@ -1,4 +1,4 @@
-import Link from 'next/link';import Image from 'next/image';import type {Metadata} from 'next';
+import {brandedPhoto} from '../../lib/photo.mjs';import Link from 'next/link';import Image from 'next/image';import type {Metadata} from 'next';
 import {categoryTree,loadCategories,loadProducts,productsInCategory} from '../../lib/store.mjs';import {StoreIcon,categoryIcon} from '../../components/StoreIcon';import {breadcrumbLd,ldJson} from '../../lib/seo.mjs';
 export const revalidate=60;
 export const metadata:Metadata={title:{absolute:'Shop by Category: Power Tools & Machines in Kenya | Magies'},description:'Browse every Magies category: drills, saws, grinders, water pumps, welding machines, generators, weighing scales, farm and business machines. Countrywide delivery and M-Pesa.',alternates:{canonical:'/categories/'}};
@@ -21,7 +21,7 @@ return <div className="catx"><script type="application/ld+json" dangerouslySetIn
   <div className="store-wrap catx-body">{groups.map((g,gi)=><section key={g.id} id={g.id} className="catx-group" aria-labelledby={g.id+'-h'}>
     <header><div><h2 id={g.id+'-h'}>{g.title}</h2><p>{g.text}</p></div><span>{g.cats.reduce((n,c)=>n+c.count,0)} products</span></header>
     <ul className="catx-grid">{g.cats.map((c,ci)=><li key={c.slug} className="catx-card">
-      <Link href={'/product-category/'+c.slug+'/'} className="catx-media" aria-label={'Shop '+c.name}>{c.image?<Image src={c.image} alt={c.alt||c.name} fill sizes="(max-width: 640px) 48vw, (max-width: 1100px) 32vw, 300px" className="catx-photo" loading={gi===0&&ci<4?'eager':'lazy'}/>:<span className="catx-icon"><StoreIcon name={categoryIcon(c.slug)} size={46}/></span>}{c.count>0&&<span className="catx-count">{c.count} product{c.count===1?'':'s'}</span>}</Link>
+      <Link href={'/product-category/'+c.slug+'/'} className="catx-media" aria-label={'Shop '+c.name}>{c.image?<Image src={brandedPhoto(c.image)} alt={c.alt||c.name} fill sizes="(max-width: 640px) 48vw, (max-width: 1100px) 32vw, 300px" className="catx-photo" loading={gi===0&&ci<4?'eager':'lazy'}/>:<span className="catx-icon"><StoreIcon name={categoryIcon(c.slug)} size={46}/></span>}{c.count>0&&<span className="catx-count">{c.count} product{c.count===1?'':'s'}</span>}</Link>
       <div className="catx-info"><h3><Link href={'/product-category/'+c.slug+'/'}>{c.name}</Link></h3>
         {c.children.length>0&&<ul className="catx-subs">{c.children.slice(0,4).map(k=><li key={k.slug}><Link href={'/product-category/'+k.slug+'/'}>{k.name}</Link></li>)}{c.children.length>4&&<li><Link href={'/product-category/'+c.slug+'/'}>+{c.children.length-4} more</Link></li>}</ul>}
         <Link href={'/product-category/'+c.slug+'/'} className="catx-shop">Shop {c.name.toLowerCase()} <span aria-hidden="true">→</span></Link></div></li>)}</ul></section>)}
