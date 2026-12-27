@@ -9,6 +9,8 @@ const config:NextConfig={...(process.env.MAGIES_CONTAINER_BUILD==='1'?{output:'s
   {source:'/:path*',headers:process.env.SEO_NOINDEX==='1'?[...base,noindex]:base},
   // Private areas are never indexed (they also need a login).
   {source:'/admin',headers:[noindex]},{source:'/admin/:path*',headers:[noindex]},{source:'/account/:path*',headers:[noindex]},{source:'/maintenance/:path*',headers:[noindex]},{source:'/checkout/:path*',headers:[noindex]},
+  // The PDF points search engines to the web page, so the page ranks and not the file.
+  {source:'/downloads/:file*.pdf',headers:[{key:'Link',value:'<https://www.magiespowertoolsandmachines.co.ke/total-tools-price-list/>; rel="canonical"'},{key:'Cache-Control',value:'public, max-age=86400'}]},
   {source:'/brand/:file*',headers:[{key:'Cache-Control',value:'public, max-age=2592000, stale-while-revalidate=86400'}]},
   {source:'/catalogue/:file*',headers:[{key:'Cache-Control',value:'public, max-age=2592000, stale-while-revalidate=86400'}]}
 ]}};

@@ -1,7 +1,7 @@
 import Link from 'next/link';import {categoryTree,loadCategories,storeContact,whatsappLink} from '../lib/store.mjs';import {StoreIcon} from './StoreIcon';
 const payments=[['visa','Visa'],['mastercard','Mastercard'],['amex','American Express'],['mpesa','M-Pesa']];
 const care=[['Contact us','/contact/'],['Delivery & payment','/delivery-payments/'],['Returns & refunds','/returns-refunds/'],['Warranty policy','/warranty-policy/'],['My account','/account/']];
-const quick=[['Hot Deals','/hot-deals/'],["Today's Deals",'/todays-deals/'],['New Arrivals','/new-arrivals/'],['Shop by Brand','/brands/'],['About Magies','/about/'],['Blog','/blog/']];
+const quick=[['Hot Deals','/hot-deals/'],["Today's Deals",'/todays-deals/'],['New Arrivals','/new-arrivals/'],['Shop by Brand','/brands/'],['Total Tools Price List','/total-tools-price-list/'],['About Magies','/about/'],['Blog','/blog/']];
 const Chev=()=><svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6"/></svg>;
 function Col({title,links}:{title:string;links:[string,string][]}){return <div className="sf-col"><h2>{title}</h2><ul>{links.map(([l,u])=><li key={u}><Link href={u}><Chev/>{l}</Link></li>)}</ul></div>}
 export async function StoreFooter(){const all=categoryTree(await loadCategories());const top=['drills','electric-saws','grinders','water-pumps','welding-machines','weighing-scales'];const tree=top.map(x=>all.find(c=>c.slug===x)).filter(Boolean) as typeof all;return <footer className="store-footer sf">

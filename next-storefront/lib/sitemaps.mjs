@@ -7,7 +7,7 @@ import {companyPages} from './company-information.mjs';
 
 export const SITEMAPS=['products','categories','brands','pages','blog'];
 const HIDDEN_CATEGORIES=new Set(['generic','total','uncategorized']);
-export const STATIC_PAGES=['/','/shop/','/categories/','/brands/','/hot-deals/','/todays-deals/','/new-arrivals/','/electricity-consumption-calculator/'];
+export const STATIC_PAGES=['/','/shop/','/categories/','/brands/','/hot-deals/','/todays-deals/','/new-arrivals/','/electricity-consumption-calculator/','/total-tools-price-list/'];
 
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 function day(v){const d=new Date(v);return Number.isFinite(d.getTime())?d.toISOString():undefined}
