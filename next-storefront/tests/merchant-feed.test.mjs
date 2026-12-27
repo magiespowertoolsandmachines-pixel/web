@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {buildMerchantFeed,plainText,esc,feedSkipReason,clip} from '../lib/merchant-feed.mjs';
+import {buildMerchantFeed,plainText,productFacts,esc,feedSkipReason,clip} from '../lib/merchant-feed.mjs';
 const base={id:'0b6c1f3e-1111-4222-8333-944455556666',slug:'bosch-drill',name:'Bosch GSB 13 RE Impact Drill & Driver',price:8500,salePrice:7900,stock:5,image:'https://x/storage/a.jpg',images:['https://x/storage/a.jpg','https://x/storage/b.jpg'],shortDescription:'Short',description:'Intro line.\n\n## Key features\n- 650 W motor\n- \n',brand:'Bosch',mpn:'GSB13RE',gtin:'',category:{name:'Drills',slug:'drills'},noindex:false,canonicalUrl:'',bestSeller:true,newArrival:false};
 const cats=[{id:'1',name:'Power Tools',slug:'power-tools',parentId:null},{id:'2',name:'Drills',slug:'drills',parentId:'1'}];
 test('feed has required Google fields',()=>{
@@ -53,4 +53,9 @@ test('combined mains ratings are readable without duplicate labelled values',()=
   const product={...base,description:'Voltage: 220-240V~50/60Hz',specs:[['Voltage','220-240V~50/60Hz']]};
   const {xml}=buildMerchantFeed([product],{site:'https://example.org',title:'Tools'});
   assert.match(xml,/<g:description>Voltage: 220-240 V, 50\/60 Hz<\/g:description>/);
+});
+
+test('feed text covers the product, not the shop',()=>{
+  const t=productFacts('The pump lifts water 60 m. It suits farms, and you can see it and buy it at our River Road shop in Nairobi.\n\n## Key features\n- Delivery head: 60 m\n- **Voltage:** 240 V. Ask us about cables.\n\n## Compare\nCompare it with other models in our [Pumps](/x/) range.\n\n## Why buy it from Magies\nMagies sells genuine tools. Pay by M-Pesa. Delivery is free within Nairobi CBD.');
+  assert.equal(t,'The pump lifts water 60 m. It suits farms.\nKey features:\n• Delivery head: 60 m\n• Voltage: 240 V.');
 });

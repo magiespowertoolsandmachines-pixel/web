@@ -3,6 +3,7 @@ type FeedProduct=StoreProduct&{id:string};
 export const SHIPPING:{country:string;service:string;price:number};
 export function esc(value:unknown):string;
 export function plainText(markdown:string):string;
+export function productFacts(markdown:string):string;
 export function clip(text:string,max:number):string;
 export function money(amount:number):string;
 export const FEED_EXCLUDED_BRANDS:ReadonlySet<string>;
