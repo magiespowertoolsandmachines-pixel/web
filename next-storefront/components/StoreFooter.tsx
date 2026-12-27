@@ -22,5 +22,5 @@ export async function StoreFooter(){const all=categoryTree(await loadCategories(
       <li><span><StoreIcon name="clock" size={17}/></span>{storeContact.hours} (closed Sunday)</li>
     </ul></div>
   </div>
-  <div className="sf-base"><p>© {new Date().getFullYear()} Magies Power Tools &amp; Machines · <Link href="/privacy-policy/">Privacy</Link> · <Link href="/terms-and-conditions/">Terms</Link></p><a href="#" className="sf-top" aria-label="Back to top">↑</a></div>
+  <div className="sf-base"><p>© {new Date().getFullYear()} Magies Power Tools &amp; Machines (registered as Magie&apos;s Powertools and Machines) · <Link href="/privacy-policy/">Privacy</Link> · <Link href="/terms-and-conditions/">Terms</Link></p><a href="#" className="sf-top" aria-label="Back to top">↑</a></div>
 </footer>}
