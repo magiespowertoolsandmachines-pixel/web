@@ -27,6 +27,19 @@ export function plainText(markdown){
     .trim();
 }
 
+// Google wants the feed description to cover the product only, so shop, delivery, payment and ordering
+// text is left out here. The product page keeps it. "Delivery" alone is safe: pumps have a delivery head.
+const SHOP_TEXT=/\bmagies\b|river road|m-?pesa|\bg4s\b|\bbolt or uber\b|(?:free|countrywide|home|same.day) delivery|delivery (?:is free|and payment|fee|countrywide)|warranty|receipt|\bksh\b|\bour (?:shop|store|team|range|other)\b|other models in our|\b(?:ask|call|contact|tell|send|message|visit|with|from) us\b|\bbuy\b.* in kenya\b|\bwe (?:deliver|will|can|send|recommend|stock|sell)\b/i;
+export function productFacts(markdown){
+  const lines=plainText(String(markdown??'').replace(/,? and you can see it and buy it at our River Road shop in Nairobi/gi,'')).split('\n')
+    .map(l=>{
+      const bullet=l.startsWith('• ')?'• ':'';
+      const kept=l.slice(bullet.length).split(/(?<=[.!?])\s+(?=[A-Z0-9])/).filter(s=>!SHOP_TEXT.test(s)).join(' ');
+      return kept&&!(bullet&&/^[^:]{1,40}:$/.test(kept))?bullet+kept:'';
+    }).filter(Boolean);
+  return lines.filter((l,i)=>!(/[?:]$/.test(l)&&!l.startsWith('• ')&&(i===lines.length-1||(/[?:]$/.test(lines[i+1])&&!lines[i+1].startsWith('• '))))).join('\n');
+}
+
 export function clip(text,max){
   const t=String(text??'').trim();
   if(t.length<=max)return t;
@@ -110,7 +123,7 @@ export const SHIPPING={country:'KE',service:'Bolt, Uber or G4S courier',price:10
 export function feedItem(p,{site,categories=[]}){
   const link=site+'/product/'+p.slug+'/';
   const title=clip(p.name,150);
-  const description=detailedDescription(plainText(p.description)||plainText(p.shortDescription)||p.name,p.specs);
+  const description=detailedDescription(productFacts(p.description)||productFacts(p.shortDescription)||p.name,p.specs);
   const extra=p.images.filter(src=>src!==p.image).slice(0,10);
   const mpn=(p.mpn||'').trim();
   const gtin=/^\d{8}$|^\d{12,14}$/.test(p.gtin)?p.gtin:'';
