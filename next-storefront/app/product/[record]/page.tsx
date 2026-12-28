@@ -3,7 +3,7 @@ import Link from 'next/link';import Image from 'next/image';import {notFound} fr
 import {PriceLine,ProductGrid} from '../../../components/ProductCard';import {StoreIcon} from '../../../components/StoreIcon';
 import {cleaningRecords} from '../../../lib/cleaning-catalogue.mjs';import {RichText,richBlocks} from '../../../components/RichText';import {autoLink} from '../../../lib/autolink.mjs';import {loadLinkTargets} from '../../../lib/linking.mjs';import {AddToCart,BuyNow} from '../../../components/Cart';
 import {familyMembers,loadCategories,loadProduct,loadProducts,productWhatsappLink,storeContact,storePromises,type StoreProduct} from '../../../lib/store.mjs';
-import {SHIPPING} from '../../../lib/merchant-feed.mjs';import {abs,breadcrumbLd,clip,ldJson,robotsFor} from '../../../lib/seo.mjs';import {redirectOr404} from '../../../lib/redirects';
+import {abs,breadcrumbLd,clip,ldJson,robotsFor} from '../../../lib/seo.mjs';import {redirectOr404} from '../../../lib/redirects';
 type Props={params:Promise<{record:string}>};
 function listingSku(value: unknown) {
   return typeof value === 'string' && value && !/[\s\x00-\x1f\x7f-\x9f\ufffe\uffff]/u.test(value) ? value : undefined;
@@ -11,8 +11,8 @@ function listingSku(value: unknown) {
 
 export const revalidate=60;export const dynamicParams=true;
 export function generateStaticParams(){return cleaningRecords.map(r=>({record:r.slug}))}
-// Same delivery fee as the Merchant Center feed (SHIPPING) and the 7 day exchange window in /returns-refunds/.
-const shippingLd={'@type':'OfferShippingDetails',shippingDestination:{'@type':'DefinedRegion',addressCountry:SHIPPING.country},shippingRate:{'@type':'MonetaryAmount',value:SHIPPING.price,currency:'KES'}};
+// No delivery fee here: it is free in Nairobi CBD and varies elsewhere, so one flat amount would be wrong.
+// The return window matches the 7 day exchange window in /returns-refunds/.
 const returnLd={'@type':'MerchantReturnPolicy',applicableCountry:'KE',returnPolicyCategory:'https://schema.org/MerchantReturnFiniteReturnWindow',merchantReturnDays:7,returnMethod:'https://schema.org/ReturnInStore',returnFees:'https://schema.org/ReturnFeesCustomerResponsibility',refundType:'https://schema.org/ExchangeRefund',merchantReturnLink:abs('/returns-refunds/')};
 const titleFor=(p:StoreProduct)=>p.metaTitle||`${p.name} Price in Kenya`;
 const descFor=(p:StoreProduct)=>clip(p.metaDescription||`Buy ${p.name} in Kenya${p.salePrice??p.price?` for KSh ${(p.salePrice??p.price).toLocaleString('en-KE')}`:''} at Magies, River Road Nairobi. ${p.shortDescription} Countrywide delivery and M-Pesa.`);
@@ -28,7 +28,7 @@ const related=pool.filter(x=>x.category?.slug===p.category?.slug).concat(pool.fi
 const highlights=specificationDetails(p.specs,p.shortDescription+" "+p.description).slice(0,4);
 const blocks=autoLink(richBlocks(p.description).filter((b,i)=>!(i===0&&b.kind==='p'&&(b.text??'').trim()===p.shortDescription.trim())),linkTo,{max:3,exclude:[p.category?'/product-category/'+p.category.slug+'/':'',p.brandSlug?'/brands/'+p.brandSlug+'/':''].filter(Boolean),avoid:[p.name]});const price=p.salePrice??p.price;
 const url=abs('/product/'+p.slug+'/');const family=familyMembers(all,p).filter(x=>x.slug!==p.slug);
-const offer=price>0?{'@type':'Offer',url,priceCurrency:'KES',price,...(p.salePrice!=null&&p.salePrice<p.price?{priceSpecification:[{'@type':'UnitPriceSpecification',price:p.salePrice,priceCurrency:'KES'},{'@type':'UnitPriceSpecification',priceType:'https://schema.org/StrikethroughPrice',price:p.price,priceCurrency:'KES'}]}:{}),itemCondition:'https://schema.org/NewCondition',availability:p.stock>0?'https://schema.org/InStock':'https://schema.org/OutOfStock',seller:{'@id':abs('/#organization')},shippingDetails:shippingLd,hasMerchantReturnPolicy:returnLd}:undefined;
+const offer=price>0?{'@type':'Offer',url,priceCurrency:'KES',price,...(p.salePrice!=null&&p.salePrice<p.price?{priceSpecification:[{'@type':'UnitPriceSpecification',price:p.salePrice,priceCurrency:'KES'},{'@type':'UnitPriceSpecification',priceType:'https://schema.org/StrikethroughPrice',price:p.price,priceCurrency:'KES'}]}:{}),itemCondition:'https://schema.org/NewCondition',availability:p.stock>0?'https://schema.org/InStock':'https://schema.org/OutOfStock',seller:{'@id':abs('/#organization')},hasMerchantReturnPolicy:returnLd}:undefined;
 const productLd:Record<string,unknown>={'@context':'https://schema.org','@type':'Product','@id':url+'#product',url,name:p.name,description:detailedDescription(p.shortDescription||p.description,p.specs,500)||undefined,image:p.images.length?p.images:undefined,sku:listingSku(p.sku),mpn:p.mpn||undefined,gtin:/^\d{8,14}$/.test(p.gtin)?p.gtin:undefined,brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,category:p.category?.name,offers:offer,
   ...(p.specs.length?{additionalProperty:p.specs.slice(0,20).map(([k,v])=>({'@type':'PropertyValue',name:k,value:v}))}:{}),
   ...(p.family&&family.length?{isVariantOf:{'@id':abs('/product/'+[p,...family].sort((a,b)=>a.slug.localeCompare(b.slug))[0].slug+'/')+'#group'}}:{})};
