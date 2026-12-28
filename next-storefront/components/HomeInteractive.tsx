@@ -1,9 +1,9 @@
 'use client';import {brandedPhoto} from '../lib/photo.mjs';
 import {useEffect,useRef,useState} from 'react';import Link from 'next/link';import Image from 'next/image';
 import type {StoreProduct} from '../lib/store.mjs';import {priceLabel,productWhatsappLink} from '../lib/store.mjs';
-import {ProductCard} from './ProductCard';import {StoreIcon} from './StoreIcon';
+import {FEED_EXCLUDED_BRANDS} from '../lib/merchant-feed.mjs';import {ProductCard} from './ProductCard';import {StoreIcon} from './StoreIcon';
 
-function bullets(p:StoreProduct){const own=p.features.slice(0,3);const extra=[p.brand?'Genuine '+p.brand+' product':'Genuine product','Countrywide delivery','Pay with M-Pesa','Warranty included'];return [...own,...extra.filter(x=>!own.includes(x))].slice(0,3)}
+function bullets(p:StoreProduct){const own=p.features.slice(0,3);const unproven=FEED_EXCLUDED_BRANDS.has(String(p.brand??'').trim().toLowerCase());const extra=[...(unproven?[]:[p.brand?'Genuine '+p.brand+' product':'Genuine product']),'Countrywide delivery','Pay with M-Pesa','River Road shop, Nairobi'];return [...own,...extra.filter(x=>!own.includes(x))].slice(0,3)}
 function splitTitle(name:string){const words=name.split(' ');if(words.length<3)return [name,''];const cut=Math.ceil(words.length/2);return [words.slice(0,cut).join(' '),words.slice(cut).join(' ')]}
 
 export function HeroSlider({products}:{products:StoreProduct[]}){

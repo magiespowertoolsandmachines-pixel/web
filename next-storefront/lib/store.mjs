@@ -14,7 +14,7 @@ export const storeContact=Object.freeze({
 export const storePromises=Object.freeze([
   {title:'Free CBD delivery',text:'Free in Nairobi CBD, G4S to every county',icon:'truck'},
   {title:'Pay with M-Pesa',text:'Fast, simple mobile payment',icon:'phone'},
-  {title:'Warranty on products',text:'Genuine machines, backed by warranty',icon:'shield'},
+  {title:'Warranty support',text:'On items that come with a brand or supplier warranty',icon:'shield'},
   {title:'WhatsApp support',text:'Chat with us before you buy',icon:'chat'}
 ]);
 export function whatsappLink(message='Hello Magies, I would like to make an enquiry.'){return 'https://wa.me/'+storeContact.whatsappNumber+'?text='+encodeURIComponent(message)}
