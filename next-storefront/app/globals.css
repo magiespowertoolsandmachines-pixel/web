@@ -831,3 +831,14 @@ button.shop-btn{border:0;cursor:pointer;font-family:inherit}button.shop-btn:hove
 .tpl-help{display:grid;gap:8px;max-width:760px}.tpl-help h3{font-weight:800;margin-top:8px}.tpl-help a{color:#006b70;text-decoration:underline}
 @media(max-width:700px){.tpl-hero{grid-template-columns:1fr}.tpl-cover{display:none}.tpl-actions a{width:100%;justify-content:center}.tpl table{font-size:14px}.tpl th,.tpl td{padding:9px 8px}.tpl th:nth-child(2){width:29%}.tpl th:nth-child(3){width:26%}.tpl td:nth-child(2){font-size:12px}}
 @media(max-width:700px){.tpl .chip-row{flex-wrap:nowrap;overflow-x:auto;margin-inline:-12px;padding:2px 12px 8px;scrollbar-width:none}.tpl .chip-row a{white-space:nowrap;flex:none}}
+
+/* Product page on phones: Order on WhatsApp and Buy now stay in view. */
+.pdp-bar{display:none}
+@media(max-width:640px){
+  .pdp-bar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--surface);border-top:1px solid var(--stroke);box-shadow:0 -6px 20px #12353a1f;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  .pdp-bar>*{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:12px;font-size:15px;font-weight:800;line-height:1.15;cursor:pointer}
+  .pdp-bar-wa{background:#177a41;color:#fff;flex:1.35}
+  .pdp-bar-buy{background:#D82820;color:#fff}
+  body:has(.pdp-bar) .mbar{display:none}
+}
+@media print{.pdp-bar{display:none!important}}
