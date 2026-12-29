@@ -1,14 +1,20 @@
 // Server only: puts the white Magies logo with a soft shadow on a product photo and returns WebP bytes.
 import {readFile} from 'node:fs/promises';import path from 'node:path';import sharp from 'sharp';
-const MAX=1600;
-// Large photos use a lot of memory while they are open, so sharp keeps none of them and only two are worked on at a time.
+const MAX=1200;
+// Large photos use a lot of memory while they are open, so sharp keeps none of them and only one is worked on at a time.
 sharp.cache(false);sharp.concurrency(1);
-let busy=0;const waiting=[];
-/** Runs at most two jobs together; the others wait their turn. */
-export async function inTurn(job){
-  if(busy>=2)await new Promise(go=>waiting.push(go));else busy++;
-  try{return await job()}finally{const next=waiting.shift();if(next)next();else busy--}
+/** Makes a queue that runs at most `limit` jobs together; the others wait their turn. */
+export function queue(limit){
+  let busy=0;const waiting=[];
+  return async job=>{
+    if(busy>=limit)await new Promise(go=>waiting.push(go));else busy++;
+    try{return await job()}finally{const next=waiting.shift();if(next)next();else busy--}
+  };
 }
+/** Photo work: one at a time, because an open photo needs a lot of memory. */
+export const inTurn=queue(1);
+/** Downloads are small, so a few may run together. */
+export const download=queue(4);
 let logoFile;
 const logo=()=>logoFile??=readFile(path.join(process.cwd(),'public/brand/magies-watermark.png')).catch(e=>{logoFile=undefined;throw e});
 export async function addWatermark(input){
