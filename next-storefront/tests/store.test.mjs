@@ -6,3 +6,10 @@ test('category tree hides internal buckets and nests children',()=>{const cats=[
 test('home tabs fall back to all products',()=>{const p=[toProduct(row)];assert.equal(homeTabs(p)[0].rows.length,1)});
 test('whatsapp link uses owner number',()=>{assert.match(whatsappLink('hi'),/^https:\/\/wa\.me\/254728901605\?text=hi$/)});
 test('service failure falls back to known catalogue',async()=>{const rows=await loadProducts({},async()=>({ok:false}));assert.equal(rows.length,fallbackProducts().length)});
+
+test('photo jobs run two at a time and a failure does not block the rest',async()=>{
+  const {inTurn}=await import('../lib/watermark.mjs');let now=0,most=0;
+  const job=i=>inTurn(async()=>{now++;most=Math.max(most,now);await new Promise(r=>setTimeout(r,5));now--;if(i===1)throw Error('bad photo');return i});
+  const r=await Promise.allSettled([0,1,2,3,4,5].map(job));
+  assert.equal(most,2);assert.equal(r.filter(x=>x.status==='fulfilled').length,5);assert.equal(await job(9),9);
+});

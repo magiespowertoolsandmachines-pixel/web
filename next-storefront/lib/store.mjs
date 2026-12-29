@@ -59,9 +59,13 @@ export function toProduct(row){
 export function fallbackProducts(){return cleaningRecords.map(r=>({slug:r.slug,name:r.name,price:r.price,salePrice:null,percent:null,stock:0,image:null,images:[],imageAlt:r.name,shortDescription:r.capacity+' litre wet and dry vacuum cleaner',description:'',features:['Wet and dry cleaning',r.capacity+' litre tank','EDON brand'],brand:'EDON',category:{name:'Vacuum Cleaners',slug:'vacuum-cleaners'},featured:false,bestSeller:false,newArrival:false,promoLabel:'',createdAt:'',updatedAt:'',noindex:false,canonicalUrl:'',sku:'',mpn:'',gtin:'',family:'',variantLabel:'',brandSlug:'edon',warranty:'',delivery:'',metaTitle:'',metaDescription:'',specs:[],applications:[],faqs:[]}))}
 const listColumns='slug,name,price,sale_price,stock,image_url,image_alt,gallery,short_description,features,featured,verified_best_seller,new_arrival,promo_label,created_at,updated_at,noindex,canonical_url,sku,model_number,product_family,variant_label,published,is_demo,category:categories(name,slug),brand:brands(name,slug)';
 const productColumns=listColumns+',description,warranty_text,delivery_text,meta_title,meta_description,specifications,applications,mpn,gtin';
+// Every page needs the product list, so one copy is shared for a minute instead of each page building its own.
+let list=null,listAt=0;
 // Catalogue listings use light columns; a single product page loads its full record.
 export async function loadProducts(env=process.env,request=fetch){
-  try{const rows=await read('products',{select:listColumns,published:'eq.true',is_demo:'eq.false',order:'created_at.desc',limit:'1000'},env,request);return rows.map(toProduct).filter(Boolean)}
+  const shared=env===process.env&&request===fetch;
+  if(shared&&list&&Date.now()-listAt<60000)return list;
+  try{const rows=await read('products',{select:listColumns,published:'eq.true',is_demo:'eq.false',order:'created_at.desc',limit:'1000'},env,request);const all=rows.map(toProduct).filter(Boolean);if(shared){list=Object.freeze(all);listAt=Date.now()}return all}
   catch{return fallbackProducts()}
 }
 export async function loadProduct(slug,env=process.env,request=fetch){
