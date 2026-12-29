@@ -839,6 +839,10 @@ button.shop-btn{border:0;cursor:pointer;font-family:inherit}button.shop-btn:hove
   .pdp-bar>*{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;font-size:14px;white-space:nowrap;font-weight:800;line-height:1.15;cursor:pointer}
   .pdp-bar-wa{background:#177a41;color:#fff}
   .pdp-bar-call{background:#D82820;color:#fff}
-  body:has(.pdp-bar) .mbar{display:none}
+  body:has(.pdp-bar:not(.order-bar)) .mbar{display:none}
+  .order-bar{bottom:calc(61px + env(safe-area-inset-bottom));z-index:79;padding:6px 12px;box-shadow:none}
+  .order-bar>*{min-height:42px}
+  body:has(.order-bar){padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+  body:has(.cfloat) .order-bar{display:none}
 }
 @media print{.pdp-bar{display:none!important}}
