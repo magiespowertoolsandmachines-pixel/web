@@ -11,7 +11,7 @@ function write(items:CartItem[]){cache=items;try{localStorage.setItem(KEY,JSON.s
 function subscribe(cb:()=>void){const on=(e:StorageEvent)=>{if(e.key===KEY){cache=null;cb()}};window.addEventListener(EVT,cb);window.addEventListener('storage',on);return()=>{window.removeEventListener(EVT,cb);window.removeEventListener('storage',on)}}
 const empty:CartItem[]=[];
 export function useCart(){return useSyncExternalStore(subscribe,read,()=>empty)}
-export function addToCart(item:Omit<CartItem,'qty'>,qty=1,open=false){const items=[...read()];const i=items.findIndex(x=>x.slug===item.slug);if(i>=0)items[i]={...items[i],qty:Math.min(99,items[i].qty+qty)};else items.push({...item,qty});write(items);window.dispatchEvent(new CustomEvent('magies-cart-added',{detail:item.name}));if(open)window.dispatchEvent(new CustomEvent('magies-cart-open'))}
+export function addToCart(item:Omit<CartItem,'qty'>,qty=1,open=false){const items=[...read()];const i=items.findIndex(x=>x.slug===item.slug);if(i>=0)items[i]={...items[i],qty:Math.min(99,items[i].qty+qty)};else items.push({...item,qty});write(items);if(open)window.dispatchEvent(new CustomEvent('magies-cart-open'))}
 export function setCartQty(slug:string,qty:number){write(read().map(x=>x.slug===slug?{...x,qty:Math.max(1,Math.min(99,qty))}:x))}
 export function removeFromCart(slug:string){write(read().filter(x=>x.slug!==slug))}
 export function clearCart(){write([])}
