@@ -11,7 +11,7 @@ test('the photo address only opens files from the product photo folder',()=>{
 test('the logo is added at every photo shape without breaking',async()=>{
   for(const [width,height] of [[1000,1000],[500,500],[1280,300],[200,900],[60,40],[3000,2000]]){
     const src=await sharp({create:{width,height,channels:3,background:'#406080'}}).jpeg().toBuffer();const out=await addWatermark(src);const m=await sharp(out).metadata();
-    assert.equal(m.format,'webp');assert.ok(m.width<=1600);const s=await sharp(out).stats();assert.ok(s.channels[0].max>130,'logo visible at '+width+'x'+height);
+    assert.equal(m.format,'webp');assert.ok(m.width<=1200);const s=await sharp(out).stats();assert.ok(s.channels[0].max>130,'logo visible at '+width+'x'+height);
   }
 });
 test('the Google feed keeps the clean photo',()=>{

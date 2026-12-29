@@ -15,11 +15,15 @@ RUN MAGIES_CONTAINER_BUILD=1 NEXT_PUBLIC_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL
 
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
+# jemalloc gives memory back after busy moments; the standard allocator keeps most of it after photo work.
+RUN apt-get update && apt-get install -y --no-install-recommends libjemalloc2 && rm -rf /var/lib/apt/lists/* && ln -s "$(find /usr/lib -name libjemalloc.so.2 | head -n1)" /usr/local/lib/libjemalloc.so
+ENV LD_PRELOAD=/usr/local/lib/libjemalloc.so MALLOC_CONF=background_thread:true,narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0 UV_THREADPOOL_SIZE=2
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=80 MALLOC_ARENA_MAX=2
 COPY --from=build --chown=node:node /app/next-storefront/.next/standalone ./
 COPY --from=build --chown=node:node /app/next-storefront/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/next-storefront/public ./public
+COPY --chown=node:node next-storefront/page-queue.cjs ./page-queue.cjs
 USER node
 EXPOSE 80
 # Keeps the server small, so the host does not run out of memory and restart it.
-CMD ["node","--max-old-space-size=192","--max-semi-space-size=4","server.js"]
+CMD ["node","--require","./page-queue.cjs","--max-old-space-size=128","--max-semi-space-size=2","server.js"]

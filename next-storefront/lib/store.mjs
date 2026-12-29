@@ -59,15 +59,25 @@ export function toProduct(row){
 export function fallbackProducts(){return cleaningRecords.map(r=>({slug:r.slug,name:r.name,price:r.price,salePrice:null,percent:null,stock:0,image:null,images:[],imageAlt:r.name,shortDescription:r.capacity+' litre wet and dry vacuum cleaner',description:'',features:['Wet and dry cleaning',r.capacity+' litre tank','EDON brand'],brand:'EDON',category:{name:'Vacuum Cleaners',slug:'vacuum-cleaners'},featured:false,bestSeller:false,newArrival:false,promoLabel:'',createdAt:'',updatedAt:'',noindex:false,canonicalUrl:'',sku:'',mpn:'',gtin:'',family:'',variantLabel:'',brandSlug:'edon',warranty:'',delivery:'',metaTitle:'',metaDescription:'',specs:[],applications:[],faqs:[]}))}
 const listColumns='slug,name,price,sale_price,stock,image_url,image_alt,gallery,short_description,features,featured,verified_best_seller,new_arrival,promo_label,created_at,updated_at,noindex,canonical_url,sku,model_number,product_family,variant_label,published,is_demo,category:categories(name,slug),brand:brands(name,slug)';
 const productColumns=listColumns+',description,warranty_text,delivery_text,meta_title,meta_description,specifications,applications,mpn,gtin';
-// Every page needs the product list, so one copy is shared for a minute instead of each page building its own.
-let list=null,listAt=0;
+// Every page needs these lists, so one copy of each is shared for a minute. Pages that open at the same moment wait for
+// the same download: without this, ten pages at once built ten copies and the server ran out of memory.
+const shared=new Map();
+function shareForAMinute(name,load){
+  const entry=shared.get(name)??{rows:null,at:0,pending:null};shared.set(name,entry);
+  if(entry.rows&&Date.now()-entry.at<60000)return Promise.resolve(entry.rows);
+  return entry.pending??=load().then(rows=>{entry.rows=Object.freeze(rows);entry.at=Date.now();return entry.rows},e=>{if(entry.rows)return entry.rows;throw e}).finally(()=>{entry.pending=null});
+}
+const isShared=(env,request)=>env===process.env&&request===fetch;
 // Catalogue listings use light columns; a single product page loads its full record.
 export async function loadProducts(env=process.env,request=fetch){
-  const shared=env===process.env&&request===fetch;
-  if(shared&&list&&Date.now()-listAt<60000)return list;
-  try{const rows=await read('products',{select:listColumns,published:'eq.true',is_demo:'eq.false',order:'created_at.desc',limit:'1000'},env,request);const all=rows.map(toProduct).filter(Boolean);if(shared){list=Object.freeze(all);listAt=Date.now()}return all}
+  const load=async()=>(await read('products',{select:listColumns,published:'eq.true',is_demo:'eq.false',order:'created_at.desc',limit:'1000'},env,request)).map(toProduct).filter(Boolean);
+  try{return await (isShared(env,request)?shareForAMinute('products',load):load())}
   catch{return fallbackProducts()}
 }
+/** The few products a home page row shows, with only what a product card needs. */
+export function cardRows(products,limit=16){return products.slice(0,limit).map(p=>({...p,images:[],features:[],shortDescription:'',description:''}))}
+/** The five offers in the home page slider: products with a photo first. */
+export function heroProducts(products){return [...products.filter(p=>p.image),...products.filter(p=>!p.image)].slice(0,5).map(p=>({...p,images:[],shortDescription:'',description:''}))}
 export async function loadProduct(slug,env=process.env,request=fetch){
   if(!slugPattern.test(String(slug)))return null;
   try{const rows=await read('products',{select:productColumns,slug:'eq.'+slug,published:'eq.true',is_demo:'eq.false',limit:'1'},env,request);return rows.map(toProduct).filter(Boolean)[0]||null}
@@ -80,7 +90,8 @@ export async function loadFeedProducts(env=process.env,request=fetch){
 }
 export function toCategory(row){return row&&slugPattern.test(String(row.slug))&&typeof row.name==='string'?{id:String(row.id),name:row.name,slug:row.slug,parentId:row.parent_id?String(row.parent_id):null,description:String(row.description||''),nav:row.show_in_navigation!==false,noindex:row.noindex===true,metaTitle:String(row.meta_title||''),metaDescription:String(row.meta_description||''),updatedAt:String(row.updated_at||row.created_at||'')}:null}
 export async function loadCategories(env=process.env,request=fetch){
-  try{const rows=await read('categories',{select:'id,name,slug,parent_id,description,show_in_navigation,noindex,meta_title,meta_description,updated_at,created_at',order:'name.asc',limit:'300'},env,request);return rows.map(toCategory).filter(Boolean)}
+  const load=async()=>(await read('categories',{select:'id,name,slug,parent_id,description,show_in_navigation,noindex,meta_title,meta_description,updated_at,created_at',order:'name.asc',limit:'300'},env,request)).map(toCategory).filter(Boolean);
+  try{return await (isShared(env,request)?shareForAMinute('categories',load):load())}
   catch{const {publicCategories}=await import('./public-categories.mjs');return publicCategories.map((c,i)=>({id:String(i),name:c.name,slug:c.slug,parentId:null,description:c.description,nav:true,noindex:false,metaTitle:'',metaDescription:'',updatedAt:''}))}
 }
 // Top-level navigation categories with their children, hiding internal buckets.
@@ -109,7 +120,10 @@ export function newArrivals(products,limit=60){return [...products].sort((a,b)=>
 export function brandList(products){const m=new Map();for(const p of products){if(!p.brand)continue;const k=p.brandSlug;const e=m.get(k)||{name:p.brand,slug:k,count:0,image:null};e.count++;if(!e.image&&p.image)e.image=p.image;m.set(k,e)}return [...m.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name))}
 // Brand records (descriptions, SEO fields): brand pages themselves are driven by products.
 export function toBrand(row){return row&&typeof row.name==='string'&&slugPattern.test(String(row.slug??''))?{name:row.name,slug:String(row.slug),description:String(row.description||''),metaTitle:String(row.meta_title||''),metaDescription:String(row.meta_description||''),noindex:row.noindex===true,image:approvedImage(row.image_url)||null,updatedAt:String(row.updated_at||row.created_at||'')}:null}
-export async function loadBrands(env=process.env,request=fetch){try{const rows=await read('brands',{select:'name,slug,description,meta_title,meta_description,noindex,image_url,updated_at,created_at',order:'name.asc',limit:'300'},env,request);return rows.map(toBrand).filter(Boolean)}catch{return []}}
+export async function loadBrands(env=process.env,request=fetch){
+  const load=async()=>(await read('brands',{select:'name,slug,description,meta_title,meta_description,noindex,image_url,updated_at,created_at',order:'name.asc',limit:'300'},env,request)).map(toBrand).filter(Boolean);
+  try{return await (isShared(env,request)?shareForAMinute('brands',load):load())}catch{return []}
+}
 // Enabled 301 redirects managed in the admin and created automatically when a slug changes.
 export async function findRedirect(path,env=process.env,request=fetch){if(typeof path!=='string'||!/^\/[a-z0-9\/-]*$/.test(path))return null;try{const rows=await read('seo_redirects',{select:'destination_path',source_path:'eq.'+path,enabled:'eq.true',limit:'1'},env,request);const d=rows[0]?.destination_path;return typeof d==='string'&&d.startsWith('/')&&!d.startsWith('//')&&d!==path?d:null}catch{return null}}
 // Other models in the same product family (each keeps its own URL).

@@ -7,7 +7,7 @@ function bullets(p:StoreProduct){const own=p.features.slice(0,3);const unproven=
 function splitTitle(name:string){const words=name.split(' ');if(words.length<3)return [name,''];const cut=Math.ceil(words.length/2);return [words.slice(0,cut).join(' '),words.slice(cut).join(' ')]}
 
 export function HeroSlider({products}:{products:StoreProduct[]}){
-  const slides=[...products.filter(p=>p.image),...products.filter(p=>!p.image)].slice(0,5);
+  const slides=products;
   const [active,setActive]=useState(0);const [paused,setPaused]=useState(false);
   useEffect(()=>{if(paused||slides.length<2||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const t=setInterval(()=>setActive(a=>(a+1)%slides.length),6000);return ()=>clearInterval(t)},[paused,slides.length]);
   if(!slides.length)return null;const p=slides[active%slides.length];const [lead,rest]=splitTitle(p.name);

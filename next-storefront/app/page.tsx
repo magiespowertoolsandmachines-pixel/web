@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {HeroSlider,TabbedProducts} from '../components/HomeInteractive';import {ProductGrid} from '../components/ProductCard';import {StoreIcon,categoryIcon} from '../components/StoreIcon';import {HomeSections} from '../components/HomeSections';
 import type {Metadata} from 'next';import {abs,ldJson,organizationLd,websiteLd,robotsFor} from '../lib/seo.mjs';
-import {brandList,categoryTree,homeTabs,loadCategories,loadProducts,productsInCategory,storeContact,storePromises,whatsappLink} from '../lib/store.mjs';
+import {brandList,cardRows,categoryTree,heroProducts,homeTabs,loadCategories,loadProducts,productsInCategory,storeContact,storePromises,whatsappLink} from '../lib/store.mjs';
 export const revalidate=60;
 export const metadata:Metadata={title:{absolute:'Magies Power Tools & Machines | Power Tools & Machines in Kenya'},description:'Shop genuine power tools, welding machines, water pumps, generators, weighing scales and business machines at Magies, River Road Nairobi. Countrywide delivery and M-Pesa.',alternates:{canonical:'/'},robots:robotsFor(),openGraph:{type:'website',url:abs('/'),title:'Magies Power Tools & Machines | Power Tools & Machines in Kenya',description:'Genuine power tools, welders, pumps and machines from River Road, Nairobi. Countrywide delivery and M-Pesa.'}};
 
@@ -23,12 +23,12 @@ export default async function Home(){
   const tree=categoryTree(categories);
   const withStock=tree.filter(c=>productsInCategory(products,categories,c.slug).length);
   const preferred=['weighing-scales','drills','welding-machines','water-pumps','salon-items'].map(s=>tree.find(c=>c.slug===s)).filter(Boolean) as typeof tree;
-  const categoryTabs=[...withStock,...preferred.filter(c=>!withStock.includes(c))].slice(0,5).map(c=>({label:c.name,rows:productsInCategory(products,categories,c.slug),href:'/product-category/'+c.slug+'/'}));
+  const categoryTabs=[...withStock,...preferred.filter(c=>!withStock.includes(c))].slice(0,5).map(c=>({label:c.name,rows:cardRows(productsInCategory(products,categories,c.slug)),href:'/product-category/'+c.slug+'/'}));
   const deals=products.filter(p=>p.salePrice!=null);const brands=brandList(products);
   return <div className="home">
     <script type="application/ld+json" dangerouslySetInnerHTML={ldJson([organizationLd(),websiteLd()])}/>
     <section className="home-top">
-      <HeroSlider products={products}/>
+      <HeroSlider products={heroProducts(products)}/>
       <div className="home-top-promos">
         <Link href="/categories/" className="home-promo"><span className="hero-kicker">Shop by category</span><strong>Power tools &amp; machines</strong><p>Drills, welders, pumps, scales, salon and butchery equipment.</p><span className="home-promo-link">Browse categories →</span><StoreIcon name="drill" size={92} className="home-promo-icon"/></Link>
         <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="home-promo alt"><span className="hero-kicker">Need a quote?</span><strong>Order on WhatsApp</strong><p>Send us the tool you need and get a price in minutes.</p><span className="home-promo-link">{storeContact.whatsapp} →</span><StoreIcon name="chat" size={86} className="home-promo-icon"/></a>
@@ -39,7 +39,7 @@ export default async function Home(){
 
     <section className="trust-strip" aria-label="Why buy from Magies">{storePromises.map(p=><div key={p.title}><span><StoreIcon name={p.icon} size={26}/></span><div><strong>{p.title}</strong><small>{p.text}</small></div></div>)}</section>
 
-    <TabbedProducts title="Popular products" tabs={homeTabs(products)} viewAll="/shop/"/>
+    <TabbedProducts title="Popular products" tabs={homeTabs(products).map(t=>({...t,rows:cardRows(t.rows)}))} viewAll="/shop/"/>
 
     {categoryTabs.length>0&&<TabbedProducts title="Shop by category" tabs={categoryTabs} viewAll="/categories/"/>}
 

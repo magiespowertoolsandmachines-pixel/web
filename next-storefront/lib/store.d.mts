@@ -10,6 +10,8 @@ export function priceLabel(amount:number):string;
 export function storeEnv(env?:Env):{url:string;key:string}|null;
 export function toProduct(row:Record<string,any>):StoreProduct|null;
 export function fallbackProducts():StoreProduct[];
+export function cardRows(products:readonly StoreProduct[],limit?:number):StoreProduct[];
+export function heroProducts(products:readonly StoreProduct[]):StoreProduct[];
 export function loadProducts(env?:Env,request?:typeof fetch):Promise<StoreProduct[]>;
 export function loadProduct(slug:string,env?:Env,request?:typeof fetch):Promise<StoreProduct|null>;
 export function loadFeedProducts(env?:Env,request?:typeof fetch):Promise<(StoreProduct&{id:string})[]>;
