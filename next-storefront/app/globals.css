@@ -589,10 +589,10 @@
   .store-main{gap:10px 8px;padding-block:10px}
   .store-actions .store-contact{display:none}
   .store-search{min-height:46px}.store-search input{font-size:16px}
-  .mbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--surface);border-top:1px solid var(--stroke);box-shadow:0 -6px 20px #12353a1f;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .mbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--surface);border-top:1px solid var(--stroke);box-shadow:0 -6px 20px #12353a1f;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .mbar a,.mbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#475569;min-height:48px;justify-content:center;border-radius:12px}
   .mbar a:active,.mbar button:active{background:#f0f8f8;color:#006b70}
-  .mbar svg{color:#0098A0}.mbar .mbar-wa svg{color:#1faa59}
+  .mbar svg{color:#0098A0}
   body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
   .sf-top{bottom:84px}
 }

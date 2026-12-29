@@ -72,6 +72,6 @@ export async function StoreHeader(){
       </ul></nav>
       <a href={storeContact.phoneHref} className="store-nav-call"><StoreIcon name="call" size={16}/>{storeContact.phone}</a>
     </div></div>
-    <nav className="mbar" aria-label="Quick navigation"><Link href="/"><StoreIcon name="home" size={22}/>Home</Link><MenuOpenButton/><Link href="/todays-deals/"><StoreIcon name="discount" size={22}/>Deals</Link><Link href="/account/"><StoreIcon name="user" size={22}/>Account</Link><a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="mbar-wa"><StoreIcon name="chat" size={22}/>WhatsApp</a></nav>
+    <nav className="mbar" aria-label="Quick navigation"><Link href="/"><StoreIcon name="home" size={22}/>Home</Link><MenuOpenButton/><Link href="/todays-deals/"><StoreIcon name="discount" size={22}/>Deals</Link><Link href="/account/"><StoreIcon name="user" size={22}/>Account</Link></nav>
   </header>;
 }
