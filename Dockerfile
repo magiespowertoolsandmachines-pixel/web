@@ -15,10 +15,11 @@ RUN MAGIES_CONTAINER_BUILD=1 NEXT_PUBLIC_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL
 
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=80
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=80 MALLOC_ARENA_MAX=2
 COPY --from=build --chown=node:node /app/next-storefront/.next/standalone ./
 COPY --from=build --chown=node:node /app/next-storefront/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/next-storefront/public ./public
 USER node
 EXPOSE 80
-CMD ["node","server.js"]
+# Keeps the server small, so the host does not run out of memory and restart it.
+CMD ["node","--max-old-space-size=192","--max-semi-space-size=4","server.js"]
