@@ -1,7 +1,7 @@
 import {brandedPhoto} from '../../../lib/photo.mjs';import {detailedDescription,specificationDetails} from '../../../lib/merchant-feed.mjs';
 import Link from 'next/link';import Image from 'next/image';import {notFound} from 'next/navigation';import type {Metadata} from 'next';
 import {PriceLine,ProductGrid} from '../../../components/ProductCard';import {StoreIcon} from '../../../components/StoreIcon';
-import {cleaningRecords} from '../../../lib/cleaning-catalogue.mjs';import {RichText,richBlocks} from '../../../components/RichText';import {autoLink} from '../../../lib/autolink.mjs';import {loadLinkTargets} from '../../../lib/linking.mjs';import {AddToCart} from '../../../components/Cart';import {CallToOrder} from '../../../components/CallToOrder';
+import {cleaningRecords} from '../../../lib/cleaning-catalogue.mjs';import {RichText,richBlocks} from '../../../components/RichText';import {autoLink} from '../../../lib/autolink.mjs';import {loadLinkTargets} from '../../../lib/linking.mjs';import {AddToCart,BuyNow} from '../../../components/Cart';import {CallToOrder} from '../../../components/CallToOrder';
 import {familyMembers,loadCategories,loadProduct,loadProducts,productWhatsappLink,storeContact,storePromises,type StoreProduct} from '../../../lib/store.mjs';
 import {abs,breadcrumbLd,clip,ldJson,robotsFor} from '../../../lib/seo.mjs';import {redirectOr404} from '../../../lib/redirects';
 type Props={params:Promise<{record:string}>};
@@ -52,8 +52,8 @@ return <div className="page-block">
       {p.shortDescription&&<p className="pdp-lead">{p.shortDescription}</p>}
       {highlights.length>0&&<p className="text-sm leading-relaxed">{highlights.join(' · ')}</p>}
       {p.specs.length>0&&<ul className="pdp-features">{p.specs.filter(([k])=>k!=='Price in Kenya').slice(0,5).map(([k,v])=><li key={k}><StoreIcon name="shield" size={16}/><span><strong>{k}:</strong> {v}</span></li>)}</ul>}
-      <div className="pdp-buyrow"><CallToOrder name={p.name}/><AddToCart variant="full" item={{slug:p.slug,name:p.name,price:p.salePrice??p.price,image:p.image}}/></div><a href={productWhatsappLink(p)} target="_blank" rel="noopener noreferrer" className="pdp-wa"><StoreIcon name="chat" size={22}/>Order on WhatsApp</a>
-      <a href={storeContact.phoneHref} className="pdp-call">Our number: {storeContact.phone}</a>
+      <div className="pdp-buyrow"><BuyNow item={{slug:p.slug,name:p.name,price:p.salePrice??p.price,image:p.image}}/><AddToCart variant="full" item={{slug:p.slug,name:p.name,price:p.salePrice??p.price,image:p.image}}/></div><a href={productWhatsappLink(p)} target="_blank" rel="noopener noreferrer" className="pdp-wa"><StoreIcon name="chat" size={22}/>Order on WhatsApp</a>
+      <a href={storeContact.phoneHref} className="pdp-call"><StoreIcon name="call" size={20}/>Call {storeContact.phone}</a>
       <div className="pdp-promises">{storePromises.slice(0,3).map(s=><div key={s.title}><StoreIcon name={s.icon} size={20}/><span><strong>{s.title}</strong><small>{s.text}</small></span></div>)}</div>
     </div>
   </article>
@@ -71,6 +71,6 @@ return <div className="page-block">
   {/* Phones: order buttons stay at the bottom of the screen, in place of the quick navigation. */}
   <div className="pdp-bar" role="group" aria-label={'Order '+p.name}>
     <a href={productWhatsappLink(p)} target="_blank" rel="noopener noreferrer" className="pdp-bar-wa"><StoreIcon name="chat" size={20}/>{p.stock>0?'Order on WhatsApp':'Ask on WhatsApp'}</a>
-    <CallToOrder name={p.name} className="pdp-bar-call"/>
+    <CallToOrder name={p.name}/>
   </div>
 </div>}
