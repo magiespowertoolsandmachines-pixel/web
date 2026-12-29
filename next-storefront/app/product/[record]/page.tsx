@@ -68,4 +68,9 @@ return <div className="page-block">
     
   </section>
   {related.length>0&&<section className="home-block"><div className="home-head"><h2>Related products</h2><Link href={p.category?'/product-category/'+p.category.slug+'/':'/shop/'}>More {p.category?.name||'products'} →</Link></div><ProductGrid products={related}/></section>}
+  {/* Phones: order buttons stay at the bottom of the screen, in place of the quick navigation. */}
+  <div className="pdp-bar" role="group" aria-label={'Order '+p.name}>
+    <a href={productWhatsappLink(p)} target="_blank" rel="noopener noreferrer" className="pdp-bar-wa"><StoreIcon name="chat" size={20}/>{p.stock>0?'Order on WhatsApp':'Ask on WhatsApp'}</a>
+    {p.stock>0&&<BuyNow className="pdp-bar-buy" item={{slug:p.slug,name:p.name,price:p.salePrice??p.price,image:p.image}}/>}
+  </div>
 </div>}
