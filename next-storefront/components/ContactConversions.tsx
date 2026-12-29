@@ -8,8 +8,11 @@ function tellAds(name:string,label:string){
     // Google loads through Tag Manager, which reads Google tag commands from this list. They must be pushed as "arguments".
     const send=w.gtag??function(..._a:unknown[]){void _a;layer.push(arguments)};
     send('event',name,{send_to:'G-1KF8FKYV4N',page_path:location.pathname,item_name:label});
+    if(name==='whatsapp_click')send('event','conversion',{send_to:ADS_WHATSAPP_TAP});
     w.fbq?.('track','Contact',{content_name:label})}catch{}
 }
+// Google Ads goal "WhatsApp tap" (Goals > Contact). Kept apart from Purchase, which counts only completed payments.
+const ADS_WHATSAPP_TAP='AW-18650282980/Yyu7CNKuzdcdEOT3kr1F';
 function productOf(a:Element){
   const card=a.closest('article,.hero-slide,.shop-card')?.querySelector('a[href*="/product/"]')?.getAttribute('href');
   const slug=(/\/product\/([a-z0-9-]+)/.exec(card||'')||/\/product\/([a-z0-9-]+)/.exec(location.pathname)||[])[1];
