@@ -10,11 +10,11 @@ const widgetNodes=()=>Array.from(document.querySelectorAll<HTMLElement>('body > 
 let started=false;
 function startWidget(){
   const w=(window as unknown as {merchantwidget?:Widget}).merchantwidget;
-  if(!w||started||window.location.pathname.startsWith('/checkout'))return;
+  if(!w||started||/^\/(checkout|offers)\//.test(window.location.pathname))return;
   started=true;w.start(settings);
 }
 export function MerchantBadge(){
-  const path=usePathname()||'/';const hide=path.startsWith('/checkout');
+  const path=usePathname()||'/';const hide=/^\/(checkout|offers)(\/|$)/.test(path);
   useEffect(()=>{if(!hide)startWidget();widgetNodes().forEach(n=>{n.style.display=hide?'none':''})},[hide]);
   if(!GCR_MERCHANT_ID)return null;
   return <Script id="merchantWidgetScript" src="https://www.gstatic.com/shopping/merchant/merchantwidget.js" strategy="lazyOnload" onLoad={startWidget}/>;

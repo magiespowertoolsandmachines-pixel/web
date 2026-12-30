@@ -3,6 +3,8 @@ const config:NextConfig={...(process.env.MAGIES_CONTAINER_BUILD==='1'?{output:'s
 // Less memory: a small in-memory page cache (pages also stay on disk), and pages load when first asked for.
 cacheMaxMemorySize:8*1024*1024,experimental:{preloadEntriesOnStart:false,imgOptConcurrency:1,imgOptOperationCache:false,imgOptSequentialRead:true},
 poweredByHeader:false,compress:true,trailingSlash:true,images:{remotePatterns:[{protocol:'https',hostname:'uqnwusplfgrziuhmvjwi.supabase.co',pathname:'/storage/v1/object/public/product-images/**',search:''}],formats:['image/webp'],minimumCacheTTL:2678400,deviceSizes:[640,828,1200],imageSizes:[160,240,320,400],qualities:[75,85],dangerouslyAllowSVG:false,maximumRedirects:0},async redirects(){return [
+// The combo is sold on its own landing page.
+{source:'/product/500a-welder-21v-drill-kit-combo',destination:'/offers/500a-welder-21v-drill-kit/',statusCode:302},
 // One canonical host: the bare domain answers with a 301 to www.
 {source:'/:file(.+\\.[a-z0-9]+)',has:[{type:'host',value:'magiespowertoolsandmachines.co.ke'}],destination:'https://www.magiespowertoolsandmachines.co.ke/:file',statusCode:301},{source:'/:path+',has:[{type:'host',value:'magiespowertoolsandmachines.co.ke'}],destination:'https://www.magiespowertoolsandmachines.co.ke/:path+/',statusCode:301},{source:'/',has:[{type:'host',value:'magiespowertoolsandmachines.co.ke'}],destination:'https://www.magiespowertoolsandmachines.co.ke/',statusCode:301},
 {source:'/faqs',destination:'/contact/',statusCode:301},{source:'/returns-warranty',destination:'/returns-refunds/',statusCode:301},
