@@ -10,4 +10,4 @@ export function orderSearch(q){const t=String(q).replace(/[%_,()"\\*:]/g,' ').re
 /** Plain words for the result of a bulk delete. */
 export function deletedText(r){const n=Number(r?.deleted)||0,kept=Array.isArray(r?.kept)?r.kept:[];const a=n+' order'+(n===1?'':'s')+' deleted.';if(!kept.length)return a;return a+' Kept: '+kept.map(k=>k.reference+' ('+k.why+')').join(', ')+'.'}
 /** Where an order came from. */
-export function sourceLabel(v){const t=String(v??'');if(t.startsWith('landing-'))return 'Order page: '+t.slice(8).replaceAll('-',' ');return ({'whatsapp-checkout':'WhatsApp checkout','website-checkout':'Website checkout',admin:'Added by staff'})[t]??t}
+export function sourceLabel(v){const t=String(v??'');if(t.startsWith('landing-'))return 'Order page: '+t.slice(8).replaceAll('-',' ');return ({'whatsapp-checkout':'WhatsApp checkout','website-checkout':'Website checkout',checkout:'Website checkout',admin:'Added by staff'})[t]??t}

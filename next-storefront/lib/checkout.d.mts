@@ -15,3 +15,4 @@ export function loadUpsells():Promise<Upsell[]>;
 export const WHATSAPP_NUMBER:string;
 export function whatsappOrderMessage(o:CheckoutOrder&{delivery_method?:string;area?:string;address?:string;notes?:string}):string;
 export function whatsappOrderUrl(o:CheckoutOrder&{delivery_method?:string;area?:string;address?:string;notes?:string}):string;
+export function saveLead(lead:Record<string,unknown>):Promise<void>;

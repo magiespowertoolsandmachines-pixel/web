@@ -55,7 +55,11 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
   const [picked,setPicked]=useState<string[]>([]);const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [touched,setTouched]=useState(false);
   useEffect(()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')setD({...blank,...s,notes:''})}catch{}setLoaded(true)},[]);
   useEffect(()=>{if(!loaded)return;try{const {notes:_n,...keep}=d;void _n;localStorage.setItem(KEY,JSON.stringify(keep))}catch{}},[d,loaded]);
-  const set=<K extends keyof Details>(k:K,v:Details[K])=>setD(x=>({...x,[k]:v}));
+  const typed=useRef(false);const leadKey=useRef('');
+  const set=<K extends keyof Details>(k:K,v:Details[K])=>{typed.current=true;setD(x=>({...x,[k]:v}))};
+  // Once the visitor has typed a valid phone number, the shop keeps the details and can call if the order is not finished.
+  const leadItems=items.map(x=>x.slug+':'+x.qty).join();
+  useEffect(()=>{if(!typed.current||!phoneOk(d.phone)||!items.length)return;const t=window.setTimeout(()=>{leadKey.current||=crypto.randomUUID?.()??'';if(leadKey.current)void fetch('/api/checkout/lead/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({key:leadKey.current,...d,items:items.map(x=>({slug:x.slug,qty:x.qty}))})}).catch(()=>{})},1200);return()=>window.clearTimeout(t)},[d,leadItems]);// eslint-disable-line react-hooks/exhaustive-deps
 
   const slugs=new Set(items.map(x=>x.slug));const cats=new Set(items.map(x=>catOf[x.slug]).filter(Boolean));
   const shown=useMemo(()=>offers.filter(o=>!slugs.has(o.slug)&&(o.trigger==='always'||(o.trigger==='product'&&o.triggerSlug&&slugs.has(o.triggerSlug))||(o.trigger==='category'&&o.triggerSlug&&cats.has(o.triggerSlug)))).filter((o,i,a)=>a.findIndex(x=>x.slug===o.slug)===i).slice(0,3),[offers,items]);// eslint-disable-line react-hooks/exhaustive-deps
@@ -127,6 +131,7 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
           <Field label="Full name" error={touched?errors.name:''}><input name="name" autoComplete="name" value={d.name} onChange={e=>set('name',e.target.value)} placeholder="e.g. John Kamau" required/></Field>
           <Field label="Phone number (M-Pesa)" hint="We send your M-Pesa payment prompt and delivery updates here." error={touched?errors.phone:''}><input name="phone" type="tel" inputMode="tel" autoComplete="tel" value={d.phone} onChange={e=>set('phone',e.target.value)} placeholder="0712 345 678" required/></Field>
           <Field label="Email (optional)" hint="For your receipt." error={touched?errors.email:''}><input name="email" type="email" inputMode="email" autoComplete="email" value={d.email} onChange={e=>set('email',e.target.value)} placeholder="you@example.com"/></Field>
+          <p className="co-note"><StoreIcon name="info" size={16}/>We save what you type here, so we can call and help if you do not finish.</p>
         </div>
         <div className="co-card">
           <h2><span className="co-num">2</span>Delivery or pickup</h2>
