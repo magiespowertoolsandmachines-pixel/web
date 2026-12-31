@@ -1,4 +1,4 @@
-import type {Metadata} from 'next';import Image from 'next/image';import Link from 'next/link';import './offer.css';
+import type {Metadata} from 'next';import Image from 'next/image';import Link from 'next/link';import '../offer.css';
 import {COMBO} from '../../../lib/offers.mjs';import {abs,robotsFor} from '../../../lib/seo.mjs';import {loadProduct,storeContact,whatsappLink} from '../../../lib/store.mjs';
 import {OfferForm} from '../../../components/OfferForm';import {StoreIcon} from '../../../components/StoreIcon';
 export const revalidate=60;
@@ -29,7 +29,7 @@ export default async function Page(){
       <article><Image src={img+'drill-kit-21v.webp'} alt="Drill, batteries, charger and hand tools in the case" width={661} height={784} sizes="(max-width:600px) 80vw, 260px"/><div><h3>21V cordless drill kit</h3><p>Everything packed in one carry case.</p><ul><li>Cordless drill, 2 batteries and charger</li><li>Drill bits, spade bits and driver bits</li><li>Hammer, pliers and adjustable wrench</li><li>Screwdrivers, sockets and hacksaw</li><li>Utility knife, screws and wall plugs</li></ul></div></article>
       <article className="is-free"><Image src={img+'tape-measure-8m.webp'} alt="8m tape measure pulled out" width={462} height={500} sizes="(max-width:600px) 60vw, 200px"/><div><h3>Free 8m tape measure</h3><p>Added to every combo order at no extra cost.</p></div></article>
     </section>
-    <aside id="order" className="lp-order"><OfferForm slug={COMBO.slug} name={COMBO.name} price={price} wa={wa}/></aside></div>
+    <aside id="order" className="lp-order"><OfferForm options={[{slug:COMBO.slug,name:COMBO.name,price,wa}]} note="Free 8m tape measure included"/></aside></div>
     <section className="lp-how"><div className="lp-in"><h2>How your order works</h2><ol><li><h3>Place your order</h3><p>Fill in your name, phone and town, or send us a WhatsApp message.</p></li><li><h3>We call you</h3><p>We confirm stock, the delivery fee and payment before anything is sent.</p></li><li><h3>Get your tools</h3><p>Collect at River Road or have them delivered to you.</p></li></ol></div></section>
     <section className="lp-in lp-faq"><h2>Before you order</h2><div>{faqs.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
     <section className="lp-end"><div className="lp-in"><h2>Welder, drill kit and free tape for KSh {shown}</h2><div className="lp-ctas"><a className="lp-btn lp-red" href="#order">Order now</a><a className="lp-btn lp-ghost" href={storeContact.phoneHref}><StoreIcon name="call" size={20}/>Call +254 728 901 605</a></div></div></section>

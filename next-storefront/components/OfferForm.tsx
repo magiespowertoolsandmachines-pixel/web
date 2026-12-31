@@ -4,7 +4,11 @@ import {useEffect,useRef,useState} from 'react';import {StoreIcon} from './Store
 // and staff get the usual order email. WhatsApp is offered afterwards, never forced.
 type Win=Window&{gtag?:(...a:unknown[])=>void;fbq?:(...a:unknown[])=>void};
 const phoneOk=(v:string)=>/^(?:254|0)?[17]\d{8}$/.test(v.replace(/[^0-9]/g,''));
-export function OfferForm({slug,name,price,wa}:{slug:string;name:string;price:number;wa:string}){
+export type OfferOption={slug:string;name:string;price:number;wa:string};
+export function OfferForm({options,pick,note}:{options:OfferOption[];pick?:string;note?:string}){
+  const [chosen,setChosen]=useState(options[0].slug);const {slug,name,price,wa}=options.find(o=>o.slug===chosen)??options[0];
+  // An "Order this one" button beside a product also chooses it here.
+  useEffect(()=>{const click=(e:Event)=>{const s=(e.target as Element|null)?.closest?.('[data-pick]')?.getAttribute('data-pick');if(s){setChosen(s);setDone(null)}};document.addEventListener('click',click);return()=>document.removeEventListener('click',click)},[]);
   const [d,setD]=useState({name:'',phone:'',area:''});const [pickup,setPickup]=useState(false);
   const [touched,setTouched]=useState(false);const [busy,setBusy]=useState(false);const [error,setError]=useState('');
   const [done,setDone]=useState<{reference:string;url:string}|null>(null);
@@ -25,11 +29,12 @@ export function OfferForm({slug,name,price,wa}:{slug:string;name:string;price:nu
   const field=(k:'name'|'phone'|'area',label:string,props:React.InputHTMLAttributes<HTMLInputElement>)=>{const err=touched?bad[k]:'';return <label className={'lp-field'+(err?' is-bad':'')}><span>{label}</span><input name={k} value={d[k]} onChange={e=>setD(x=>({...x,[k]:e.target.value}))} aria-invalid={!!err} aria-describedby={err?'lp-e-'+k:undefined} {...props}/>{err&&<small id={'lp-e-'+k}>{err}</small>}</label>};
   return <form ref={form} className="lp-form" onSubmit={submit} noValidate>
     <h2>Order yours now</h2><p className="lp-form-sub">No payment on this page. We call you to confirm first.</p>
+    {options.length>1&&<label className="lp-field"><span>{pick}</span><select name="product" value={slug} onChange={e=>setChosen(e.target.value)}>{options.map(o=><option key={o.slug} value={o.slug}>{o.name} - KSh {o.price.toLocaleString('en-KE')}</option>)}</select></label>}
     {field('name','Your name',{autoComplete:'name',placeholder:'John Kamau'})}
     {field('phone','Phone number',{type:'tel',inputMode:'tel',autoComplete:'tel',placeholder:'0712 345 678'})}
     <div className="lp-choice" role="radiogroup" aria-label="Delivery or pickup"><label className={pickup?'':'is-on'}><input type="radio" name="how" checked={!pickup} onChange={()=>setPickup(false)}/>Deliver to me</label><label className={pickup?'is-on':''}><input type="radio" name="how" checked={pickup} onChange={()=>setPickup(true)}/>I will pick up</label></div>
     {pickup?<p className="lp-form-note">Pick up free at Shop 1, Spiral Heights Towers Guest House, River Road, Nairobi.</p>:field('area','Town or area',{autoComplete:'address-level2',placeholder:'Ruiru, Kisumu, Eldoret...'})}
-    <div className="lp-total"><span>{name}<small>Free 8m tape measure included</small></span><strong>KSh {price.toLocaleString('en-KE')}</strong></div>
+    <div className="lp-total"><span>{name}{note&&<small>{note}</small>}</span><strong>KSh {price.toLocaleString('en-KE')}</strong></div>
     {error&&<p className="lp-error" role="alert">{error}</p>}
     <button className="lp-btn lp-red" disabled={busy}>{busy?'Sending your order...':'Place my order'}</button>
     <a className="lp-btn lp-wa" href={wa} target="_blank" rel="noopener noreferrer"><StoreIcon name="chat" size={22}/>Order on WhatsApp</a>
