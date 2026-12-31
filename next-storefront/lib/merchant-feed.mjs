@@ -1,3 +1,4 @@
+import {googlePhoto} from './google-photos.mjs';
 // Google Merchant Center product feed (RSS 2.0 with the g: namespace).
 // Spec: https://support.google.com/merchants/answer/7052112
 // The feed is built from the live catalogue on every fetch, so products added,
@@ -124,7 +125,8 @@ export function feedItem(p,{site,categories=[]}){
   const link=site+'/product/'+p.slug+'/';
   const title=clip(p.name,150);
   const description=detailedDescription(productFacts(p.description)||productFacts(p.shortDescription)||p.name,p.specs);
-  const extra=p.images.filter(src=>src!==p.image).slice(0,10);
+  const image=googlePhoto(p.image,site);
+  const extra=p.images.filter(src=>src!==p.image&&src!==image).slice(0,10);
   const mpn=(p.mpn||'').trim();
   const gtin=/^\d{8}$|^\d{12,14}$/.test(p.gtin)?p.gtin:'';
   const type=categoryPath(p,categories);
@@ -133,7 +135,7 @@ export function feedItem(p,{site,categories=[]}){
     ['g:title',title],
     ['g:description',description],
     ['g:link',link],
-    ['g:image_link',p.image],
+    ['g:image_link',image],
     ...extra.map(src=>['g:additional_image_link',src]),
     ['g:availability',p.stock>0?'in_stock':'out_of_stock'],
     ['g:price',money(p.price)],

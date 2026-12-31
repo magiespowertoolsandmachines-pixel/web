@@ -1,3 +1,4 @@
+import {existsSync} from 'node:fs';import {googlePhoto,LARGER} from '../lib/google-photos.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {buildMerchantFeed,plainText,productFacts,esc,feedSkipReason,clip} from '../lib/merchant-feed.mjs';
 const base={id:'0b6c1f3e-1111-4222-8333-944455556666',slug:'bosch-drill',name:'Bosch GSB 13 RE Impact Drill & Driver',price:8500,salePrice:7900,stock:5,image:'https://x/storage/a.jpg',images:['https://x/storage/a.jpg','https://x/storage/b.jpg'],shortDescription:'Short',description:'Intro line.\n\n## Key features\n- 650 W motor\n- \n',brand:'Bosch',mpn:'GSB13RE',gtin:'',category:{name:'Drills',slug:'drills'},noindex:false,canonicalUrl:'',bestSeller:true,newArrival:false};
@@ -58,4 +59,11 @@ test('combined mains ratings are readable without duplicate labelled values',()=
 test('feed text covers the product, not the shop',()=>{
   const t=productFacts('The pump lifts water 60 m. It suits farms, and you can see it and buy it at our River Road shop in Nairobi.\n\n## Key features\n- Delivery head: 60 m\n- **Voltage:** 240 V. Ask us about cables.\n\n## Compare\nCompare it with other models in our [Pumps](/x/) range.\n\n## Why buy it from Magies\nMagies sells genuine tools. Pay by M-Pesa. Delivery is free within Nairobi CBD.');
   assert.equal(t,'The pump lifts water 60 m. It suits farms.\nKey features:\n• Delivery head: 60 m\n• Voltage: 240 V.');
+});
+test('photos under 500 pixels are swapped for a larger copy in the Google feed only',()=>{
+  const small='https://uqnwusplfgrziuhmvjwi.supabase.co/storage/v1/object/public/product-images/maggies/total-battery-charger-12-24v-tbc1601-1.jpg';
+  const {xml}=buildMerchantFeed([{...base,image:small,images:[small]}],{site:'https://shop.test',title:'t'});
+  assert.ok(xml.includes('<g:image_link>https://shop.test/google-photos/total-battery-charger-12-24v-tbc1601-1.jpg</g:image_link>'));
+  assert.equal(googlePhoto('https://x/a.jpg','s'),'https://x/a.jpg');
+  for(const to of Object.values(LARGER))if(to.startsWith('/'))assert.ok(existsSync('public'+to),to);
 });
