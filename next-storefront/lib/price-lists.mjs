@@ -38,18 +38,47 @@ const rows=[
   ['butchery-equipment','Butchery Equipment',['butchery-equipment'],'bone saw machines and meat mincers'],
   ['shop-machines','Shop Machines & Appliances',['electronics','key-cutting-machines'],'juicers, sugarcane machines, money counters and key cutting machines']
 ];
-export const priceLists=Object.freeze(rows.map(([slug,name,categories,inside])=>Object.freeze({slug,name,categories,inside,path:'/price-lists/'+slug+'/',pdf:'/downloads/price-lists/'+slug+'-price-list-kenya.pdf'})));
-export const totalList=Object.freeze({slug:'total-tools',name:'Total Tools',categories:[],inside:'every Total product we sell, with model codes',path:'/total-tools-price-list/',pdf:'/downloads/total-tools-price-list-kenya.pdf'});
+// Price lists by brand. [page address, name, brand slugs, what is inside]. Total has its own page (totalList below).
+const brandRows=[
+  ['ingco-tools','Ingco Tools',['ingco'],'Ingco grinders, saws, drills, spray guns, water pumps, pressure washers, measuring tools and hand tools'],
+  ['coofix-tools','Coofix Tools',['coofix'],'Coofix grinders, drills, blowers, spray guns, welding machines, sanders and vacuum cleaners'],
+  ['aico-machines','Aico Pumps & Machines',['aico'],'Aico borehole pumps, bare pumps, diesel water pumps, vacuum cleaners and construction machines'],
+  ['kzubr-tools','Kzubr Tools',['kzubr'],'Kzubr power saws, paint mixers, impact wrenches, breakers and construction machines'],
+  ['edon-tools','EDON Tools',['edon'],'EDON welding machines, air compressors, vacuum cleaners, grinders, polishers and jigsaws'],
+  ['tolsen-tools','Tolsen Tools',['tolsen'],'Tolsen hammer drills, cordless drills, jigsaws, tool sets and nailers'],
+  ['solarmax-solar','Solarmax Solar',['solarmax'],'Solarmax solar panels, inverters, charge controllers and complete solar kits'],
+  ['royce-machines','Royce Welders & Power Saws',['royce'],'Royce welding machines, power saws and measuring tools'],
+  ['makita-tools','Makita Tools',['makita'],'Makita power saws, drill sets, grinders and jigsaws'],
+  ['dewalt-tools','DeWalt Tools',['dewalt'],'DeWalt drill sets and grinders'],
+  ['meakida-tools','Meakida Tools',['meakida'],'Meakida welding machines, cordless drills and spray guns'],
+  ['dca-tools','DCA Tools',['dca'],'DCA impact drills, circular saws, jigsaws, planers and routers'],
+  ['dera-tools','DERA Tools',['dera'],'DERA cordless drills, hammer drills, circular saws and routers'],
+  ['akp-pumps','AKP Water Pumps',['akp'],'AKP booster pumps from 1HP to 5HP'],
+  ['hisaki-machines','Hisaki Machines',['hisaki'],'Hisaki pressure washers and air compressors'],
+  ['acs-scales','ACS Weighing Scales',['acs'],'ACS digital and price computing weighing scales'],
+  ['astramilano-machines','Astramilano Machines',['astramilano'],'Astramilano brush cutters and wet and dry vacuum cleaners'],
+  ['stcl-alternators','STCL Alternators',['stcl'],'STCL three phase alternators from 10kW to 24kW'],
+  ['milano-machines','Milano Machines',['milano'],'the Milano milking machine, oil filter press, air compressor and woodworking bandsaw'],
+  ['more-brands','More Brands',['bosch','tlac','dayliff','rutan','hanson','salter','kailo','sayona','tcl','cheering','lida','defu'],'Bosch, TLAC, Dayliff, Rutan, Hanson, Salter, Kailo, Sayona, TCL, Cheering, LIDA and Defu products']
+];
+const make=(slug,name,inside,extra)=>Object.freeze({slug,name,inside,categories:[],brands:[],...extra,path:'/price-lists/'+slug+'/',pdf:'/downloads/price-lists/'+slug+'-price-list-kenya.pdf'});
+export const categoryLists=Object.freeze(rows.map(([slug,name,categories,inside])=>make(slug,name,inside,{categories})));
+export const brandLists=Object.freeze(brandRows.map(([slug,name,brands,inside])=>make(slug,name,inside,{brands})));
+export const priceLists=Object.freeze([...categoryLists,...brandLists]);
+export const totalList=Object.freeze({slug:'total-tools',name:'Total Tools',categories:[],brands:['total'],inside:'every Total product we sell, with model codes',path:'/total-tools-price-list/',pdf:'/downloads/total-tools-price-list-kenya.pdf'});
 /** Date, product count, pages and size of each PDF, written by scripts/price-lists.py. */
 export function pdfInfo(slug){return info.lists[slug]?{date:info.date,iso:info.iso,...info.lists[slug]}:null}
 export const pdfUrl=list=>{const i=pdfInfo(list.slug);return list.pdf+(i?'?v='+i.iso:'')};
 export const now=p=>p.salePrice??p.price;
-/** Products of a list in groups by category, each product once. */
+/** The price list page for one brand, if it has its own. */
+export const listForBrand=slug=>slug==='total'?totalList:brandLists.find(l=>l.brands.length===1&&l.brands[0]===slug);
+/** Products of a category or brand list in groups by category, each product once. */
 export function listGroups(list,products,categories){
   const seen=new Set(),groups=new Map(),sort=(a,b)=>a.localeCompare(b,'en',{numeric:true});
-  for(const slug of list.categories)for(const p of productsInCategory(products,categories,slug)){
+  const found=list.brands?.length?products.filter(p=>p.category&&list.brands.includes(p.brandSlug)):list.categories.flatMap(slug=>productsInCategory(products,categories,slug));
+  for(const p of found){
     if(seen.has(p.slug)||p.noindex)continue;seen.add(p.slug);
     const g=groups.get(p.category.slug)??{name:p.category.name,slug:p.category.slug,items:[]};g.items.push(p);groups.set(g.slug,g)}
-  return [...groups.values()].map(g=>({...g,items:[...g.items].sort((a,b)=>sort(a.name,b.name))}));
+  return [...groups.values()].map(g=>({...g,items:[...g.items].sort((a,b)=>sort(a.name,b.name))})).sort((a,b)=>list.brands?.length?b.items.length-a.items.length||sort(a.name,b.name):0);
 }
 export function priceRange(items){const n=items.map(now).filter(x=>x>0);return n.length?[Math.min(...n),Math.max(...n)]:null}
