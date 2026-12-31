@@ -1,4 +1,4 @@
-import type {NextConfig} from 'next';
+import type {NextConfig} from 'next';import {priceLists,totalList} from './lib/price-lists.mjs';
 const config:NextConfig={...(process.env.MAGIES_CONTAINER_BUILD==='1'?{output:'standalone',outputFileTracingRoot:process.cwd()}:{}),
 // Less memory: a small in-memory page cache (pages also stay on disk), and pages load when first asked for.
 cacheMaxMemorySize:8*1024*1024,experimental:{preloadEntriesOnStart:false,imgOptConcurrency:1,imgOptOperationCache:false,imgOptSequentialRead:true},
@@ -15,7 +15,7 @@ poweredByHeader:false,compress:true,trailingSlash:true,images:{remotePatterns:[{
   // Private areas are never indexed (they also need a login).
   {source:'/admin',headers:[noindex]},{source:'/admin/:path*',headers:[noindex]},{source:'/account/:path*',headers:[noindex]},{source:'/maintenance/:path*',headers:[noindex]},{source:'/checkout/:path*',headers:[noindex]},
   // The PDF points search engines to the web page, so the page ranks and not the file.
-  {source:'/downloads/:file*.pdf',headers:[{key:'Link',value:'<https://www.magiespowertoolsandmachines.co.ke/total-tools-price-list/>; rel="canonical"'},{key:'Cache-Control',value:'public, max-age=86400'}]},
+  ...[totalList,...priceLists].map(l=>({source:l.pdf,headers:[{key:'Link',value:'<https://www.magiespowertoolsandmachines.co.ke'+l.path+'>; rel="canonical"'},{key:'Cache-Control',value:'public, max-age=86400'}]})),
   {source:'/brand/:file*',headers:[{key:'Cache-Control',value:'public, max-age=2592000, stale-while-revalidate=86400'}]},
   {source:'/catalogue/:file*',headers:[{key:'Cache-Control',value:'public, max-age=2592000, stale-while-revalidate=86400'}]}
 ]}};
