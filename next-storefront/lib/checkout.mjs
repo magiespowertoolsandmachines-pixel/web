@@ -40,6 +40,9 @@ export async function createOrder({items,customer,upsells,channel='paystack'}){
   return rpc('create_checkout_order',{p_items:clean,p_customer:{name:pick('name',80),phone:pick('phone',20),email:pick('email',120),delivery_method:pick('delivery_method',12),area:pick('area',120),address:pick('address',300),notes:pick('notes',500)},p_upsells:(Array.isArray(upsells)?upsells:[]).slice(0,6).map(String).filter(x=>/^[0-9a-f-]{36}$/.test(x)),p_channel:channel==='whatsapp'?'whatsapp':'paystack'},projectPublishableKey);
 }
 
+/** Keep what a visitor typed at checkout, so staff can call if the order is not finished. The database checks and trims everything. */
+export async function saveLead({key,...lead}){if(!/^[0-9a-f-]{36}$/i.test(String(key||'')))return;await rpc('save_checkout_lead',{p_key:key,p:lead},projectPublishableKey)}
+
 export const WHATSAPP_NUMBER='254728901605';
 /** The WhatsApp message for an order saved with channel 'whatsapp': reference, items, total and delivery details. */
 export function whatsappOrderMessage(o){
