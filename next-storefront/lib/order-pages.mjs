@@ -5,7 +5,7 @@ export const ORDER_PAGES=Object.freeze({
   'welding-generator':{"main":27999},
   'egg-incubator':{"64":11500,"128":14500,"192":19000,"256":22000,"320":26500},
   'water-pump':{"main":6000},
-  'solar-pump':{"main":20300},
+  'solar-pump':{"main":14500},
   'borehole-pump':{"main":23995},
   'petrol-pump':{"main":25500},
   'inverter-welder':{"main":15000},
