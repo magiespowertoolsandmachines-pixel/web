@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {orderTotal,phoneLocal,orderSearch,deletedText,sourceLabel} from '../src/lib/admin-orders.mjs';
+test('order total ignores unfinished lines',()=>{assert.equal(orderTotal([{quantity:'2',unit_price:'100'},{quantity:'',unit_price:'5'},{quantity:'1',unit_price:'x'}]),200)});
+test('phones show in the local form',()=>{assert.equal(phoneLocal('254712345678'),'0712345678');assert.equal(phoneLocal('0712 345 678'),'0712 345 678');assert.equal(phoneLocal(null),'')});
+test('order search is safe and finds local phone numbers',()=>{assert.match(orderSearch('0712 345'),/phone\.ilike\.%712345%/);assert.ok(!orderSearch('MAG-261231').includes('phone.'));assert.equal(orderSearch(' ,() '),'');assert.equal(orderSearch('a,id.eq.1').split(',').length,2)});
+test('kept orders are named',()=>{assert.equal(deletedText({deleted:1,kept:[]}),'1 order deleted.');assert.equal(deletedText({deleted:0,kept:[{reference:'A',why:'it is paid'}]}),'0 orders deleted. Kept: A (it is paid).')});
+test('sources are in plain words',()=>{assert.equal(sourceLabel('landing-solar-pump'),'Facebook page: solar pump');assert.equal(sourceLabel('admin'),'Added by staff')});

@@ -4,7 +4,7 @@ import {Trash} from 'src/icons';
 export function ConfirmDialog({count,noun,busy,onCancel,onConfirm,detail}:{count:number;noun:string;busy:boolean;onCancel:()=>void;onConfirm:()=>void;detail?:string}){
   const cancel=useRef<HTMLButtonElement>(null);
   useEffect(()=>{cancel.current?.focus();const k=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!busy)onCancel()};document.addEventListener('keydown',k);return()=>document.removeEventListener('keydown',k)},[busy,onCancel]);
-  const what=count===1?'this '+noun:count+' '+noun+'s';
+  const what=count===1?'this '+noun:count+' '+(noun.endsWith('y')?noun.slice(0,-1)+'ies':noun+'s');
   return <div className="sz-confirm" role="alertdialog" aria-modal="true" aria-labelledby="sz-confirm-title" aria-describedby="sz-confirm-text"><button type="button" className="sz-confirm-backdrop" aria-label="Cancel" onClick={()=>!busy&&onCancel()}/>
     <div className="sz-confirm-box"><span className="sz-confirm-icon"><Trash size={30}/></span><h2 id="sz-confirm-title">Are You Sure You Want to Delete</h2><p id="sz-confirm-text">This action cannot be undone. This will permanently delete {what}.{detail?' '+detail:''}</p>
       <div><button ref={cancel} type="button" onClick={onCancel} disabled={busy}>Cancel</button><button type="button" className="is-danger" onClick={onConfirm} disabled={busy}>{busy?'Deleting…':'Confirm'}</button></div></div></div>}
