@@ -1,4 +1,4 @@
-import {SITE,BUSINESS} from '../../lib/seo.mjs';import {loadCategories,loadProducts,loadBrands,categoryTree,productsInCategory} from '../../lib/store.mjs';import {indexableBrands} from '../../lib/sitemaps.mjs';import {loadAllPages,routeFor} from '../../lib/content.mjs';import {short,mainProductLines,categoryPrices,shopAnswers} from '../../lib/ai-guide.mjs';
+import {SITE,BUSINESS} from '../../lib/seo.mjs';import {loadCategories,loadProducts,loadBrands,categoryTree,productsInCategory} from '../../lib/store.mjs';import {indexableBrands} from '../../lib/sitemaps.mjs';import {loadAllPages,routeFor} from '../../lib/content.mjs';import {priceLists,totalList} from '../../lib/price-lists.mjs';import {short,mainProductLines,categoryPrices,shopAnswers} from '../../lib/ai-guide.mjs';
 // llms.txt (llmstxt.org): a plain-Markdown guide to the site for AI assistants and answer engines.
 export const revalidate=600;
 export async function GET(){
@@ -14,6 +14,7 @@ export async function GET(){
     '## Common questions',...shopAnswers(SITE),
     '## Shop',line('All products','/shop/','every product with price and availability'),line('All categories','/categories/'),line('Shop by brand','/brands/'),line('Hot deals','/hot-deals/','products 20% off or more'),line("Today's deals",'/todays-deals/'),line('New arrivals','/new-arrivals/'),'',
     '## Product categories',...tree.flatMap(c=>[line(c.name,'/product-category/'+c.slug+'/',about(c.slug,c.description)),...c.children.filter(k=>productsInCategory(products,cats,k.slug).length).map(k=>'  '+line(k.name,'/product-category/'+k.slug+'/',about(k.slug)))]),'',
+    '## Price lists',line('All price lists','/price-lists/','every list, each with a free PDF'),...[totalList,...priceLists].map(l=>line(l.name+' price list in Kenya',l.path,l.inside)),'',
     '## Brands',...indexableBrands(products,brands).map(b=>line(b.name,'/brands/'+b.slug+'/',`${b.count} product${b.count===1?'':'s'}`)),'',
     '## Customer information',line('About Magies','/about/'),line('Contact and directions','/contact/'),line('Delivery and payment','/delivery-payments/'),line('Returns and refunds','/returns-refunds/'),line('Warranty policy','/warranty-policy/'),line('Privacy policy','/privacy-policy/'),line('Terms and conditions','/terms-and-conditions/'),'',
     '## Guides',line('Knowledge centre','/knowledge-centre/','buying guides for drills, grinders, pumps, welders and generators'),line('Electricity consumption calculator','/electricity-consumption-calculator/'),...posts.slice(0,50).map(p=>line(p.title,routeFor(p)!,p.summary?short(p.summary):undefined)),'',
