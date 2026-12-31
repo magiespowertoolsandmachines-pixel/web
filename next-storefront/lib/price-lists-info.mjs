@@ -172,6 +172,106 @@ export default {
    "products": 12,
    "pages": 1,
    "size": "150 KB"
+  },
+  "ingco-tools": {
+   "products": 111,
+   "pages": 10,
+   "size": "1.3 MB"
+  },
+  "coofix-tools": {
+   "products": 36,
+   "pages": 3,
+   "size": "503 KB"
+  },
+  "aico-machines": {
+   "products": 28,
+   "pages": 3,
+   "size": "195 KB"
+  },
+  "kzubr-tools": {
+   "products": 12,
+   "pages": 1,
+   "size": "213 KB"
+  },
+  "edon-tools": {
+   "products": 12,
+   "pages": 1,
+   "size": "211 KB"
+  },
+  "tolsen-tools": {
+   "products": 11,
+   "pages": 1,
+   "size": "134 KB"
+  },
+  "solarmax-solar": {
+   "products": 10,
+   "pages": 1,
+   "size": "74 KB"
+  },
+  "royce-machines": {
+   "products": 8,
+   "pages": 1,
+   "size": "120 KB"
+  },
+  "makita-tools": {
+   "products": 7,
+   "pages": 1,
+   "size": "123 KB"
+  },
+  "dewalt-tools": {
+   "products": 5,
+   "pages": 1,
+   "size": "92 KB"
+  },
+  "meakida-tools": {
+   "products": 5,
+   "pages": 1,
+   "size": "68 KB"
+  },
+  "dca-tools": {
+   "products": 5,
+   "pages": 1,
+   "size": "49 KB"
+  },
+  "dera-tools": {
+   "products": 5,
+   "pages": 1,
+   "size": "55 KB"
+  },
+  "akp-pumps": {
+   "products": 5,
+   "pages": 1,
+   "size": "89 KB"
+  },
+  "hisaki-machines": {
+   "products": 5,
+   "pages": 1,
+   "size": "68 KB"
+  },
+  "acs-scales": {
+   "products": 4,
+   "pages": 1,
+   "size": "67 KB"
+  },
+  "astramilano-machines": {
+   "products": 4,
+   "pages": 1,
+   "size": "47 KB"
+  },
+  "stcl-alternators": {
+   "products": 4,
+   "pages": 1,
+   "size": "20 KB"
+  },
+  "milano-machines": {
+   "products": 4,
+   "pages": 1,
+   "size": "74 KB"
+  },
+  "more-brands": {
+   "products": 14,
+   "pages": 2,
+   "size": "148 KB"
   }
  }
 };
