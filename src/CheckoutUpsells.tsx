@@ -4,6 +4,7 @@ import {Card,CardTitle,CardDescription} from 'src/components/ui/card';
 import {Button} from 'src/components/ui/button';
 import {Input} from 'src/components/ui/input';
 import {Trash,Gift} from 'src/icons';
+import {ConfirmDialog} from './BulkActions';
 // Choose which products are offered as one-tap add-ons on the website checkout.
 // An offer shows always, or only when the cart holds a chosen category or product. Optional discount 0-50%
 // is applied by the database when the order is placed, so the price shown is the price charged.
@@ -42,7 +43,10 @@ export function CheckoutUpsells(){
     setBusy(false);if(error)return setErr(error.message);
     setForm(f=>({...f,product_id:'',pitch:'',discount_percent:0}));flash('Upsell added. It shows on checkout within a minute.');void load()}
   async function update(id:string,patch:Partial<Upsell>){if(!db)return;setRows(r=>r.map(x=>x.id===id?{...x,...patch}:x));const {error}=await db.from('checkout_upsells').update({...patch,updated_at:new Date().toISOString()}).eq('id',id);if(error){setErr(error.message);void load()}else flash('Saved')}
-  async function remove(id:string){if(!db||!confirm('Remove this upsell from checkout?'))return;const {error}=await db.from('checkout_upsells').delete().eq('id',id);if(error)setErr(error.message);else{flash('Removed');void load()}}
+  const [sel,setSel]=useState<Set<string>>(new Set()),[asking,setAsking]=useState<string[]|null>(null);
+  async function remove(ids:string[]){if(!db)return;setBusy(true);const {error}=await db.from('checkout_upsells').delete().in('id',ids);setBusy(false);setAsking(null);if(error)setErr(error.message);else{setSel(new Set());flash('Deleted');void load()}}
+  async function turn(active:boolean){if(!db)return;setBusy(true);const {error}=await db.from('checkout_upsells').update({active,updated_at:new Date().toISOString()}).in('id',[...sel]);setBusy(false);if(error)setErr(error.message);else{setSel(new Set());flash(active?'Turned on':'Turned off');void load()}}
+  const all=rows.length>0&&rows.every(u=>sel.has(u.id));
   async function move(i:number,dir:number){const a=rows[i],b=rows[i+dir];if(!a||!b)return;await Promise.all([update(a.id,{sort:i+dir}),update(b.id,{sort:i})]);void load()}
 
   const when=(u:Upsell)=>u.trigger_type==='always'?'Every checkout':u.trigger_type==='category'?'Cart has '+(catName.get(u.trigger_category_id||'')||'a category'):'Cart has '+(byId.get(u.trigger_product_id||'')?.name||'a product');
@@ -63,9 +67,12 @@ export function CheckoutUpsells(){
       <Button type="submit" disabled={busy}>{busy?'Adding...':'Add upsell'}</Button>
     </form></Card>
     <Card className="p-5"><h3 className="ups-h">Active and paused upsells ({rows.length})</h3>
+      {sel.size>0&&<div className="bulk-bar bulk-bar-wide" role="region" aria-label="Bulk actions"><span><strong>{sel.size}</strong> selected</span><button type="button" disabled={busy} onClick={()=>void turn(true)}>Turn on</button><button type="button" disabled={busy} onClick={()=>void turn(false)}>Turn off</button><button type="button" className="bulk-danger" disabled={busy} onClick={()=>setAsking([...sel])}><Trash size={16}/>Delete</button><button type="button" onClick={()=>setSel(new Set())}>Clear selection</button></div>}
+      {asking&&<ConfirmDialog count={asking.length} noun="upsell" busy={busy} onCancel={()=>setAsking(null)} onConfirm={()=>void remove(asking)}/>}
       {rows.length===0?<p className="text-sm opacity-75">No upsells yet. Add one above.</p>:
-      <div className="ups-table-wrap"><table className="ups-table"><thead><tr><th>Order</th><th>Offer</th><th>Shows when</th><th>Pitch</th><th>Discount</th><th>Price at checkout</th><th>On</th><th/></tr></thead><tbody>
+      <div className="ups-table-wrap"><table className="ups-table"><thead><tr><th><input type="checkbox" className="sz-check" aria-label="Select all upsells" checked={all} onChange={()=>setSel(all?new Set():new Set(rows.map(u=>u.id)))}/></th><th>Order</th><th>Offer</th><th>Shows when</th><th>Pitch</th><th>Discount</th><th>Price at checkout</th><th>On</th><th/></tr></thead><tbody>
         {rows.map((u,i)=>{const p=byId.get(u.product_id);const price=priceOf(p);return <tr key={u.id} className={u.active?'':'is-off'}>
+          <td><input type="checkbox" className="sz-check" aria-label={'Select '+(p?.name||'upsell')} checked={sel.has(u.id)} onChange={()=>setSel(s0=>{const n=new Set(s0);n.has(u.id)?n.delete(u.id):n.add(u.id);return n})}/></td>
           <td><button type="button" aria-label="Move up" disabled={i===0} onClick={()=>void move(i,-1)}>▲</button><button type="button" aria-label="Move down" disabled={i===rows.length-1} onClick={()=>void move(i,1)}>▼</button></td>
           <td><strong>{p?.name||'Deleted product'}</strong>{p&&!p.published&&<small className="ups-warn">Draft: hidden until published</small>}</td>
           <td>{when(u)}</td>
@@ -73,7 +80,7 @@ export function CheckoutUpsells(){
           <td><span className="ups-disc"><Input type="number" min={0} max={50} defaultValue={u.discount_percent} onBlur={e=>{const v=Math.max(0,Math.min(50,Math.round(Number(e.target.value))||0));if(v!==u.discount_percent)void update(u.id,{discount_percent:v})}}/>%</span></td>
           <td>{price>0?ksh(price-Math.round(price*u.discount_percent/100)):'No price'}</td>
           <td><input type="checkbox" checked={u.active} onChange={e=>void update(u.id,{active:e.target.checked})} aria-label="Active"/></td>
-          <td><button type="button" className="ups-del" onClick={()=>void remove(u.id)} aria-label="Remove"><Trash size={18}/></button></td></tr>})}
+          <td><button type="button" className="ups-del" onClick={()=>setAsking([u.id])} aria-label="Remove"><Trash size={18}/></button></td></tr>})}
       </tbody></table></div>}
     </Card>
   </div>;
