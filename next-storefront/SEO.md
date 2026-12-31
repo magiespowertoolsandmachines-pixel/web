@@ -67,11 +67,13 @@ It exits non-zero when broken links or bad sitemap entries are found.
 
 ## llms.txt
 `/llms.txt` is a plain-Markdown guide to the site for AI assistants. It lists:
-- the shop, deals and category pages
+- the main products with their price today (edit the list in `lib/ai-guide.mjs`; prices come from the catalogue)
+- short answers on opening hours, ordering, delivery, payment, warranty and returns (keep these the same as the policy pages)
+- the shop, deals and category pages, with the number of products and price range of each category
 - brands that have products
 - the policy pages and guides
 
-It is generated from live data every hour.
+`/llms-full.txt` lists every published product with its price and link. Both are generated from live data and refresh about every 10 minutes.
 
 ## Automatic internal links (lib/autolink.mjs)
 Product descriptions (max 3) and blog / knowledge-centre articles (max 8) get in-text links to category pages, brand pages and the electricity calculator. Rules, following Google's link best practices:
