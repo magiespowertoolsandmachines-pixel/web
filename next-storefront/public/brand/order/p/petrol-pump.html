@@ -59,7 +59,7 @@ form small{display:block;margin-top:14px;font-size:15px;line-height:1.35;text-al
 <section class="how"><div class="in"><h2>How to get it</h2><ol><li><b>Fill the form</b>Your name, phone and place of delivery.</li><li><b>We call you</b>We confirm the price, delivery cost and how to pay.</li><li><b>Get your order</b>Bolt or Uber in Nairobi and G4S to other counties, from KSh 1,000. You can also collect it at our shop.</li></ol><a href="#order">Order yours now</a></div></section>
 <style>details{border-bottom:1px solid var(--line)}summary{padding:14px 0;font-size:18px;line-height:1.35;font-weight:800;cursor:pointer}details p{padding-bottom:16px;max-width:60ch}.shop p{margin-top:10px;font-size:18px}</style>
 <section class="in two"><div><h2>Questions</h2><details open><summary>Can it pump muddy water?</summary><p>No. It is for clean water only.</p></details><details><summary>How far can it pull water?</summary><p>Up to 8m, but it works best under 7m.</p></details><details><summary>Do I pay now?</summary><p>No. We call you first and agree on delivery and payment on the phone.</p></details></div>
-<div class="shop"><h2>Visit our shop</h2><p>Magies Power Tools and Machines<br>Shop 1, Spiral Heights Towers, River Road, Nairobi</p><p>Monday to Saturday, 8am to 5pm</p><p>Call or WhatsApp <a href="tel:+254728901605"><b>0728 901 605</b></a></p><p>Supplied with a warranty from Magies. Keep your receipt.</p></div></section></main>
+<div class="shop"><h2>Visit our shop</h2><p>Magies Power Tools and Machines<br>Shop 1, Spiral Heights Towers, River Road, Nairobi</p><p>Shop open Monday to Saturday, 8am to 5pm</p><p>Call or WhatsApp, day or night: <a href="tel:+254728901605"><b>0728 901 605</b></a></p><p>Supplied with a warranty from Magies. Keep your receipt.</p></div></section></main>
 <style>footer{background:var(--ink);color:#cfe6e4;padding-block:22px;font-size:15px}.bar{display:none}@media(max-width:819px){footer{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}.bar{position:fixed;z-index:5;inset:auto 0 0;display:flex;align-items:center;gap:12px;padding:9px 16px calc(9px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -4px 18px rgba(18,53,58,.18)}.bar b{flex:1;font-size:clamp(20px,6.4vw,27px);line-height:1.1;color:var(--red);white-space:nowrap}.bar a{display:grid;place-items:center;min-height:52px;padding:0 clamp(16px,6vw,30px);border-radius:14px;background:var(--red);color:#fff;font-weight:800;font-size:18px;text-decoration:none;white-space:nowrap}}</style>
 <footer><div class="in">Magies Power Tools and Machines, River Road, Nairobi. <a href="https://www.magiespowertoolsandmachines.co.ke/">Visit our website</a></div></footer>
 <div class="bar" id="bar" hidden><b class="an">KSh ZPmainZ</b><a href="#order">Order now</a></div>
@@ -77,8 +77,6 @@ $('name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 const chips=[...f.querySelectorAll('.chips button')],press=()=>chips.forEach(c=>c.setAttribute('aria-pressed',$('place').value.trim()===c.textContent));
 chips.forEach(c=>c.addEventListener('click',()=>{$('place').value=c.textContent;mark('place',true);press()}));$('place').addEventListener('input',press);
 f.querySelectorAll('[name=option]').forEach(r=>r.addEventListener('change',()=>{$('tot').textContent=r.dataset.p;$('sn').textContent=r.dataset.n+' egg incubator'}));
-// Shop hours in Nairobi: Monday to Saturday, 8am to 5pm.
-const open=()=>{const t=new Date(Date.now()+108e5),d=t.getUTCDay(),h=t.getUTCHours();if(d&&h>=8&&h<17)return'';if(d&&h<8)return'today';return d===6?'on Monday':'tomorrow'};
 const tell=(g,m,o)=>{try{window.gtag&&gtag('event',g,{send_to:'G-1KF8FKYV4N',...o});window.fbq&&fbq('track',m,{content_name:PAGE,...(o.value?{currency:'KES',value:o.value}:{})})}catch{}};
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&/^https:\/\/wa\.me|^tel:/.test(a.href))tell(a.href[0]==='t'?'call_click':'whatsapp_click','Contact',{item_name:PAGE})});
 const row=(a,b)=>{const d=document.createElement('div'),s=document.createElement('span'),x=document.createElement('b');s.textContent=a;x.textContent=b;d.append(s,x);$('rec').append(d)};
@@ -90,8 +88,8 @@ f.addEventListener('submit',async e=>{
   try{
     const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:PAGE,option:f.querySelector('[name=option]:checked')?.value||'main',name,phone,place,website:$('website').value,from})});
     const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||''),{known:!!d.error});
-    const w=open();$('dh').textContent='Thank you, '+name.split(/\s+/)[0];$('dn').textContent=nice(phone);
-    $('when').textContent=w?'We will call you '+w+' from 8am on':'We will call you in a few minutes on';$('keep').hidden=!!w;
+    $('dh').textContent='Thank you, '+name.split(/\s+/)[0];$('dn').textContent=nice(phone);
+    
     $('rec').textContent='';row('Order',$('sn').textContent);if(GIFT)row('Overall','Free');row('Price','KSh '+$('tot').textContent);row('Deliver to',place);if(d.reference)row('Order number',d.reference);
     $('wa').href='https://wa.me/254728901605?text='+encodeURIComponent('Hello Magies, I have sent an order for '+$('sn').textContent+(d.reference?', number '+d.reference:'')+'. My name is '+name+'.');
     done=true;f.hidden=true;$('done').hidden=false;$('bar').hidden=true;$('done').focus({preventScroll:true});requestAnimationFrame(()=>$('order').scrollIntoView({block:'start',behavior:'instant'}));
