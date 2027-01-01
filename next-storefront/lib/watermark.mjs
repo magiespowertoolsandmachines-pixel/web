@@ -30,3 +30,5 @@ export async function addWatermark(input){
   if(sw<=W&&sh<=H)layers.unshift({...layer([15,35,40],soft.map(v=>Math.min(100,v*.5)),sw,sh),left:Math.max(0,Math.min(W-sw,left-pad)),top:Math.max(0,Math.min(H-sh,top-pad))});
   return sharp(base.data).composite(layers).webp({quality:84}).toBuffer();
 }
+/** A smaller WebP copy for one place on a page. Never makes a photo bigger. */
+export const toWidth=(input,width)=>sharp(input,{limitInputPixels:60_000_000}).rotate().resize({width,withoutEnlargement:true}).webp({quality:75}).toBuffer();

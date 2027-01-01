@@ -1,4 +1,4 @@
-import type {Metadata} from 'next';import Image from 'next/image';import Link from 'next/link';import {notFound} from 'next/navigation';import '../offer.css';
+import type {Metadata} from 'next';import Image from '../../../components/Photo';import Link from 'next/link';import {notFound} from 'next/navigation';import '../offer.css';
 import {LANDINGS,landingPath} from '../../../lib/offers.mjs';import {abs,robotsFor} from '../../../lib/seo.mjs';import {loadProduct,storeContact,whatsappLink} from '../../../lib/store.mjs';
 import {OfferForm} from '../../../components/OfferForm';import {StoreIcon} from '../../../components/StoreIcon';
 // Google Ads landing pages: one product group, one job, no shop menu. The words are in lib/offers.mjs.
