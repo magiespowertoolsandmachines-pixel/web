@@ -1,5 +1,5 @@
 import {brandedPhoto} from '../../../lib/photo.mjs';import {detailedDescription,specificationDetails} from '../../../lib/merchant-feed.mjs';
-import Link from 'next/link';import Image from 'next/image';import {notFound} from 'next/navigation';import type {Metadata} from 'next';
+import Link from 'next/link';import Image from '../../../components/Photo';import {notFound} from 'next/navigation';import type {Metadata} from 'next';
 import {PriceLine,ProductGrid} from '../../../components/ProductCard';import {StoreIcon} from '../../../components/StoreIcon';
 import {cleaningRecords} from '../../../lib/cleaning-catalogue.mjs';import {RichText,richBlocks} from '../../../components/RichText';import {autoLink} from '../../../lib/autolink.mjs';import {loadLinkTargets} from '../../../lib/linking.mjs';import {AddToCart,BuyNow} from '../../../components/Cart';import {CallToOrder} from '../../../components/CallToOrder';
 import {familyMembers,loadCategories,loadProduct,loadProducts,productWhatsappLink,storeContact,storePromises,type StoreProduct} from '../../../lib/store.mjs';
@@ -40,7 +40,7 @@ return <div className="page-block">
   <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/shop/">Shop</Link> / {parentCat&&<><Link href={'/product-category/'+parentCat.slug+'/'}>{parentCat.name}</Link> / </>}{p.category&&<><Link href={'/product-category/'+p.category.slug+'/'}>{p.category.name}</Link> / </>}{p.name}</nav>
   <article className="pdp">
     <div className="grid gap-3 content-start">
-      <div className="pdp-media">{p.percent?<span className="shop-badge">−{p.percent}%</span>:null}{p.image?<><Image src={brandedPhoto(p.image)} alt={p.imageAlt} fill priority sizes="(max-width: 800px) 92vw, 600px" className="pdp-photo"/></>:<div className="shop-card-noimage"><StoreIcon name="box" size={64}/><span>Photo coming soon</span></div>}</div>
+      <div className="pdp-media">{p.percent?<span className="shop-badge">−{p.percent}%</span>:null}{p.image?<><Image src={brandedPhoto(p.image)} alt={p.imageAlt} fill priority sizes="(max-width: 800px) 60vw, 600px" className="pdp-photo"/></>:<div className="shop-card-noimage"><StoreIcon name="box" size={64}/><span>Photo coming soon</span></div>}</div>
       {p.images.length>1&&<div className="pdp-thumbs">{p.images.slice(1,6).map((src,i)=><a key={src} href={brandedPhoto(src)} target="_blank" rel="noopener noreferrer" className="pdp-thumb"><Image src={brandedPhoto(src)} alt={p.imageAlt+' photo '+(i+2)} fill sizes="120px" className="pdp-photo"/></a>)}</div>}
     </div>
     <div className="pdp-summary">

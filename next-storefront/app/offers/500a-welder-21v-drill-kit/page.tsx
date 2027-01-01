@@ -1,4 +1,4 @@
-import type {Metadata} from 'next';import Image from 'next/image';import Link from 'next/link';import '../offer.css';
+import type {Metadata} from 'next';import Image from '../../../components/Photo';import Link from 'next/link';import '../offer.css';
 import {COMBO} from '../../../lib/offers.mjs';import {abs,robotsFor} from '../../../lib/seo.mjs';import {loadProduct,storeContact,whatsappLink} from '../../../lib/store.mjs';
 import {OfferForm} from '../../../components/OfferForm';import {StoreIcon} from '../../../components/StoreIcon';
 export const revalidate=60;

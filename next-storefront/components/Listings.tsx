@@ -1,4 +1,4 @@
-import {brandedPhoto} from '../lib/photo.mjs';import Link from 'next/link';import Image from 'next/image';import {notFound} from 'next/navigation';import {StoreIcon} from './StoreIcon';import type {Metadata} from 'next';
+import {brandedPhoto} from '../lib/photo.mjs';import Link from 'next/link';import Image from './Photo';import {notFound} from 'next/navigation';import {StoreIcon} from './StoreIcon';import type {Metadata} from 'next';
 import {ProductGrid} from './ProductCard';import {abs,breadcrumbLd,itemListLd,ldJson,clip} from '../lib/seo.mjs';import {redirectOr404} from '../lib/redirects';import {Pagination,paged,pagedMeta} from './Pagination';import {ListingPage} from './ListingPage';
 import {loadBrands,brandList,categoryTree,hotDeals,loadCategories,loadProducts,newArrivals,productsInCategory,storeContact,storePromises,todaysDeals,whatsappLink} from '../lib/store.mjs';import {listForBrand} from '../lib/price-lists.mjs';
 // Shared renderers so /x/ and /x/page/N/ are both static, cached (ISR) pages.

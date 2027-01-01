@@ -1,4 +1,4 @@
-import {brandedPhoto} from '../lib/photo.mjs';import Link from 'next/link';import Image from 'next/image';import {AccountMenu} from './AccountMenu';import {CartButton} from './Cart';import {MobileMenu,MegaCloser,MenuOpenButton} from './MobileMenu';
+import {brandedPhoto} from '../lib/photo.mjs';import Link from 'next/link';import Image from './Photo';import {AccountMenu} from './AccountMenu';import {CartButton} from './Cart';import {MobileMenu,MegaCloser,MenuOpenButton} from './MobileMenu';
 import {categoryTree,loadCategories,loadProducts,priceLabel,storeContact,whatsappLink} from '../lib/store.mjs';import {StoreIcon,categoryIcon} from './StoreIcon';
 // Main menu: highest-demand product categories first (Baymard: top level = product categories).
 // Every panel is plain server-rendered links so Google can crawl the whole catalogue structure.

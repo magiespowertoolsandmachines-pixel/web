@@ -1,4 +1,4 @@
-import {brandedPhoto} from '../../lib/photo.mjs';import Link from 'next/link';import Image from 'next/image';import type {Metadata} from 'next';
+import {brandedPhoto} from '../../lib/photo.mjs';import Link from 'next/link';import Image from '../../components/Photo';import type {Metadata} from 'next';
 import {categoryTree,loadCategories,loadProducts,productsInCategory} from '../../lib/store.mjs';import {StoreIcon,categoryIcon} from '../../components/StoreIcon';import {breadcrumbLd,ldJson} from '../../lib/seo.mjs';
 export const revalidate=60;
 export const metadata:Metadata={title:{absolute:'Shop by Category: Power Tools & Machines in Kenya | Magies'},description:'Browse every Magies category: drills, saws, grinders, water pumps, welding machines, generators, weighing scales, farm and business machines. Countrywide delivery and M-Pesa.',alternates:{canonical:'/categories/'}};
